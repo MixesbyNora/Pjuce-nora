@@ -192,10 +192,10 @@ TEST_CASE ("Voicing panel controls real processor state and collapses without di
     REQUIRE (toggle != nullptr);
     toggle->onClick();
     CHECK_FALSE (panel->isVisible());
-    CHECK (editor->getWidth() == 640);
+    CHECK (editor->getWidth() == 816);
     toggle->onClick();
     CHECK (panel->isVisible());
-    CHECK (editor->getWidth() == 960);
+    CHECK (editor->getWidth() == 1136);
 }
 
 TEST_CASE ("Voicing changes reach the transformer while detection meters and bypass stay intact", "[voicing][audio]")

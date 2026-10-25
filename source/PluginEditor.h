@@ -19,7 +19,10 @@ private:
 
     PluginProcessor& processorRef;
     juce::GenericAudioProcessorEditor parameterEditor;
-    GainReductionMeter meter;
+    // One gain-reduction meter per channel: Left/Right, or Mid/Side in M/S.
+    GainReductionMeter meter, meter2;
+    juce::AudioParameterChoice* channelMode = nullptr;
+    void updateMeters();
     StereoLevelMeter inputMeter { "IN" }, outputMeter { "OUT" };
     // Which stage the workbench shows: VTB9046 input, VTB1148 output or the 12BH7 output tube.
     enum class Stage { input, output, tube, gainTube, detector, unit };

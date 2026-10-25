@@ -58,6 +58,11 @@ public:
     CompressorParameters::Values readParameters() const noexcept;
 
     // Maximum positive attenuation in the most recent block; safe for UI polling.
+    // One channel's reduction (Left/Right, or Mid/Side in the M/S modes).
+    float getGainReductionDb (int channel) const noexcept
+    {
+        return channelGainReductionDb[static_cast<std::size_t> (channel)].load (std::memory_order_relaxed);
+    }
     float getGainReductionDb() const noexcept
     {
         return currentGainReductionDb.load (std::memory_order_relaxed);
@@ -118,6 +123,7 @@ private:
     std::unique_ptr<GainLinkController> gainLink;
     std::unique_ptr<ControlLinkController> controlLink;
     std::atomic<float> currentGainReductionDb { 0.0f };
+    std::array<std::atomic<float>, 2> channelGainReductionDb {};
     LevelMeterPeaks levelPeaks;
     TransformerVoicingState transformerVoicing, inputTransformerVoicing;
     TubeVoicingState tubeVoicing;

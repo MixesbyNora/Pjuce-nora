@@ -115,6 +115,7 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
     const auto numChannels = juce::jmin (numInputChannels, buffer.getNumChannels(), 2);
     auto* const* channels = buffer.getArrayOfWritePointers();
     auto blockPeakDb = 0.0f;
+    blockPeaks = {};
 
     for (int sample = 0; sample < buffer.getNumSamples(); ++sample)
     {
@@ -190,6 +191,7 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
         reduction = reductionDb;
         if (numChannels < 2) reduction[1] = reduction[0];
         blockPeakDb = juce::jmax (blockPeakDb, reductionDb[0], reductionDb[1]);
+        for (std::size_t ch = 0; ch < 2; ++ch) blockPeaks[ch] = juce::jmax (blockPeaks[ch], reduction[ch]);
         std::array<float, 2> makeup {}, outputGain {};
         for (int channel = 0; channel < numChannels; ++channel)
         {

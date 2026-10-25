@@ -16,6 +16,12 @@ PluginEditor::PluginEditor (PluginProcessor& processorToUse)
     parameterEditor.setResizable (false, false);
     addAndMakeVisible (parameterEditor);
     addAndMakeVisible (meter);
+    addAndMakeVisible (meter2);
+    meter.setComponentID ("grMeter1");
+    meter2.setComponentID ("grMeter2");
+    for (auto* p : processorToUse.getParameters())
+        if (auto* choice = dynamic_cast<juce::AudioParameterChoice*> (p); choice != nullptr && choice->paramID == CompressorParameters::channelModeId)
+            channelMode = choice;
     addAndMakeVisible (inputMeter);
     addAndMakeVisible (outputMeter);
     addAndMakeVisible (voicingPanel);
@@ -57,11 +63,11 @@ PluginEditor::PluginEditor (PluginProcessor& processorToUse)
         for (auto* button : { &inputStage, &outputStage, &tubeStage, &gainTubeStage, &detectorStage, &unitStage })
             button->setVisible (show);
         voicingToggle.setButtonText (show ? "Hide voicing" : "Show voicing");
-        setSize (show ? 960 : 640, 936);
+        setSize (show ? 1136 : 816, 936);
     };
     setResizable (false, false);
-    setSize (960, 936);
-    meter.setGainReductionDb (processorRef.getGainReductionDb());
+    setSize (1136, 936);
+    updateMeters();
     startTimerHz (30);
 }
 
@@ -137,6 +143,8 @@ void PluginEditor::resized()
         area.removeFromRight (20);
     }
     voicingToggle.setBounds (getWidth() - 316, 18, voicingVisible() ? 300 : 148, 24);
+    meter2.setBounds (area.removeFromRight (160));
+    area.removeFromRight (16);
     meter.setBounds (area.removeFromRight (160));
     area.removeFromRight (16);
     area.removeFromTop (32);
@@ -151,10 +159,19 @@ void PluginEditor::timerCallback()
     gainTubeVoicingPanel.refresh();
     detectorVoicingPanel.refresh();
     unitVoicingPanel.refresh();
-    meter.setGainReductionDb (processorRef.getGainReductionDb());
+    updateMeters();
     const auto peaks = processorRef.readLevelPeaks();
     inputMeter.setLevelsDb (juce::Decibels::gainToDecibels (peaks.inL, -60.0f),
         juce::Decibels::gainToDecibels (peaks.inR, -60.0f));
     outputMeter.setLevelsDb (juce::Decibels::gainToDecibels (peaks.outL, -60.0f),
         juce::Decibels::gainToDecibels (peaks.outR, -60.0f));
+}
+
+void PluginEditor::updateMeters()
+{
+    const auto midSide = channelMode != nullptr && CompressorParameters::isMidSide (channelMode->getIndex());
+    meter.setChannelName (midSide ? "Mid" : "Left");
+    meter2.setChannelName (midSide ? "Side" : "Right");
+    meter.setGainReductionDb (processorRef.getGainReductionDb (0));
+    meter2.setGainReductionDb (processorRef.getGainReductionDb (1));
 }

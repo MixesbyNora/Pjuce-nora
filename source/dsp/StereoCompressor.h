@@ -52,6 +52,8 @@ public:
     // The larger of the two channels' present gain reduction, or one channel's.
     float getGainReductionDb() const noexcept { return std::max (reduction[0], reduction[1]); }
     float getGainReductionDb (int channel) const noexcept { return reduction[static_cast<std::size_t> (channel)]; }
+    // Each channel's largest reduction in the last processed block (its meter).
+    float getBlockPeakDb (int channel) const noexcept { return blockPeaks[static_cast<std::size_t> (channel)]; }
 
 private:
     struct Element
@@ -81,7 +83,7 @@ private:
     std::array<AnalogDetector::Settings, 2> analogSettings;
     double sidechainGainDb = 0.0, link = 1.0;
     bool analog = false;
-    std::array<float, 2> reduction {};
+    std::array<float, 2> reduction {}, blockPeaks {};
     std::array<double, 2> analogGain { 1.0, 1.0 };
     double calibrationGain = 1.0;
     std::uint32_t calibrationBits = 0; // The cached gain's Calibration (0 dB).

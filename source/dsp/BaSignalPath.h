@@ -15,6 +15,9 @@ public:
         const CompressorParameters::Values& compressorValues, const BaParameters::Values& values,
         LevelMeterPeaks* meters = nullptr) noexcept;
     int getLatencySamples() const noexcept { return latency; }
+    // Each channel's largest gain reduction in the last block (0 when bypassed):
+    // Left/Right, or Mid/Side in the M/S modes.
+    float getChannelReductionDb (int channel) const noexcept { return channelPeaks[static_cast<std::size_t> (channel)]; }
     int getOversamplingFactor() const noexcept { return factor; }
     // Audio-thread/offline inspection only.
     const VtbTransformerCore& getInputTransformer() const noexcept { return inputTransformer; }
@@ -42,6 +45,7 @@ private:
     juce::SmoothedValue<float> outputActive, inputActive;
     // The M/S matrix around the analog region (docs/ChannelMode.md): 0 is L/R, 1 is
     // M/S; in between a rotation, so a mode change crossfades and stays invertible.
+    std::array<float, 2> channelPeaks {};
     juce::SmoothedValue<double> midSide;
     // Each input sample's matrix angle, so the decoder uses the angle its (delayed)
     // audio was encoded with: exact even during a mode change.

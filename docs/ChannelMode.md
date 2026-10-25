@@ -88,7 +88,10 @@ unlinked: its charge is shared with the partner's network, as in hardware.
   `channelMode`, `stereoLink` and `controlLink`. 34 parameters in all.
   Existing indices are unchanged.
 - **Older sessions** get channel 2 from channel 1, so they sound as before.
-- The GR meter reads the larger channel's reduction.
+- **Two gain-reduction meters,** one per channel. They are titled Left and
+  Right, or Mid and Side in the M/S modes, and the editor is 176 px wider for
+  the second. `getGainReductionDb()` still reads the larger channel, and
+  `getGainReductionDb (channel)` reads one (tested).
 
 ## CPU
 

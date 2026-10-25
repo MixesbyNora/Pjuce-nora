@@ -327,6 +327,7 @@ void PluginProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     signalPath.prepare (sampleRate, samplesPerBlock, readParameters(), readBaParameters());
     setLatencySamples (signalPath.getLatencySamples());
     currentGainReductionDb.store (0.0f, std::memory_order_relaxed);
+    for (auto& reduction : channelGainReductionDb) reduction.store (0.0f, std::memory_order_relaxed);
     levelPeaks.reset();
 }
 
@@ -385,6 +386,8 @@ void PluginProcessor::processAudio (juce::AudioBuffer<float>& buffer, juce::Midi
     baValues.bypassed = baValues.bypassed || forceBypass;
     const auto blockPeakDb = signalPath.process (buffer, totalNumInputChannels, readParameters(), baValues, &levelPeaks);
     currentGainReductionDb.store (blockPeakDb, std::memory_order_relaxed);
+    for (int ch = 0; ch < 2; ++ch)
+        channelGainReductionDb[static_cast<std::size_t> (ch)].store (signalPath.getChannelReductionDb (ch), std::memory_order_relaxed);
 }
 
 //==============================================================================

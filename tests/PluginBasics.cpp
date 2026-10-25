@@ -27,7 +27,7 @@ TEST_CASE ("Editor contains fixed-size generic controls and a separate meter", "
     std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
     REQUIRE (dynamic_cast<PluginEditor*> (editor.get()) != nullptr);
     CHECK_FALSE (editor->isResizable());
-    CHECK (editor->getWidth() == 960);
+    CHECK (editor->getWidth() == 1136); // Two gain-reduction meters (docs/ChannelMode.md).
     CHECK (editor->getHeight() == 936);
 
     juce::GenericAudioProcessorEditor* controls = nullptr;

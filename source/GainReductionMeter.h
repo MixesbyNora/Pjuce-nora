@@ -8,9 +8,13 @@ class GainReductionMeter : public juce::Component
 {
 public:
     void setGainReductionDb (float reductionDb);
+    // The channel shown in the title (Left/Right, or Mid/Side in the M/S modes).
+    void setChannelName (const juce::String& name);
+    juce::String getChannelName() const { return channelName; }
     void paint (juce::Graphics& graphics) override;
 
 private:
+    juce::String channelName;
     float currentDb = 0.0f;
     float displayedDb = 0.0f;
     float peakDb = 0.0f;

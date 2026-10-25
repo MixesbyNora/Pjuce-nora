@@ -1,4 +1,5 @@
 #include <PluginProcessor.h>
+#include <GainReductionMeter.h>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <functional>
@@ -264,4 +265,45 @@ TEST_CASE ("Switching between L/R and M/S crossfades without a step", "[channel-
         }
     CAPTURE (largest, reference);
     CHECK (largest < 1.2f * reference); // A click would be many times the largest step.
+}
+
+TEST_CASE ("Each channel has its own gain reduction meter, named by the mode", "[channel-mode][meters][editor]")
+{
+    // L/R Unlinked, the left channel alone over the threshold: only its meter moves.
+    PluginProcessor processor;
+    set (processor, "channelMode", 1.0f);
+    set (processor, "threshold", -30.0f);
+    identicalUnit (processor);
+    processor.prepareToPlay (48000.0, 512);
+    juce::MidiBuffer midi;
+    for (int block = 0; block < 100; ++block)
+    {
+        juce::AudioBuffer<float> b (2, 512);
+        for (int n = 0; n < 512; ++n)
+        {
+            b.setSample (0, n, 0.5f * static_cast<float> (std::sin (2.0 * juce::MathConstants<double>::pi * 1000.0 * (block * 512 + n) / 48000.0)));
+            b.setSample (1, n, 0.0f);
+        }
+        processor.processBlock (b, midi);
+    }
+    CAPTURE (processor.getGainReductionDb (0), processor.getGainReductionDb (1));
+    CHECK (processor.getGainReductionDb (0) > 4.0f);
+    CHECK (processor.getGainReductionDb (1) < 0.01f);
+    CHECK (processor.getGainReductionDb() == Catch::Approx (processor.getGainReductionDb (0)));
+    // The editor shows both, titled Left/Right, or Mid/Side in an M/S mode.
+    std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
+    auto* first = dynamic_cast<GainReductionMeter*> (editor->findChildWithID ("grMeter1"));
+    auto* second = dynamic_cast<GainReductionMeter*> (editor->findChildWithID ("grMeter2"));
+    REQUIRE (first != nullptr);
+    REQUIRE (second != nullptr);
+    CHECK (first->isVisible());
+    CHECK (second->isVisible());
+    CHECK (editor->getLocalBounds().contains (second->getBounds()));
+    CHECK_FALSE (first->getBounds().intersects (second->getBounds()));
+    CHECK (first->getChannelName() == "Left");
+    CHECK (second->getChannelName() == "Right");
+    set (processor, "channelMode", 4.0f);
+    juce::MessageManager::getInstance()->runDispatchLoopUntil (200);
+    CHECK (first->getChannelName() == "Mid");
+    CHECK (second->getChannelName() == "Side");
 }

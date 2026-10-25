@@ -26,13 +26,20 @@ void GainReductionMeter::setGainReductionDb (float reductionDb)
     repaint();
 }
 
+void GainReductionMeter::setChannelName (const juce::String& name)
+{
+    if (name == channelName) return;
+    channelName = name;
+    repaint();
+}
+
 void GainReductionMeter::paint (juce::Graphics& graphics)
 {
     graphics.setColour (juce::Colour (0xff20242a));
     graphics.fillRoundedRectangle (getLocalBounds().toFloat(), 6.0f);
     graphics.setColour (juce::Colour (0xffdce2e8));
     graphics.setFont (juce::FontOptions (13.0f));
-    graphics.drawText ("Gain reduction", 8, 12, getWidth() - 16, 20, juce::Justification::centred);
+    graphics.drawText (channelName.isEmpty() ? juce::String ("Gain reduction") : "GR " + channelName, 8, 12, getWidth() - 16, 20, juce::Justification::centred);
 
     const juce::Rectangle<float> track (32.0f, 48.0f, 38.0f, static_cast<float> (getHeight() - 108));
     const auto positionForDb = [&track] (float db)

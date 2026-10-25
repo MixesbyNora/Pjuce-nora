@@ -112,6 +112,8 @@ float BaSignalPath::processAnalog (juce::AudioBuffer<float>& wet, int channels) 
         // Non-owning view of preallocated storage (no heap allocation).
         juce::AudioBuffer<float> view (compressorBlock.getArrayOfWritePointers(), channels, 0, highCount);
         peakDb = juce::jmax (peakDb, compressor.process (view, channels));
+        for (int ch = 0; ch < 2; ++ch)
+            channelPeaks[static_cast<std::size_t> (ch)] = juce::jmax (channelPeaks[static_cast<std::size_t> (ch)], compressor.getBlockPeakDb (ch));
         for (int n = 0; n < highCount; ++n)
         {
             const auto amount = activity[static_cast<std::size_t> (n / factor)];
@@ -242,6 +244,7 @@ float BaSignalPath::process (juce::AudioBuffer<float>& buffer, int channels,
         monitor[i].setTargetValue (static_cast<int> (i) == values.monitor ? 1.0f : 0.0f);
 
     auto peakDb = 0.0f;
+    channelPeaks = {};
     std::array<float, 2> inputPeaks {}, outputPeaks {};
     for (int start = 0; start < buffer.getNumSamples(); start += chunkCapacity)
     {
@@ -313,5 +316,6 @@ float BaSignalPath::process (juce::AudioBuffer<float>& buffer, int channels,
         PeakAccumulator::publish (meters->outL, outputPeaks[0]);
         PeakAccumulator::publish (meters->outR, outputPeaks[channels > 1 ? 1u : 0u]);
     }
+    if (values.bypassed) channelPeaks = {};
     return values.bypassed ? 0.0f : peakDb;
 }
