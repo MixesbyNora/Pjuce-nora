@@ -34,19 +34,30 @@ PluginProcessor::PluginProcessor()
        gainTubeOut (parameters.getRawParameterValue (BaParameters::gainTubeOut.id)),
        ampTubeOut (parameters.getRawParameterValue (BaParameters::ampTubeOut.id)),
        releaseMod (parameters.getRawParameterValue (CompressorParameters::releaseMod.id)),
-       headroom (parameters.getRawParameterValue (BaParameters::headroom.id))
+       headroom (parameters.getRawParameterValue (BaParameters::headroom.id)),
+       input2 (parameters.getRawParameterValue (CompressorParameters::input2.id)),
+       threshold2 (parameters.getRawParameterValue (CompressorParameters::threshold2.id)),
+       attack2 (parameters.getRawParameterValue (CompressorParameters::attack2.id)),
+       release2 (parameters.getRawParameterValue (CompressorParameters::release2.id)),
+       makeup2 (parameters.getRawParameterValue (CompressorParameters::makeup2.id)),
+       scFilter2 (parameters.getRawParameterValue (CompressorParameters::scFilter2Id)),
+       fbff2 (parameters.getRawParameterValue (CompressorParameters::fbff2.id)),
+       channelMode (parameters.getRawParameterValue (CompressorParameters::channelModeId)),
+       stereoLink (parameters.getRawParameterValue (CompressorParameters::stereoLink.id)),
+       controlLinked (parameters.getRawParameterValue (CompressorParameters::controlLinkId))
 {
     gainLink = std::make_unique<GainLinkController> (parameters);
+    controlLink = std::make_unique<ControlLinkController> (parameters);
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout PluginProcessor::createParameterLayout()
 {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
-    for (const auto& spec : CompressorParameters::specifications)
+    const auto addCompressorFloat = [&layout] (const CompressorParameters::Specification& spec, int versionHint)
     {
         const auto decimals = spec.step < 0.1f ? 2 : spec.step < 1.0f ? 1 : 0;
         layout.add (std::make_unique<juce::AudioParameterFloat> (
-            juce::ParameterID { spec.id, 1 }, spec.name,
+            juce::ParameterID { spec.id, versionHint }, spec.name,
             juce::NormalisableRange<float> { spec.minimum, spec.maximum, spec.step },
             spec.defaultValue, juce::AudioParameterFloatAttributes().withLabel (spec.unit)
                 .withStringFromValueFunction ([decimals] (float value, int)
@@ -55,7 +66,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout PluginProcessor::createParam
                         value = 0.0f; // Avoid a display-only "-0.00" after normalized round-trips.
                     return juce::String (value, decimals);
                 })));
-    }
+    };
+    for (const auto& spec : CompressorParameters::specifications)
+        addCompressorFloat (spec, 1);
     juce::StringArray filterChoices;
     for (const auto& mode : SidechainFilterSettings::modes)
         filterChoices.add (mode.name);
@@ -63,11 +76,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout PluginProcessor::createParam
         juce::ParameterID { CompressorParameters::scFilterId, 1 }, "SC Filter",
         filterChoices, SidechainFilterSettings::defaultMode));
     BaParameters::appendLayout (layout);
-    const auto& blend = CompressorParameters::fbff;
-    layout.add (std::make_unique<juce::AudioParameterFloat> (
-        juce::ParameterID { blend.id, 2 }, blend.name,
-        juce::NormalisableRange<float> { blend.minimum, blend.maximum, blend.step },
-        blend.defaultValue, juce::AudioParameterFloatAttributes()
+    const auto blendAttributes = juce::AudioParameterFloatAttributes()
             .withStringFromValueFunction ([] (float value, int)
             {
                 const auto tenths = juce::roundToInt (value * 10.0f);
@@ -89,7 +98,15 @@ juce::AudioProcessorValueTreeState::ParameterLayout PluginProcessor::createParam
                 if (trimmed == "50/50")
                     return 50.0f;
                 return trimmed.getFloatValue();
-            })));
+            });
+    const auto addBlend = [&layout, &blendAttributes] (const CompressorParameters::Specification& blend, int versionHint)
+    {
+        layout.add (std::make_unique<juce::AudioParameterFloat> (
+            juce::ParameterID { blend.id, versionHint }, blend.name,
+            juce::NormalisableRange<float> { blend.minimum, blend.maximum, blend.step },
+            blend.defaultValue, blendAttributes));
+    };
+    addBlend (CompressorParameters::fbff, 2);
     // New AU version hints and appending preserve existing host ordering.
     const auto inOutAttributes = juce::AudioParameterBoolAttributes()
         .withStringFromValueFunction ([] (bool value, int) { return juce::String (value ? "Out" : "In"); })
@@ -144,6 +161,35 @@ juce::AudioProcessorValueTreeState::ParameterLayout PluginProcessor::createParam
         juce::AudioParameterFloatAttributes().withLabel (room.unit)
             .withStringFromValueFunction ([] (float value, int) { return juce::String (value, 1); })
             .withValueFromStringFunction ([] (const juce::String& text) { return text.getFloatValue(); })));
+    // Channel mode (docs/ChannelMode.md): channel 2's own controls, the mode, Stereo
+    // Link and the control link, appended with version hint 12.
+    for (const auto& spec : { CompressorParameters::input2, CompressorParameters::threshold2, CompressorParameters::attack2,
+             CompressorParameters::release2, CompressorParameters::makeup2 })
+        addCompressorFloat (spec, 12);
+    layout.add (std::make_unique<juce::AudioParameterChoice> (
+        juce::ParameterID { CompressorParameters::scFilter2Id, 12 }, "SC Filter 2",
+        filterChoices, SidechainFilterSettings::defaultMode));
+    addBlend (CompressorParameters::fbff2, 12);
+    juce::StringArray modes;
+    for (const auto* mode : CompressorParameters::channelModes)
+        modes.add (mode);
+    layout.add (std::make_unique<juce::AudioParameterChoice> (
+        juce::ParameterID { CompressorParameters::channelModeId, 12 }, "Channel Mode", modes, 0));
+    const auto& linkSpec = CompressorParameters::stereoLink;
+    layout.add (std::make_unique<juce::AudioParameterFloat> (
+        juce::ParameterID { linkSpec.id, 12 }, linkSpec.name,
+        juce::NormalisableRange<float> { linkSpec.minimum, linkSpec.maximum, linkSpec.step }, linkSpec.defaultValue,
+        juce::AudioParameterFloatAttributes().withLabel (linkSpec.unit)
+            .withStringFromValueFunction ([] (float value, int) { return juce::String (value, 1); })
+            .withValueFromStringFunction ([] (const juce::String& text) { return text.getFloatValue(); })));
+    layout.add (std::make_unique<juce::AudioParameterBool> (
+        juce::ParameterID { CompressorParameters::controlLinkId, 12 }, "Control Link", true,
+        juce::AudioParameterBoolAttributes()
+            .withStringFromValueFunction ([] (bool value, int) { return juce::String (value ? "Linked" : "Unlinked"); })
+            .withValueFromStringFunction ([] (const juce::String& text)
+            {
+                return text.trim().equalsIgnoreCase ("Linked") || text.getIntValue() != 0;
+            })));
     return layout;
 }
 
@@ -174,7 +220,7 @@ juce::AudioProcessorParameter* PluginProcessor::getBypassParameter() const
 
 CompressorParameters::Values PluginProcessor::readParameters() const noexcept
 {
-    return { input->load (std::memory_order_relaxed),
+    CompressorParameters::Values values { input->load (std::memory_order_relaxed),
         threshold->load (std::memory_order_relaxed),
         attack->load (std::memory_order_relaxed),
         release->load (std::memory_order_relaxed),
@@ -183,6 +229,26 @@ CompressorParameters::Values PluginProcessor::readParameters() const noexcept
         fbff->load (std::memory_order_relaxed),
         calibration->load (std::memory_order_relaxed),
         releaseMod->load (std::memory_order_relaxed) };
+    values.secondIndependent = true;
+    if (controlLinked->load (std::memory_order_relaxed) >= 0.5f)
+    {
+        // Linked: channel 1 plus the kept offsets, immediately (docs/ChannelMode.md).
+        const auto follow = [this] (float first, std::size_t pair, const CompressorParameters::Specification& spec)
+        {
+            return std::clamp (first + controlLink->offset (pair), spec.minimum, spec.maximum);
+        };
+        values.second = { follow (values.inputDb, 0, CompressorParameters::input2), follow (values.thresholdDb, 1, CompressorParameters::threshold2),
+            follow (values.attackMs, 2, CompressorParameters::attack2), follow (values.releaseMs, 3, CompressorParameters::release2),
+            follow (values.makeupDb, 4, CompressorParameters::makeup2), values.scFilterMode, follow (values.fbffPercent, 6, CompressorParameters::fbff2) };
+    }
+    else
+        values.second = { input2->load (std::memory_order_relaxed), threshold2->load (std::memory_order_relaxed),
+            attack2->load (std::memory_order_relaxed), release2->load (std::memory_order_relaxed),
+            makeup2->load (std::memory_order_relaxed), juce::roundToInt (scFilter2->load (std::memory_order_relaxed)),
+            fbff2->load (std::memory_order_relaxed) };
+    values.channelMode = juce::roundToInt (channelMode->load (std::memory_order_relaxed));
+    values.stereoLinkPercent = stereoLink->load (std::memory_order_relaxed);
+    return values;
 }
 
 PluginProcessor::~PluginProcessor()
@@ -387,6 +453,7 @@ void PluginProcessor::getStateInformation (juce::MemoryBlock& destData)
         { { "json", detectorVoicing.toJson() } }), -1, nullptr);
     state.addChild (juce::ValueTree ("UNIT_VOICING",
         { { "json", unitVoicing.toJson() } }), -1, nullptr);
+    state.addChild (controlLink->saveOffsets(), -1, nullptr);
     if (auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
 }
@@ -440,8 +507,20 @@ void PluginProcessor::setStateInformation (const void* data, int sizeInBytes)
             state.removeChild (unit, nullptr);
             // The retired xfrmModel choice (2026-10-22 builds only) has no parameter now.
             state.removeChild (state.getChildWithProperty ("id", "xfrmModel"), nullptr);
+            // Sessions before Channel mode have one set of compressor controls: channel 2
+            // takes channel 1's (docs/ChannelMode.md).
+            const auto hasSecondChannel = state.getChildWithProperty ("id", CompressorParameters::threshold2.id).isValid();
+            const auto linkOffsets = state.getChildWithName ("CONTROL_LINK").createCopy();
+            state.removeChild (state.getChildWithName ("CONTROL_LINK"), nullptr);
             gainLink->beginStateRestore();
+            controlLink->beginStateRestore();
             parameters.replaceState (state);
+            if (! hasSecondChannel)
+                for (const auto& [first, second] : CompressorParameters::channelPairs)
+                    if (auto* target = parameters.getParameter (second))
+                        target->setValueNotifyingHost (parameters.getParameter (first)->getValue());
+            controlLink->endStateRestore();
+            controlLink->restoreOffsets (linkOffsets);
             gainLink->endStateRestore();
         }
     }

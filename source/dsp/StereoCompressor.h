@@ -49,7 +49,9 @@ public:
     };
     void setDetector (Detector) noexcept;
 
-    float getGainReductionDb() const noexcept { return reduction; }
+    // The larger of the two channels' present gain reduction, or one channel's.
+    float getGainReductionDb() const noexcept { return std::max (reduction[0], reduction[1]); }
+    float getGainReductionDb (int channel) const noexcept { return reduction[static_cast<std::size_t> (channel)]; }
 
 private:
     struct Element
@@ -71,17 +73,19 @@ private:
     bool fading = false;
     double rate = 48000.0;
     juce::SmoothedValue<float> calibrationDb;
-    SoftKneeGainComputer gainComputer;
-    DbGainEnvelope envelope;
+    // Each channel's own controls and detector (docs/ChannelMode.md): channel 2 is
+    // Right, or Side in the M/S modes. `link` is how much each follows the louder.
+    std::array<SoftKneeGainComputer, 2> gainComputers;
+    std::array<DbGainEnvelope, 2> envelopes;
     AnalogDetector detector;
-    AnalogDetector::Settings analogSettings;
+    std::array<AnalogDetector::Settings, 2> analogSettings;
+    double sidechainGainDb = 0.0, link = 1.0;
     bool analog = false;
-    float reduction = 0.0f;
-    double analogGain = 1.0, calibrationGain = 1.0;
+    std::array<float, 2> reduction {};
+    std::array<double, 2> analogGain { 1.0, 1.0 };
+    double calibrationGain = 1.0;
     std::uint32_t calibrationBits = 0; // The cached gain's Calibration (0 dB).
-    SidechainFilter sidechainFilter;
-    juce::SmoothedValue<float> inputDb;
-    juce::SmoothedValue<float> makeupDb;
+    std::array<SidechainFilter, 2> sidechainFilters;
+    std::array<juce::SmoothedValue<float>, 2> inputDb, makeupDb, feedbackAmount;
     juce::SmoothedValue<double> headroomDriveDb;
-    juce::SmoothedValue<float> feedbackAmount;
 };

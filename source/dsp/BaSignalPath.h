@@ -40,6 +40,14 @@ private:
     juce::AudioBuffer<double> scratch;
     juce::AudioBuffer<float> compressorBlock;
     juce::SmoothedValue<float> outputActive, inputActive;
+    // The M/S matrix around the analog region (docs/ChannelMode.md): 0 is L/R, 1 is
+    // M/S; in between a rotation, so a mode change crossfades and stays invertible.
+    juce::SmoothedValue<double> midSide;
+    // Each input sample's matrix angle, so the decoder uses the angle its (delayed)
+    // audio was encoded with: exact even during a mode change.
+    std::array<double, 512> angleHistory {};
+    std::size_t angleWrite = 0;
+    static_assert (512 >= MagneticAudio::capacity + MagneticAudio::maximumLatency);
     std::array<float, MagneticAudio::capacity> activity {}, inputActivity {};
     bool outputWasProcessing = false, inputWasProcessing = false;
     int latency = 0, factor = 4;

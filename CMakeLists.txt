@@ -155,6 +155,8 @@ set(SourceFiles
     source/GainLink.h
     source/GainLinkController.h
     source/GainLinkController.cpp
+    source/ControlLinkController.h
+    source/ControlLinkController.cpp
     source/CompressorParameters.h
     source/Voicing.h
     source/VoicingState.h

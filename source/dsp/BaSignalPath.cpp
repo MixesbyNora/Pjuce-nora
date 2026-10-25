@@ -24,6 +24,10 @@ void BaSignalPath::prepare (double sampleRate, int maximumBlockSize,
     outputTransformer.prepare (internalRate, ModuleSpike::vtb1148OutputC(),
         VtbOutputTransformer::driveDbFor (values.transformerAmountPercent) + BaParameters::headroomDriveDb (values.headroomDb), values.transformerVoicing,
         values.voicingLevelMatch || values.tubeVoicingLevelMatch, outputStage (values));
+    midSide.reset (sampleRate, 0.02);
+    midSide.setCurrentAndTargetValue (CompressorParameters::isMidSide (compressorValues.channelMode) ? 1.0 : 0.0);
+    angleHistory.fill (midSide.getCurrentValue() * juce::MathConstants<double>::pi / 4);
+    angleWrite = 0;
     outputActive.reset (sampleRate, TransformerSettings::bypassRampSeconds);
     outputActive.setCurrentAndTargetValue (outputEngaged (values) ? 1.0f : 0.0f);
     outputWasProcessing = false;
@@ -61,6 +65,18 @@ float BaSignalPath::processAnalog (juce::AudioBuffer<float>& wet, int channels) 
             inputActivity[static_cast<std::size_t> (n)] = inputActive.getNextValue();
             for (int channel = 0; channel < channels; ++channel)
                 scratch.setSample (channel, n, wet.getSample (channel, start + n));
+            // M/S: channel 1 carries Mid and channel 2 Side through every stage. A
+            // rotation by up to 45 degrees, scaled so a mono signal keeps its level:
+            // at 45 degrees M = (L + R) / 2 and S = (R - L) / 2. Exactly L/R at 0.
+            const auto angle = angleHistory[(angleWrite + static_cast<std::size_t> (n)) % angleHistory.size()]
+                = midSide.getNextValue() * juce::MathConstants<double>::pi / 4;
+            if (channels == 2 && angle > 0)
+            {
+                const auto c = std::cos (angle), s = std::sin (angle), k = 1.0 / (c + s);
+                const auto l = scratch.getSample (0, n), r = scratch.getSample (1, n);
+                scratch.setSample (0, n, k * (c * l + s * r));
+                scratch.setSample (1, n, k * (c * r - s * l));
+            }
         }
         auto base = juce::dsp::AudioBlock<double> (scratch).getSubsetChannelBlock (0, static_cast<std::size_t> (channels)).getSubBlock (0, static_cast<std::size_t> (count));
         auto high = filters.processSamplesUp (base);
@@ -124,9 +140,20 @@ float BaSignalPath::processAnalog (juce::AudioBuffer<float>& wet, int channels) 
                 high.setSample (channel, n, frame[static_cast<std::size_t> (channel)]);
         }
         filters.processSamplesDown (base);
+        // Back to L/R: the inverse rotation, with the angle this sample was encoded with
+        // (the region delays the audio by `latency` samples).
+        for (int n = 0; n < count && channels == 2; ++n)
+            if (const auto angle = angleHistory[(angleWrite + angleHistory.size() + static_cast<std::size_t> (n) - static_cast<std::size_t> (latency)) % angleHistory.size()]; angle > 0)
+            {
+                const auto c = std::cos (angle), s = std::sin (angle), k = 1.0 / (c + s);
+                const auto m = scratch.getSample (0, n), side = scratch.getSample (1, n);
+                scratch.setSample (0, n, (c * m - s * side) / k);
+                scratch.setSample (1, n, (s * m + c * side) / k);
+            }
         for (int channel = 0; channel < channels; ++channel)
             for (int n = 0; n < count; ++n)
                 wet.setSample (channel, start + n, static_cast<float> (scratch.getSample (channel, n)));
+        angleWrite = (angleWrite + static_cast<std::size_t> (count)) % angleHistory.size();
     }
     return peakDb;
 }
@@ -194,6 +221,7 @@ float BaSignalPath::process (juce::AudioBuffer<float>& buffer, int channels,
     LevelMeterPeaks* meters) noexcept
 {
     compressor.setParameters (compressorValues);
+    midSide.setTargetValue (CompressorParameters::isMidSide (compressorValues.channelMode) ? 1.0 : 0.0);
     compressor.setGainElement (gainElement (values));
     setUnit (values);
     compressor.setDetector (detector (values));

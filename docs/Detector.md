@@ -61,8 +61,8 @@ I = P (softplus(s V) / s)^n      P = 2.75 mA, n = 1.346, s = 8.21 / V
 |---|---|---|
 | Sidechain amplifier | Calibration (extra gain); workbench **Sidechain gain** | 40 V peak per full-scale unit at 0 dB |
 | Delay bias on the diodes | **Threshold** | the sidechain amplifier's output at the threshold level |
-| Rectifier | — | 12AL5, full-wave: both channels' diodes charge one network (the stereo link) |
-| Ra | **Attack** | Ra·C = 5 × Attack, so Attack is the 63% time of a 10 dB step over threshold |
+| Rectifier | — | 12AL5, full-wave; each channel's diodes charge its own network, and the stereo link is a resistor between them ([ChannelMode.md](ChannelMode.md)) |
+| Ra | **Attack** | Ra·C = 2.5 × Attack per channel's own network (5× while both channels shared one network, before [ChannelMode.md](ChannelMode.md)), so Attack is the 63% time of a 10 dB step over threshold |
 | Cf, Cs in series, C = 1 µF | **Release Mod** m | Cf = C/m, Cs = C/(1 − m); m ≤ 0.95 |
 | Rf, Rs | **Release** | Rs·Cs = Release; Rf·Cf = Release/10, at least 20 ms |
 | Control voltage | — | biases the gain tubes below their quiescent grid; GR = −20 log(gm(bias)/gm(quiescent)) |

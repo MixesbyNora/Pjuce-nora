@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "dsp/BaSignalPath.h"
 #include "GainLinkController.h"
+#include "ControlLinkController.h"
 #include "TransformerVoicingState.h"
 
 class PluginProcessor : public juce::AudioProcessor
@@ -52,6 +53,9 @@ public:
     juce::String exportGainTubeVoicing() const;
     juce::String exportDetectorVoicing() const;
     juce::String exportUnitVoicing() const;
+    // The compressor settings the audio uses now, with channel 2 derived while the
+    // control link is on (docs/ChannelMode.md). Lock-free.
+    CompressorParameters::Values readParameters() const noexcept;
 
     // Maximum positive attenuation in the most recent block; safe for UI polling.
     float getGainReductionDb() const noexcept
@@ -73,7 +77,6 @@ public:
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
-    CompressorParameters::Values readParameters() const noexcept;
     BaParameters::Values readBaParameters() const noexcept;
     void processAudio (juce::AudioBuffer<float>&, juce::MidiBuffer&, bool forceBypass);
 
@@ -101,8 +104,19 @@ private:
     const std::atomic<float>* ampTubeOut = nullptr;
     const std::atomic<float>* releaseMod = nullptr;
     const std::atomic<float>* headroom = nullptr;
+    const std::atomic<float>* input2 = nullptr;
+    const std::atomic<float>* threshold2 = nullptr;
+    const std::atomic<float>* attack2 = nullptr;
+    const std::atomic<float>* release2 = nullptr;
+    const std::atomic<float>* makeup2 = nullptr;
+    const std::atomic<float>* scFilter2 = nullptr;
+    const std::atomic<float>* fbff2 = nullptr;
+    const std::atomic<float>* channelMode = nullptr;
+    const std::atomic<float>* stereoLink = nullptr;
+    const std::atomic<float>* controlLinked = nullptr;
     BaSignalPath signalPath;
     std::unique_ptr<GainLinkController> gainLink;
+    std::unique_ptr<ControlLinkController> controlLink;
     std::atomic<float> currentGainReductionDb { 0.0f };
     LevelMeterPeaks levelPeaks;
     TransformerVoicingState transformerVoicing, inputTransformerVoicing;

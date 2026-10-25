@@ -73,7 +73,7 @@ TEST_CASE ("Release Mod is appended with version hint 10 and defaults to 50%", "
     CHECK (mod->getName (32) == "Release Mod");
     CHECK (mod->convertFrom0to1 (mod->getDefaultValue()) == Catch::Approx (50.0f));
     CHECK (mod->getVersionHint() == 10);
-    CHECK (processor.getParameters().indexOf (mod) == processor.getParameters().size() - 2);
+    CHECK (processor.getParameters().indexOf (mod) == processor.getParameters().size() - 12);
 }
 
 TEST_CASE ("Headroom sets every saturating stage's reference and keeps the level", "[overdrive][headroom]")
@@ -116,7 +116,7 @@ TEST_CASE ("Headroom sets every saturating stage's reference and keeps the level
         {
             CHECK (ranged->convertFrom0to1 (ranged->getDefaultValue()) == Catch::Approx (14.0f));
             CHECK (ranged->getVersionHint() == 11);
-            CHECK (defaults.getParameters().indexOf (ranged) == defaults.getParameters().size() - 1);
+            CHECK (defaults.getParameters().indexOf (ranged) == defaults.getParameters().size() - 11);
         }
     const auto [tightLevel, tightDistortion] = render (8.0f);
     const auto [defaultLevel, defaultDistortion] = render (14.0f);

@@ -4,15 +4,12 @@
 void StereoCompressor::prepare (double sampleRate, const CompressorParameters::Values& values) noexcept
 {
     rate = sampleRate;
-    envelope.prepare (sampleRate);
+    for (auto& envelope : envelopes) envelope.prepare (sampleRate);
     detector.prepare (sampleRate);
-    reduction = 0.0f;
-    analogGain = 1.0;
-    sidechainFilter.prepare (sampleRate);
-    inputDb.reset (sampleRate, 0.02);
-    makeupDb.reset (sampleRate, 0.02);
+    reduction = {};
+    analogGain = { 1.0, 1.0 };
+    for (auto& filter : sidechainFilters) filter.prepare (sampleRate);
     headroomDriveDb.reset (sampleRate, 0.02);
-    feedbackAmount.reset (sampleRate, CompressorParameters::fbffSmoothingSeconds);
     calibrationDb.reset (sampleRate, 0.02);
     calibrationDb.setCurrentAndTargetValue (values.calibrationDb);
     elementFade.reset (sampleRate, 0.02);
@@ -22,48 +19,68 @@ void StereoCompressor::prepare (double sampleRate, const CompressorParameters::V
     AmpTube::stage();
     active.configure (requested, rate);
     fading = false;
-    inputDb.setCurrentAndTargetValue (values.inputDb);
-    makeupDb.setCurrentAndTargetValue (values.makeupDb);
-    feedbackAmount.setCurrentAndTargetValue ((100.0f - values.fbffPercent) * 0.01f);
+    for (int ch = 0; ch < 2; ++ch)
+    {
+        const auto c = values.controls (ch);
+        const auto i = static_cast<std::size_t> (ch);
+        inputDb[i].reset (sampleRate, 0.02);
+        makeupDb[i].reset (sampleRate, 0.02);
+        feedbackAmount[i].reset (sampleRate, CompressorParameters::fbffSmoothingSeconds);
+        inputDb[i].setCurrentAndTargetValue (c.inputDb);
+        makeupDb[i].setCurrentAndTargetValue (c.makeupDb);
+        feedbackAmount[i].setCurrentAndTargetValue ((100.0f - c.fbffPercent) * 0.01f);
+    }
     setParameters (values);
 }
 
 void StereoCompressor::setParameters (const CompressorParameters::Values& values) noexcept
 {
-    inputDb.setTargetValue (values.inputDb);
-    makeupDb.setTargetValue (values.makeupDb);
-    feedbackAmount.setTargetValue ((100.0f - values.fbffPercent) * 0.01f);
     calibrationDb.setTargetValue (values.calibrationDb);
-    gainComputer.setThresholdDb (values.thresholdDb);
-    envelope.setTimes (values.attackMs, values.releaseMs);
-    envelope.setReleaseMod (values.releaseModPercent * 0.01f);
-    sidechainFilter.setMode (values.scFilterMode);
-    analogSettings.thresholdDb = values.thresholdDb;
-    analogSettings.attackMs = values.attackMs;
-    analogSettings.releaseMs = values.releaseMs;
-    analogSettings.releaseMod = values.releaseModPercent * 0.01;
-    detector.configure (analogSettings);
+    link = CompressorParameters::linkAmount (values.channelMode, values.stereoLinkPercent);
+    detector.setLink (link);
+    for (int ch = 0; ch < 2; ++ch)
+    {
+        const auto c = values.controls (ch);
+        const auto i = static_cast<std::size_t> (ch);
+        inputDb[i].setTargetValue (c.inputDb);
+        makeupDb[i].setTargetValue (c.makeupDb);
+        feedbackAmount[i].setTargetValue ((100.0f - c.fbffPercent) * 0.01f);
+        gainComputers[i].setThresholdDb (c.thresholdDb);
+        envelopes[i].setTimes (c.attackMs, c.releaseMs);
+        envelopes[i].setReleaseMod (values.releaseModPercent * 0.01f);
+        sidechainFilters[i].setMode (c.scFilterMode);
+        analogSettings[i] = { c.thresholdDb, c.attackMs, c.releaseMs, values.releaseModPercent * 0.01, sidechainGainDb };
+        detector.configure (ch, analogSettings[i]);
+    }
 }
 
 void StereoCompressor::setDetector (Detector d) noexcept
 {
     if (d.analog != analog)
     {
-        // Carry the present gain reduction across: the control voltage that gives it,
-        // or the envelope's state.
+        // Carry each channel's present gain reduction across: the control voltage that
+        // gives it, or the envelope's state.
         const auto& tube = GainTube::curve (requested.settings.tube);
-        if (d.analog)
+        for (int ch = 0; ch < 2; ++ch)
         {
-            detector.reset (tube.quiescentGrid() - tube.biasFor (reduction));
-            analogGain = std::pow (10.0, -static_cast<double> (reduction) / 20.0);
+            const auto i = static_cast<std::size_t> (ch);
+            if (d.analog)
+            {
+                detector.reset (ch, tube.quiescentGrid() - tube.biasFor (reduction[i]));
+                analogGain[i] = std::pow (10.0, -static_cast<double> (reduction[i]) / 20.0);
+            }
+            else envelopes[i].setGainReductionDb (reduction[i]);
         }
-        else envelope.setGainReductionDb (reduction);
         analog = d.analog;
     }
-    if (std::abs (d.sidechainGainDb - analogSettings.sidechainGainDb) > 1.0e-9)
+    if (std::abs (d.sidechainGainDb - sidechainGainDb) > 1.0e-9)
     {
-        analogSettings.sidechainGainDb = d.sidechainGainDb;
-        detector.configure (analogSettings);
+        sidechainGainDb = d.sidechainGainDb;
+        for (int ch = 0; ch < 2; ++ch)
+        {
+            analogSettings[static_cast<std::size_t> (ch)].sidechainGainDb = sidechainGainDb;
+            detector.configure (ch, analogSettings[static_cast<std::size_t> (ch)]);
+        }
     }
 }
 
@@ -95,62 +112,92 @@ void StereoCompressor::setHeadroomDriveDb (double driveDb, bool immediately) noe
 
 float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputChannels) noexcept
 {
-    const auto numChannels = juce::jmin (numInputChannels, buffer.getNumChannels());
+    const auto numChannels = juce::jmin (numInputChannels, buffer.getNumChannels(), 2);
     auto* const* channels = buffer.getArrayOfWritePointers();
     auto blockPeakDb = 0.0f;
 
     for (int sample = 0; sample < buffer.getNumSamples(); ++sample)
     {
-        const auto inputGain = juce::Decibels::decibelsToGain (inputDb.getNextValue());
-        auto peak = 0.0f;
+        std::array<float, 2> detection {};
         std::array<double, 2> sidechain {};
 
         for (int channel = 0; channel < numChannels; ++channel)
         {
-            channels[channel][sample] *= inputGain;
+            const auto ch = static_cast<std::size_t> (channel);
+            channels[channel][sample] *= juce::Decibels::decibelsToGain (inputDb[ch].getNextValue());
             // Filter only a detector copy. Off returns the original sample
             // exactly, preserving the previous float peak/log calculation.
             // Each channel drives the detector through its own parts (exactly 1 when nominal).
-            const auto detectionSample = static_cast<float> (
-                sidechainFilter.processSample (channel, channels[channel][sample]))
-                * static_cast<float> (requested.channels[static_cast<std::size_t> (juce::jmin (channel, 1))].sidechain);
-            peak = juce::jmax (peak, std::abs (detectionSample));
-            if (channel < 2) sidechain[static_cast<std::size_t> (channel)] = static_cast<double> (detectionSample);
+            detection[ch] = static_cast<float> (sidechainFilters[ch].processSample (channel, channels[channel][sample]))
+                * static_cast<float> (requested.channels[ch].sidechain);
+            sidechain[ch] = static_cast<double> (detection[ch]);
         }
 
         // Calibration moves only the level the detector sees.
         const auto calibration = calibrationDb.getNextValue();
-        const auto feedback = feedbackAmount.getNextValue();
-        float reductionDb;
+        std::array<float, 2> feedback {};
+        for (int channel = 0; channel < numChannels; ++channel)
+            feedback[static_cast<std::size_t> (channel)] = feedbackAmount[static_cast<std::size_t> (channel)].getNextValue();
+        std::array<float, 2> reductionDb {};
         if (analog)
         {
             // FB senses the gain stage's output: the input at the previous sample's
             // gain. The diodes see the FF/FB blend of the two.
-            const auto blend = 1.0 - static_cast<double> (feedback) * (1.0 - analogGain);
-            for (auto& s : sidechain) s *= blend;
+            for (int channel = 0; channel < numChannels; ++channel)
+            {
+                const auto ch = static_cast<std::size_t> (channel);
+                sidechain[ch] *= 1.0 - static_cast<double> (feedback[ch]) * (1.0 - analogGain[ch]);
+            }
             if (std::bit_cast<std::uint32_t> (calibration) != calibrationBits)
             {
                 calibrationBits = std::bit_cast<std::uint32_t> (calibration);
                 calibrationGain = std::pow (10.0, static_cast<double> (calibration) / 20.0);
             }
-            const auto control = detector.process (sidechain.data(), juce::jmin (numChannels, 2), calibrationGain);
-            analogGain = GainTube::curve (requested.settings.tube).gainFor (control);
-            reductionDb = static_cast<float> (-20.0 * std::log10 (analogGain));
+            const auto control = detector.process (sidechain.data(), numChannels, calibrationGain);
+            const auto& tube = GainTube::curve (requested.settings.tube);
+            for (int channel = 0; channel < numChannels; ++channel)
+            {
+                const auto ch = static_cast<std::size_t> (channel);
+                analogGain[ch] = tube.gainFor (control[ch]);
+                reductionDb[ch] = static_cast<float> (-20.0 * std::log10 (analogGain[ch]));
+            }
         }
         else
         {
-            // Blend in the detector using the previous sample's applied attenuation.
-            // A single curve and envelope serve every FB/FF setting, before makeup.
+            // Each channel's own curve, blended in using its previous applied
+            // attenuation; then the link moves each target toward the louder one
+            // (Linked: both take it, exactly the shared detector of before).
             constexpr auto detectorFloorDb = -160.0f;
-            const auto levelDb = juce::Decibels::gainToDecibels (peak, detectorFloorDb) + calibration;
-            const auto detectDb = juce::jmax (detectorFloorDb, levelDb - feedback * envelope.getGainReductionDb());
-            reductionDb = envelope.process (gainComputer.getGainReductionDb (detectDb));
+            std::array<float, 2> target {};
+            auto loudest = 0.0f;
+            for (int channel = 0; channel < numChannels; ++channel)
+            {
+                const auto ch = static_cast<std::size_t> (channel);
+                const auto levelDb = juce::Decibels::gainToDecibels (std::abs (detection[ch]), detectorFloorDb) + calibration;
+                const auto detectDb = juce::jmax (detectorFloorDb, levelDb - feedback[ch] * envelopes[ch].getGainReductionDb());
+                target[ch] = gainComputers[ch].getGainReductionDb (detectDb);
+                loudest = juce::jmax (loudest, target[ch]);
+            }
+            for (int channel = 0; channel < numChannels; ++channel)
+            {
+                const auto ch = static_cast<std::size_t> (channel);
+                const auto linked = numChannels < 2 || link <= 0.0 ? target[ch]
+                    : link >= 1.0 ? loudest
+                    : target[ch] + static_cast<float> (link) * (loudest - target[ch]);
+                reductionDb[ch] = envelopes[ch].process (linked);
+            }
         }
         reduction = reductionDb;
-        blockPeakDb = juce::jmax (blockPeakDb, reductionDb);
-        const auto makeup = makeupDb.getNextValue();
+        if (numChannels < 2) reduction[1] = reduction[0];
+        blockPeakDb = juce::jmax (blockPeakDb, reductionDb[0], reductionDb[1]);
+        std::array<float, 2> makeup {}, outputGain {};
+        for (int channel = 0; channel < numChannels; ++channel)
+        {
+            const auto ch = static_cast<std::size_t> (channel);
+            makeup[ch] = makeupDb[ch].getNextValue();
+            outputGain[ch] = juce::Decibels::decibelsToGain (makeup[ch] - reductionDb[ch]);
+        }
         const auto headroom = headroomDriveDb.getNextValue();
-        const auto outputGain = juce::Decibels::decibelsToGain (makeup - reductionDb);
         if (! fading && ! (requested == active.settings))
         {
             next.configure (requested, rate);
@@ -161,19 +208,19 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
         if (! fading && ! active.settings.tube && ! active.settings.amp)
         {
             for (int channel = 0; channel < numChannels; ++channel)
-                channels[channel][sample] *= outputGain;
+                channels[channel][sample] *= outputGain[static_cast<std::size_t> (channel)];
             continue;
         }
-        const auto makeupGain = static_cast<double> (juce::Decibels::decibelsToGain (makeup));
         const auto headroomGain = std::pow (10.0, headroom / 20.0);
         const auto fade = fading ? static_cast<double> (elementFade.getNextValue()) : 0.0;
         for (int channel = 0; channel < numChannels; ++channel)
         {
             const auto ch = static_cast<std::size_t> (channel);
             const auto x = static_cast<double> (channels[channel][sample]);
-            auto y = active.render (ch, x, reductionDb, outputGain, makeupGain, headroomGain);
+            const auto makeupGain = static_cast<double> (juce::Decibels::decibelsToGain (makeup[ch]));
+            auto y = active.render (ch, x, reductionDb[ch], outputGain[ch], makeupGain, headroomGain);
             if (fading)
-                y += fade * (next.render (ch, x, reductionDb, outputGain, makeupGain, headroomGain) - y);
+                y += fade * (next.render (ch, x, reductionDb[ch], outputGain[ch], makeupGain, headroomGain) - y);
             channels[channel][sample] = static_cast<float> (y);
         }
         if (fading && ! elementFade.isSmoothing())

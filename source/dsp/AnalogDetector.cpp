@@ -30,70 +30,139 @@ void AnalogDetector::prepare (double sampleRate) noexcept
 {
     dt = 1.0 / sampleRate;
     diodeTable();
+    for (int ch = 0; ch < 2; ++ch) configure (ch, {});
     reset();
 }
 
-void AnalogDetector::configure (const Settings& s) noexcept
+void AnalogDetector::configure (int channel, const Settings& s) noexcept
 {
-    scale = sidechainVolts * std::pow (10.0, s.sidechainGainDb / 20.0);
-    delay = scale * std::pow (10.0, s.thresholdDb / 20.0);
-    attackOhms = attackScale * s.attackMs * 1.0e-3 / timingFarads;
+    auto& n = networks[static_cast<std::size_t> (channel)];
+    n.scale = sidechainVolts * std::pow (10.0, s.sidechainGainDb / 20.0);
+    n.delay = n.scale * std::pow (10.0, s.thresholdDb / 20.0);
+    n.attackOhms = attackScale * s.attackMs * 1.0e-3 / timingFarads;
     const auto m = std::clamp (s.releaseMod, 0.0, 0.95);
     const auto release = s.releaseMs * 1.0e-3;
     const auto fastSeconds = std::min (release, std::max (fastestReleaseMs * 1.0e-3, 0.1 * release));
     // dt / C for each capacitor (1 / Cf = m / C, 1 / Cs = (1 - m) / C), and dt / (R C).
-    fastCharge = dt * m / timingFarads;
-    slowCharge = dt * (1 - m) / timingFarads;
-    fastLeak = m > 0 ? dt / fastSeconds : 0.0;
-    slowLeak = dt / release;
+    n.fastCharge = dt * m / timingFarads;
+    n.slowCharge = dt * (1 - m) / timingFarads;
+    n.fastLeak = m > 0 ? dt / fastSeconds : 0.0;
+    n.slowLeak = dt / release;
+    n.dcOhms = (fastSeconds * m + release * (1 - m)) / timingFarads; // Rf + Rs.
+    updateLink();
+}
+
+void AnalogDetector::setLink (double amount) noexcept
+{
+    link = std::clamp (amount, 0.0, 1.0);
+    updateLink();
+}
+
+void AnalogDetector::updateLink() noexcept
+{
+    // k of one control voltage reaches the other through Rlink = R (1 - k) / k; Linked
+    // is a near short (1e-6 R), which the implicit step below handles.
+    const auto dc = 0.5 * (networks[0].dcOhms + networks[1].dcOhms);
+    linkSiemens = link > 0 ? 1.0 / (dc * std::max (1.0e-6, (1.0 - link) / link)) : 0.0;
 }
 
 void AnalogDetector::reset (double controlVolts) noexcept
 {
-    fast = 0;
-    slow = controlVolts;
-    diode.fill (0.0);
+    for (int ch = 0; ch < 2; ++ch) reset (ch, controlVolts);
 }
 
-double AnalogDetector::process (const double* sidechain, int channels, double calibrationGain) noexcept
+void AnalogDetector::reset (int channel, double controlVolts) noexcept
 {
-    const auto control = fast + slow;
-    // Diode currents at the present control voltage, and their slope against it, so
-    // the step below is implicit in the diodes too (linearized).
-    double current = 0, conductance = 0;
-    for (int ch = 0; ch < channels; ++ch)
+    auto& n = networks[static_cast<std::size_t> (channel)];
+    n.fast = 0;
+    n.slow = controlVolts;
+    n.diode = 0;
+}
+
+void AnalogDetector::conduct (Network& n, double sidechain, double& current, double& conductance) noexcept
+{
+    current = conductance = 0;
+    const auto w = std::abs (sidechain * n.scale) - n.delay - (n.fast + n.slow); // Volts across Ra and the diode.
+    auto& u = n.diode;
+    if (! (w > lowestVolts)) { u = w; return; }
+    // u + Ra I(u) = w rises monotonically in u; the root lies in [w - Ra I(w), w].
+    double hi = w, lo = w - n.attackOhms * conduction (w).f;
+    u = std::clamp (u, lo, hi);
+    for (int i = 0; i < 30; ++i)
     {
-        const auto w = std::abs (sidechain[ch] * scale * calibrationGain) - delay - control; // Volts across Ra and the diode.
-        auto& u = diode[static_cast<std::size_t> (ch)];
-        if (! (w > lowestVolts)) { u = w; continue; }
-        // u + Ra I(u) = w rises monotonically in u; the root lies in [w - Ra I(w), w].
-        double hi = w, lo = w - attackOhms * conduction (w).f;
-        u = std::clamp (u, lo, hi);
-        ModuleSpike::HermiteTable::Knot d {};
-        for (int i = 0; i < 30; ++i)
-        {
-            d = conduction (u);
-            const auto residual = u + attackOhms * d.f - w;
-            (residual > 0 ? hi : lo) = u;
-            auto next = u - residual / (1 + attackOhms * d.d);
-            if (! (next >= lo && next <= hi)) next = 0.5 * (lo + hi);
-            const auto done = std::abs (next - u) < 1.0e-9;
-            u = next;
-            if (done) break;
-        }
-        d = conduction (u);
-        current += d.f;
-        conductance += d.d / (1 + attackOhms * d.d);
+        const auto d = conduction (u);
+        const auto residual = u + n.attackOhms * d.f - w;
+        (residual > 0 ? hi : lo) = u;
+        auto next = u - residual / (1 + n.attackOhms * d.d);
+        if (! (next >= lo && next <= hi)) next = 0.5 * (lo + hi);
+        const auto done = std::abs (next - u) < 1.0e-9;
+        u = next;
+        if (done) break;
     }
-    // Backward Euler on both capacitors, the diodes linearized about the control
-    // voltage (x, y: their steps):
-    //   x = dt / Cf (I - G (x + y)) - dt / (Rf Cf) (Vf + x)
-    //   y = dt / Cs (I - G (x + y)) - dt / (Rs Cs) (Vs + y)
-    const auto a11 = 1 + fastCharge * conductance + fastLeak, a12 = fastCharge * conductance;
-    const auto a21 = slowCharge * conductance, a22 = 1 + slowCharge * conductance + slowLeak;
-    const auto b1 = fastCharge * current - fastLeak * fast, b2 = slowCharge * current - slowLeak * slow;
-    const auto determinant = a11 * a22 - a12 * a21;
-    fast = std::max (0.0, fast + (b1 * a22 - a12 * b2) / determinant);
-    slow = std::max (0.0, slow + (a11 * b2 - a21 * b1) / determinant);
-    return fast + slow;
+    const auto d = conduction (u);
+    current = d.f;
+    conductance = d.d / (1 + n.attackOhms * d.d);
+}
+
+std::array<double, 2> AnalogDetector::process (const double* sidechain, int channels, double calibrationGain) noexcept
+{
+    // Diode currents at the present control voltages, linearized, so the step is
+    // implicit in the diodes too. A mono signal drives channel 1's network alone.
+    std::array<double, 2> current {}, conductance {};
+    for (int ch = 0; ch < std::min (channels, 2); ++ch)
+        conduct (networks[static_cast<std::size_t> (ch)], sidechain[ch] * calibrationGain, current[static_cast<std::size_t> (ch)], conductance[static_cast<std::size_t> (ch)]);
+    const auto g = channels >= 2 ? linkSiemens : 0.0;
+    const auto& n1 = networks[0];
+    const auto& n2 = networks[1];
+    const auto difference = (n1.fast + n1.slow) - (n2.fast + n2.slow);
+    // Backward Euler on all four capacitors (x fast, y slow steps of each network),
+    // with the link current from network 1 to 2, g (V1 + x1 + y1 - V2 - x2 - y2):
+    //   x = dt / Cf (I - G (x + y) -+ link) - dt / (Rf Cf) (Vf + x), likewise y.
+    double a[4][5] {};
+    const auto rows = [&] (int base, const Network& n, double i, double gd, double sign)
+    {
+        const std::array<double, 2> charge { n.fastCharge, n.slowCharge }, leak { n.fastLeak, n.slowLeak }, state { n.fast, n.slow };
+        const auto other = 2 - base;
+        for (std::size_t r = 0; r < 2; ++r)
+        {
+            auto* row = a[base + static_cast<int> (r)];
+            const auto p = charge[r];
+            row[base] += p * (gd + g);
+            row[base + 1] += p * (gd + g);
+            row[base + static_cast<int> (r)] += 1 + leak[r];
+            row[other] -= p * g;
+            row[other + 1] -= p * g;
+            row[4] = p * (i - sign * g * difference) - leak[r] * state[r];
+        }
+    };
+    rows (0, n1, current[0], conductance[0], 1.0);
+    rows (2, n2, current[1], conductance[1], -1.0);
+    // Gaussian elimination with partial pivoting.
+    for (int c = 0; c < 4; ++c)
+    {
+        int pivot = c;
+        for (int r = c + 1; r < 4; ++r)
+            if (std::abs (a[r][c]) > std::abs (a[pivot][c])) pivot = r;
+        if (pivot != c)
+            for (int k = 0; k < 5; ++k) std::swap (a[c][k], a[pivot][k]);
+        for (int r = c + 1; r < 4; ++r)
+        {
+            const auto f = a[r][c] / a[c][c];
+            for (int k = c; k < 5; ++k) a[r][k] -= f * a[c][k];
+        }
+    }
+    std::array<double, 4> z {};
+    for (int r = 3; r >= 0; --r)
+    {
+        auto sum = a[r][4];
+        for (int k = r + 1; k < 4; ++k) sum -= a[r][k] * z[static_cast<std::size_t> (k)];
+        z[static_cast<std::size_t> (r)] = sum / a[r][r];
+    }
+    for (std::size_t ch = 0; ch < 2; ++ch)
+    {
+        auto& n = networks[ch];
+        n.fast = std::max (0.0, n.fast + z[2 * ch]);
+        n.slow = std::max (0.0, n.slow + z[2 * ch + 1]);
+    }
+    return { controlVolts (0), controlVolts (1) };
 }

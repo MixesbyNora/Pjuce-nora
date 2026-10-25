@@ -1,6 +1,8 @@
 #pragma once
 
+#include <algorithm>
 #include <array>
+#include <utility>
 
 namespace CompressorParameters
 {
@@ -39,6 +41,38 @@ inline constexpr double fastestReleaseMs = 20.0;
 inline constexpr Specification releaseMod { "releaseMod", "Release Mod", "%", 0.0f, 100.0f, 50.0f, 0.1f };
 inline constexpr const char* scFilterId = "scFilter";
 
+// Channel mode (owner decision 2026-10-24, docs/ChannelMode.md): L/R or M/S, each
+// Linked, Unlinked or Variable (Stereo Link sets how much one channel's detector
+// reaches the other). Channel 2 (Right, or Side in M/S) has its own compressor
+// controls: the same ranges with "2" ids, appended with version hint 12.
+inline constexpr Specification input2 { "input2", "Input 2", "dB", -12.0f, 12.0f, 0.0f, 0.01f };
+inline constexpr Specification threshold2 { "threshold2", "Threshold 2", "dB", -40.0f, 0.0f, -18.0f, 0.01f };
+inline constexpr Specification attack2 { "attack2", "Attack 2", "ms", 0.2f, 30.0f, 5.0f, 0.1f };
+inline constexpr Specification release2 { "release2", "Release 2", "ms", 50.0f, 2000.0f, 200.0f, 1.0f };
+inline constexpr Specification makeup2 { "makeup2", "Makeup 2", "dB", 0.0f, 24.0f, 0.0f, 0.01f };
+inline constexpr Specification fbff2 { "fbff2", "FB/FF 2", "", 0.0f, 100.0f, 0.0f, 0.1f };
+inline constexpr const char* scFilter2Id = "scFilter2";
+// Channel 1's control and channel 2's, pair by pair (the control link moves them together).
+inline constexpr std::array<std::pair<const char*, const char*>, 7> channelPairs { {
+    { "input", "input2" }, { "threshold", "threshold2" }, { "attack", "attack2" }, { "release", "release2" },
+    { "makeup", "makeup2" }, { "scFilter", "scFilter2" }, { "fbff", "fbff2" } } };
+inline constexpr const char* channelModeId = "channelMode";
+inline constexpr std::array channelModes { "L/R Linked", "L/R Unlinked", "L/R Variable", "M/S Linked", "M/S Unlinked", "M/S Variable" };
+inline constexpr Specification stereoLink { "stereoLink", "Stereo Link", "%", 0.0f, 100.0f, 100.0f, 0.1f };
+inline constexpr const char* controlLinkId = "controlLink";
+inline constexpr bool isMidSide (int mode) noexcept { return mode >= 3; }
+// How much each channel's detector follows the louder one: Linked 1, Unlinked 0,
+// Variable the Stereo Link amount.
+inline double linkAmount (int mode, float stereoLinkPercent) noexcept
+{
+    switch (mode % 3)
+    {
+        case 0: return 1.0;
+        case 1: return 0.0;
+        default: return std::clamp (static_cast<double> (stereoLinkPercent) * 0.01, 0.0, 1.0);
+    }
+}
+
 constexpr std::size_t stepCount (const Specification& spec) noexcept
 {
     return static_cast<std::size_t> ((spec.maximum - spec.minimum) / spec.step + 0.5f) + 1;
@@ -55,5 +89,24 @@ struct Values
     float fbffPercent = fbff.defaultValue;
     float calibrationDb = calibration.defaultValue;
     float releaseModPercent = releaseMod.defaultValue;
+    // One channel's own controls. The fields above are channel 1's; channel 2 follows
+    // them unless secondIndependent (so code that sets only those gets two
+    // identical channels).
+    struct ChannelControls
+    {
+        float inputDb = input.defaultValue, thresholdDb = threshold.defaultValue, attackMs = attack.defaultValue,
+              releaseMs = release.defaultValue, makeupDb = makeup.defaultValue;
+        int scFilterMode = 0;
+        float fbffPercent = fbff.defaultValue;
+    };
+    bool secondIndependent = false;
+    ChannelControls second {};
+    int channelMode = 0;
+    float stereoLinkPercent = stereoLink.defaultValue;
+    ChannelControls controls (int channel) const noexcept
+    {
+        if (channel > 0 && secondIndependent) return second;
+        return { inputDb, thresholdDb, attackMs, releaseMs, makeupDb, scFilterMode, fbffPercent };
+    }
 };
 }

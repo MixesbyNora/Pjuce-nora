@@ -1,0 +1,267 @@
+#include <PluginProcessor.h>
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
+#include <functional>
+
+// Channel mode and per-channel controls (owner decisions 2026-10-24, docs/ChannelMode.md).
+namespace
+{
+juce::RangedAudioParameter* parameter (PluginProcessor& processor, const char* id)
+{
+    for (auto* p : processor.getParameters())
+        if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (p); ranged != nullptr && ranged->paramID == id)
+            return ranged;
+    return nullptr;
+}
+void set (PluginProcessor& processor, const char* id, float value)
+{
+    auto* p = parameter (processor, id);
+    REQUIRE (p != nullptr);
+    p->setValueNotifyingHost (p->convertTo0to1 (value));
+}
+// The compressor alone at 192 kHz: 1 kHz in the left channel at -8 dBFS (16 dB over
+// the threshold), the right silent; returns each channel's settled gain reduction.
+std::array<float, 2> oneSided (bool analog, int mode, float linkPercent)
+{
+    StereoCompressor compressor;
+    CompressorParameters::Values v;
+    v.thresholdDb = -24.0f;
+    v.channelMode = mode;
+    v.stereoLinkPercent = linkPercent;
+    compressor.prepare (192000.0, v);
+    compressor.setDetector ({ analog, 0.0 });
+    juce::AudioBuffer<float> block (2, 1024);
+    for (int start = 0; start < 192000; start += 1024)
+    {
+        for (int n = 0; n < 1024; ++n)
+        {
+            block.setSample (0, n, static_cast<float> (std::pow (10.0, -8.0 / 20.0) * std::sin (2.0 * juce::MathConstants<double>::pi * 1000.0 * (start + n) / 192000.0)));
+            block.setSample (1, n, 0.0f);
+        }
+        compressor.process (block, 2);
+    }
+    return { compressor.getGainReductionDb (0), compressor.getGainReductionDb (1) };
+}
+// The plugin with `setup` applied, a 1 kHz stereo signal (left, right amplitudes).
+juce::AudioBuffer<float> render (std::function<void (PluginProcessor&)> setup, float left, float right, int blocks = 188,
+    std::function<void (PluginProcessor&, int)> during = {})
+{
+    PluginProcessor processor;
+    setup (processor);
+    processor.prepareToPlay (48000.0, 512);
+    juce::MidiBuffer midi;
+    juce::AudioBuffer<float> out (2, 512 * blocks);
+    for (int block = 0; block < blocks; ++block)
+    {
+        if (during) during (processor, block);
+        juce::AudioBuffer<float> b (2, 512);
+        for (int n = 0; n < 512; ++n)
+        {
+            const auto x = static_cast<float> (std::sin (2.0 * juce::MathConstants<double>::pi * 1000.0 * (block * 512 + n) / 48000.0));
+            b.setSample (0, n, left * x);
+            b.setSample (1, n, right * x);
+        }
+        processor.processBlock (b, midi);
+        for (int ch = 0; ch < 2; ++ch) out.copyFrom (ch, block * 512, b, ch, 0, 512);
+    }
+    return out;
+}
+void identicalUnit (PluginProcessor& processor)
+{
+    UnitVoicing::Values identical;
+    identical[UnitVoicing::amount] = 0.0f;
+    processor.getUnitVoicing().setCurrent (identical);
+}
+}
+
+TEST_CASE ("Channel mode, Stereo Link, Control Link and channel 2's controls are appended", "[channel-mode][parameters]")
+{
+    PluginProcessor processor;
+    auto* mode = dynamic_cast<juce::AudioParameterChoice*> (parameter (processor, "channelMode"));
+    REQUIRE (mode != nullptr);
+    CHECK (mode->choices == juce::StringArray { "L/R Linked", "L/R Unlinked", "L/R Variable", "M/S Linked", "M/S Unlinked", "M/S Variable" });
+    CHECK (mode->getIndex() == 0);
+    CHECK (mode->getVersionHint() == 12);
+    CHECK (parameter (processor, "stereoLink")->convertFrom0to1 (parameter (processor, "stereoLink")->getDefaultValue()) == Catch::Approx (100.0f));
+    auto* link = dynamic_cast<juce::AudioParameterBool*> (parameter (processor, "controlLink"));
+    REQUIRE (link != nullptr);
+    CHECK (link->get());
+    CHECK (static_cast<juce::AudioProcessorParameter*> (link)->getText (1.0f, 16) == "Linked");
+    for (const auto& [first, second] : CompressorParameters::channelPairs)
+    {
+        auto* a = parameter (processor, first);
+        auto* b = parameter (processor, second);
+        REQUIRE (a != nullptr);
+        REQUIRE (b != nullptr);
+        CHECK (b->getVersionHint() == 12);
+        CHECK (b->getName (32) == a->getName (32) + " 2");
+        CHECK (b->getNormalisableRange().start == Catch::Approx (a->getNormalisableRange().start));
+        CHECK (b->getNormalisableRange().end == Catch::Approx (a->getNormalisableRange().end));
+        CHECK (b->getDefaultValue() == Catch::Approx (a->getDefaultValue()));
+        CHECK (processor.getParameters().indexOf (b) > processor.getParameters().indexOf (parameter (processor, "headroom")));
+    }
+}
+
+TEST_CASE ("Linked, Unlinked and Variable treat a one-sided signal as hardware links do", "[channel-mode][link]")
+{
+    for (bool analog : { false, true })
+    {
+        const auto linked = oneSided (analog, 0, 100.0f), unlinked = oneSided (analog, 1, 100.0f);
+        const auto half = oneSided (analog, 2, 50.0f), full = oneSided (analog, 2, 100.0f), none = oneSided (analog, 2, 0.0f);
+        CAPTURE (analog, linked[0], linked[1], unlinked[0], unlinked[1], half[0], half[1]);
+        // Linked: the silent channel follows the loud one.
+        CHECK (linked[1] == Catch::Approx (linked[0]).margin (0.05));
+        CHECK (linked[0] > 5.0f);
+        // Unlinked: the silent channel stays at unity.
+        CHECK (unlinked[1] < 0.01f);
+        CHECK (unlinked[0] == Catch::Approx (analog ? unlinked[0] : linked[0]).margin (0.05));
+        // Variable: in between; at 100% it is Linked and at 0% Unlinked.
+        CHECK (half[1] > 0.1f * half[0]);
+        CHECK (half[1] < 0.9f * half[0]);
+        CHECK (full[1] == Catch::Approx (linked[1]).margin (0.1));
+        CHECK (none[1] < 0.01f);
+    }
+}
+
+TEST_CASE ("M/S modes compress Mid and Side and return exactly to L/R", "[channel-mode][mid-side]")
+{
+    // A neutral chain (threshold 0, every stage out) in M/S Unlinked is the input itself.
+    const auto neutral = [] (int mode)
+    {
+        return render ([mode] (PluginProcessor& p)
+        {
+            set (p, "channelMode", static_cast<float> (mode));
+            set (p, "threshold", 0.0f);
+            for (const auto* id : { "xfrmOut", "inputXfrmOut", "outputTubeOut", "gainTubeOut", "ampTubeOut" }) set (p, id, 1.0f);
+            identicalUnit (p);
+        }, 0.3f, 0.1f, 40);
+    };
+    const auto lr = neutral (1), ms = neutral (4);
+    float error = 0, peak = 0;
+    for (int ch = 0; ch < 2; ++ch)
+        for (int i = 4096; i < lr.getNumSamples(); ++i)
+        {
+            error = std::max (error, std::abs (lr.getSample (ch, i) - ms.getSample (ch, i)));
+            peak = std::max (peak, std::abs (lr.getSample (ch, i)));
+        }
+    CAPTURE (error, peak);
+    CHECK (error < 1.0e-6f * peak);
+    // A mono signal is pure Mid: in M/S it stays mono through the whole compressing chain.
+    const auto mono = render ([] (PluginProcessor& p)
+    {
+        set (p, "channelMode", 4.0f);
+        set (p, "threshold", -30.0f);
+        identicalUnit (p);
+    }, 0.4f, 0.4f, 60);
+    float side = 0;
+    for (int i = 4096; i < mono.getNumSamples(); ++i) side = std::max (side, std::abs (mono.getSample (0, i) - mono.getSample (1, i)));
+    CHECK (side < 1.0e-5f);
+    // Side alone (L = -R) compresses on channel 2's controls: with Side's threshold
+    // high it passes untouched while Mid's threshold is low.
+    const auto sideOnly = [] (float sideThreshold)
+    {
+        const auto out = render ([sideThreshold] (PluginProcessor& p)
+        {
+            set (p, "channelMode", 4.0f);
+            set (p, "controlLink", 0.0f);
+            set (p, "threshold", -40.0f);
+            set (p, "threshold2", sideThreshold);
+            identicalUnit (p);
+        }, 0.3f, -0.3f, 60);
+        return out.getRMSLevel (0, 4096, out.getNumSamples() - 4096);
+    };
+    CHECK (juce::Decibels::gainToDecibels (sideOnly (-40.0f) / sideOnly (0.0f)) < -3.0f);
+}
+
+TEST_CASE ("Each channel has its own controls when the control link is off", "[channel-mode][controls]")
+{
+    // L/R Unlinked, identical signals: a lower threshold on channel 2 compresses it more.
+    const auto out = render ([] (PluginProcessor& p)
+    {
+        set (p, "channelMode", 1.0f);
+        set (p, "controlLink", 0.0f);
+        set (p, "threshold", -10.0f);
+        set (p, "threshold2", -30.0f);
+        identicalUnit (p);
+    }, 0.4f, 0.4f);
+    const auto difference = juce::Decibels::gainToDecibels (out.getRMSLevel (0, 48000, 48000) / out.getRMSLevel (1, 48000, 48000));
+    CAPTURE (difference);
+    CHECK (difference > 3.0f);
+}
+
+TEST_CASE ("The control link keeps the offset and works immediately on the audio thread", "[channel-mode][controls][link]")
+{
+    PluginProcessor processor;
+    identicalUnit (processor);
+    // Unlinked, set an offset of 6 dB on channel 2, then link: nothing moves.
+    set (processor, "controlLink", 0.0f);
+    set (processor, "threshold2", -24.0f);
+    set (processor, "controlLink", 1.0f);
+    CHECK (parameter (processor, "threshold")->convertFrom0to1 (parameter (processor, "threshold")->getValue()) == Catch::Approx (-18.0f));
+    // Moving channel 1 moves channel 2 by the same amount (the message thread syncs the
+    // displayed value; the audio already uses it).
+    set (processor, "threshold", -10.0f);
+    juce::MessageManager::getInstance()->runDispatchLoopUntil (200);
+    CHECK (parameter (processor, "threshold2")->convertFrom0to1 (parameter (processor, "threshold2")->getValue()) == Catch::Approx (-16.0f).margin (0.01f));
+    CHECK (processor.readParameters().second.thresholdDb == Catch::Approx (-16.0f).margin (0.01f));
+    // Clamped at the end, the offset is kept for the way back.
+    set (processor, "threshold", -38.0f);
+    juce::MessageManager::getInstance()->runDispatchLoopUntil (200);
+    CHECK (processor.readParameters().second.thresholdDb == Catch::Approx (-40.0f));
+    set (processor, "threshold", -20.0f);
+    juce::MessageManager::getInstance()->runDispatchLoopUntil (200);
+    CHECK (processor.readParameters().second.thresholdDb == Catch::Approx (-26.0f).margin (0.01f));
+    // Moving channel 2 moves channel 1.
+    set (processor, "attack2", 10.0f);
+    juce::MessageManager::getInstance()->runDispatchLoopUntil (200);
+    CHECK (parameter (processor, "attack")->convertFrom0to1 (parameter (processor, "attack")->getValue()) == Catch::Approx (10.0f).margin (0.05f));
+}
+
+TEST_CASE ("Older sessions get channel 2 from channel 1, and link offsets survive a reload", "[channel-mode][state]")
+{
+    PluginProcessor processor;
+    set (processor, "threshold", -27.0f);
+    set (processor, "release", 900.0f);
+    juce::MemoryBlock block;
+    processor.getStateInformation (block);
+    auto xml = juce::AudioProcessor::getXmlFromBinary (block.getData(), static_cast<int> (block.getSize()));
+    REQUIRE (xml != nullptr);
+    auto tree = juce::ValueTree::fromXml (*xml);
+    for (const auto& [first, second] : CompressorParameters::channelPairs)
+        tree.removeChild (tree.getChildWithProperty ("id", second), nullptr);
+    tree.removeChild (tree.getChildWithName ("CONTROL_LINK"), nullptr);
+    juce::AudioProcessor::copyXmlToBinary (*tree.createXml(), block);
+    PluginProcessor older;
+    older.setStateInformation (block.getData(), static_cast<int> (block.getSize()));
+    CHECK (parameter (older, "threshold2")->convertFrom0to1 (parameter (older, "threshold2")->getValue()) == Catch::Approx (-27.0f));
+    CHECK (parameter (older, "release2")->convertFrom0to1 (parameter (older, "release2")->getValue()) == Catch::Approx (900.0f));
+    CHECK (older.readParameters().second.thresholdDb == Catch::Approx (-27.0f));
+    // A linked offset reloads exactly.
+    set (older, "controlLink", 0.0f);
+    set (older, "makeup2", 4.0f);
+    set (older, "controlLink", 1.0f);
+    older.getStateInformation (block);
+    PluginProcessor restored;
+    restored.setStateInformation (block.getData(), static_cast<int> (block.getSize()));
+    CHECK (restored.readParameters().second.makeupDb == Catch::Approx (4.0f));
+}
+
+TEST_CASE ("Switching between L/R and M/S crossfades without a step", "[channel-mode][smoothing]")
+{
+    const auto setup = [] (PluginProcessor& p) { set (p, "threshold", -24.0f); };
+    const auto steady = render (setup, 0.4f, 0.2f);
+    const auto switched = render (setup, 0.4f, 0.2f, 188, [] (PluginProcessor& p, int block)
+    {
+        if (block == 60) set (p, "channelMode", 5.0f);
+        if (block == 120) set (p, "channelMode", 1.0f);
+    });
+    float largest = 0, reference = 0;
+    for (int i = 4096; i < switched.getNumSamples(); ++i)
+        for (int ch = 0; ch < 2; ++ch)
+        {
+            largest = std::max (largest, std::abs (switched.getSample (ch, i) - switched.getSample (ch, i - 1)));
+            reference = std::max (reference, std::abs (steady.getSample (ch, i) - steady.getSample (ch, i - 1)));
+        }
+    CAPTURE (largest, reference);
+    CHECK (largest < 1.2f * reference); // A click would be many times the largest step.
+}
