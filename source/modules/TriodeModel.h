@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <utility>
 #include <vector>
 
 namespace ModuleSpike
@@ -192,6 +193,42 @@ inline DiodeCurrent diodeCurrent (const DiodeParameters& p, double v) noexcept
 // imply about 20x less current than the forward curve, so they include a test
 // circuit the sheet does not give.
 inline DiodeParameters tungSol12al5() noexcept { return { 2.750585398e-3, 1.346428335, 8.206692822 }; }
+// Remote-cutoff pentode at a fixed screen voltage, plate above the knee (its plate
+// resistance, about 1 MOhm, is far above any load here, so the plate current
+// depends on grid 1 alone). Sections in parallel as for the 6386, written at the
+// fixed screen: Ia = sum C_k softplus(a_k + b Vg1)^ex (docs/Air.md).
+struct RemoteCutoffPentode
+{
+    double ex = 3, b = 0.2;
+    std::array<std::pair<double, double>, 3> sections {}; // (C_k, a_k)
+};
+// Plate current and transconductance against grid-1 voltage.
+inline TriodeCurrent pentodeCurrent (const RemoteCutoffPentode& p, double vg) noexcept
+{
+    TriodeCurrent sum;
+    for (const auto& [c, a] : p.sections)
+    {
+        const auto z = a + p.b * vg;
+        const auto e = std::exp (std::min (z, 30.0));
+        const auto softplus = z > 30 ? z : std::log1p (e);
+        if (! (softplus > 0)) continue;
+        const auto power = c * std::pow (softplus, p.ex);
+        sum.ia += power;
+        sum.dVg += p.ex * power / softplus * (z > 30 ? 1.0 : e / (1 + e)) * p.b;
+    }
+    return sum;
+}
+// GE 6BA6, ET-T897A (Nov 1956), screen 100 V, plate 250 V (task air-fit): fitted to
+// the p5 transconductance curve (14 points, -31 to -3.5 V) and the p2 class A1
+// point (4400 uS and 11 mA at -0.75 V): 1.75 % RMS in gm; 15 mA at 0 V as on p4.
+inline RemoteCutoffPentode ge6ba6() noexcept
+{
+    RemoteCutoffPentode p;
+    p.ex = 2.999931951;
+    p.b = 0.2046171685;
+    p.sections = { { { 5.128611691e-05, 4.008077884 }, { 1.979192722e-06, 9.338965253 }, { 1.683185764e+13, -11.68878638 } } };
+    return p;
+}
 // Remote-cutoff (variable-mu) triode, such as the 6386: its variable-pitch grid
 // behaves like sections in parallel with different cutoffs. Each section is a
 // Koren triode and the currents add (docs/GainTube.md).

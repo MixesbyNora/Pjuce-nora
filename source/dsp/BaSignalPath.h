@@ -4,6 +4,7 @@
 #include "LowFrequencyMono.h"
 #include "MagneticOversampling.h"
 #include "VtbOutputTransformer.h"
+#include "AirStage.h"
 #include "../PeakAccumulator.h"
 
 class BaSignalPath
@@ -32,12 +33,14 @@ private:
     // Both channels' parts for the Unit workbench (docs/ChannelMismatch.md).
     static std::array<UnitTolerance::Channel, 2> unitChannels (const BaParameters::Values&) noexcept;
     void setUnit (const BaParameters::Values&) noexcept;
+    static AirStage::Settings airSettings (const BaParameters::Values&) noexcept;
     // Digital IN, then one shared oversampled region (4/2/1): input transformer
     // (VTB9046, Input XFRM) -> Analog Input + compressor -> output stage: 12BH7
     // follower (Output Tube, Tube Amount) and VTB1148 (Output XFRM, Xfrm Amount),
     // solved jointly. Then LF Mono and Digital OUT at the base rate.
     float processAnalog (juce::AudioBuffer<float>& wet, int channels) noexcept;
     StereoCompressor compressor;
+    AirStage air;
     VtbTransformerCore inputTransformer, outputTransformer;
     juce::dsp::Oversampling<double> filters { 2 };
     juce::AudioBuffer<double> scratch;

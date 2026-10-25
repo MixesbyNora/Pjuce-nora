@@ -44,7 +44,8 @@ PluginProcessor::PluginProcessor()
        fbff2 (parameters.getRawParameterValue (CompressorParameters::fbff2.id)),
        channelMode (parameters.getRawParameterValue (CompressorParameters::channelModeId)),
        stereoLink (parameters.getRawParameterValue (CompressorParameters::stereoLink.id)),
-       controlLinked (parameters.getRawParameterValue (CompressorParameters::controlLinkId))
+       controlLinked (parameters.getRawParameterValue (CompressorParameters::controlLinkId)),
+       air (parameters.getRawParameterValue (BaParameters::air.id))
 {
     gainLink = std::make_unique<GainLinkController> (parameters);
     controlLink = std::make_unique<ControlLinkController> (parameters);
@@ -190,6 +191,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout PluginProcessor::createParam
             {
                 return text.trim().equalsIgnoreCase ("Linked") || text.getIntValue() != 0;
             })));
+    // AIR (docs/Air.md), appended with version hint 13.
+    addAmount (BaParameters::air, 13);
     return layout;
 }
 
@@ -210,7 +213,8 @@ BaParameters::Values PluginProcessor::readBaParameters() const noexcept
         tubeAmount->load (std::memory_order_relaxed), gainTubeVoicing.readAudio().voicing,
         gainTubeOut->load (std::memory_order_relaxed) >= 0.5f,
         ampTubeOut->load (std::memory_order_relaxed) >= 0.5f,
-        headroom->load (std::memory_order_relaxed), detectorVoicing.readAudio().voicing, unitVoicing.readAudio().voicing };
+        headroom->load (std::memory_order_relaxed), detectorVoicing.readAudio().voicing, unitVoicing.readAudio().voicing,
+        air->load (std::memory_order_relaxed), airVoicing.readAudio().voicing };
 }
 
 juce::AudioProcessorParameter* PluginProcessor::getBypassParameter() const
@@ -422,6 +426,11 @@ juce::String PluginProcessor::exportDetectorVoicing() const
     return exportWorkbench (detectorVoicing.toJson(), "detector", "12AL5 sidechain detector");
 }
 
+juce::String PluginProcessor::exportAirVoicing() const
+{
+    return exportWorkbench (airVoicing.toJson(), "air", "6BA6 split-load bloom stage");
+}
+
 juce::String PluginProcessor::exportUnitVoicing() const
 {
     return exportWorkbench (unitVoicing.toJson(), "unit", "L/R channel parts");
@@ -456,6 +465,8 @@ void PluginProcessor::getStateInformation (juce::MemoryBlock& destData)
         { { "json", detectorVoicing.toJson() } }), -1, nullptr);
     state.addChild (juce::ValueTree ("UNIT_VOICING",
         { { "json", unitVoicing.toJson() } }), -1, nullptr);
+    state.addChild (juce::ValueTree ("AIR_VOICING",
+        { { "json", airVoicing.toJson() } }), -1, nullptr);
     state.addChild (controlLink->saveOffsets(), -1, nullptr);
     if (auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
@@ -508,6 +519,11 @@ void PluginProcessor::setStateInformation (const void* data, int sizeInBytes)
                 unitVoicing.setCurrent (identical);
             }
             state.removeChild (unit, nullptr);
+            // Sessions before AIR restore the Air tube's defaults (AIR itself defaults to 0 %).
+            const auto airState = state.getChildWithName ("AIR_VOICING");
+            if (! airState.isValid() || ! airVoicing.restoreJson (airState.getProperty ("json").toString()))
+                airVoicing.resetAll();
+            state.removeChild (airState, nullptr);
             // The retired xfrmModel choice (2026-10-22 builds only) has no parameter now.
             state.removeChild (state.getChildWithProperty ("id", "xfrmModel"), nullptr);
             // Sessions before Channel mode have one set of compressor controls: channel 2

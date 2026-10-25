@@ -19,6 +19,9 @@ void BaSignalPath::prepare (double sampleRate, int maximumBlockSize,
     compressor.setDetector (detector (values));
     compressor.setHeadroomDriveDb (BaParameters::headroomDriveDb (values.headroomDb), true);
     setUnit (values);
+    air.prepare (internalRate);
+    air.configure (airSettings (values));
+    air.setMix (values.airPercent, true);
     inputTransformer.prepare (internalRate, ModuleSpike::vtb9046LineInputC(), BaParameters::headroomDriveDb (values.headroomDb),
         values.inputTransformerVoicing, values.inputVoicingLevelMatch);
     outputTransformer.prepare (internalRate, ModuleSpike::vtb1148OutputC(),
@@ -114,6 +117,8 @@ float BaSignalPath::processAnalog (juce::AudioBuffer<float>& wet, int channels) 
         peakDb = juce::jmax (peakDb, compressor.process (view, channels));
         for (int ch = 0; ch < 2; ++ch)
             channelPeaks[static_cast<std::size_t> (ch)] = juce::jmax (channelPeaks[static_cast<std::size_t> (ch)], compressor.getBlockPeakDb (ch));
+        // AIR: after the 5751 (inside the compressor's element), before the output stage.
+        air.process (view, channels);
         for (int n = 0; n < highCount; ++n)
         {
             const auto amount = activity[static_cast<std::size_t> (n / factor)];
@@ -175,6 +180,13 @@ StereoCompressor::GainElement BaSignalPath::gainElement (const BaParameters::Val
           GainTubeVoicing::dspValue (v, GainTubeVoicing::imbalance) * 0.01 },
         ! values.ampTubeOut, unitChannels (values) };
 }
+AirStage::Settings BaSignalPath::airSettings (const BaParameters::Values& values) noexcept
+{
+    const auto& v = values.airVoicing;
+    return { AirVoicing::dspValue (v, AirVoicing::airFrequency), AirVoicing::dspValue (v, AirVoicing::bloom),
+        AirVoicing::dspValue (v, AirVoicing::midDip), AirVoicing::dspValue (v, AirVoicing::lowLift),
+        AirVoicing::dspValue (v, AirVoicing::threshold) };
+}
 std::array<UnitTolerance::Channel, 2> BaSignalPath::unitChannels (const BaParameters::Values& values) noexcept
 {
     const auto& v = values.unitVoicing;
@@ -226,6 +238,8 @@ float BaSignalPath::process (juce::AudioBuffer<float>& buffer, int channels,
     midSide.setTargetValue (CompressorParameters::isMidSide (compressorValues.channelMode) ? 1.0 : 0.0);
     compressor.setGainElement (gainElement (values));
     setUnit (values);
+    air.configure (airSettings (values));
+    air.setMix (values.airPercent);
     compressor.setDetector (detector (values));
     compressor.setHeadroomDriveDb (BaParameters::headroomDriveDb (values.headroomDb));
     outputTransformer.setExtraDriveDb (VtbOutputTransformer::driveDbFor (values.transformerAmountPercent) + BaParameters::headroomDriveDb (values.headroomDb));

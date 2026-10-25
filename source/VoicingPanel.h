@@ -39,6 +39,11 @@ public:
             slider.setTextBoxStyle (juce::Slider::TextBoxRight, false, 84, 24);
             slider.setTextValueSuffix (juce::String (descriptor.unit).isEmpty() ? juce::String() : " " + juce::String (descriptor.unit));
             slider.setRange (descriptor.minimum, descriptor.maximum, descriptor.step);
+            // The step's own decimals (JUCE's estimate overflows for steps above about
+            // 200, e.g. 250 Hz, and shows seven places).
+            auto decimals = 0;
+            for (auto step = descriptor.step; decimals < 6 && std::abs (step - std::round (step)) > 1.0e-8; step *= 10.0) ++decimals;
+            slider.setNumDecimalPlacesToDisplay (decimals);
             slider.setSkewFactor (descriptor.skew);
             slider.setDoubleClickReturnValue (true, descriptor.defaultValue);
             if (descriptor.choices != nullptr)
@@ -153,8 +158,8 @@ public:
         for (std::size_t i = 0; i < sliders.size(); ++i)
         {
             labels[i].setBounds (area.removeFromTop (20));
-            sliders[i].setBounds (area.removeFromTop (28));
-            area.removeFromTop (6);
+            sliders[i].setBounds (area.removeFromTop (26));
+            area.removeFromTop (4);
         }
         reference.setBounds (area.removeFromTop (28));
         if (showsMatch) match.setBounds (area.removeFromTop (28));
@@ -170,9 +175,11 @@ public:
         copy.setBounds (row.removeFromLeft (row.getWidth() / 2 - 4));
         row.removeFromLeft (8);
         paste.setBounds (row);
-        area.removeFromTop (12);
-        hint.setBounds (area.removeFromTop (100));
-        status.setBounds (area);
+        // The status (version, slot) always shows; the hint takes what is left.
+        area.removeFromTop (10);
+        status.setBounds (area.removeFromTop (50));
+        area.removeFromTop (6);
+        hint.setBounds (area);
     }
 
 protected:

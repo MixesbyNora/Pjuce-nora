@@ -18,6 +18,7 @@ private:
 using TubeVoicingPanel = VoicingPanel<TubeVoicing::Schema>;
 using GainTubeVoicingPanel = VoicingPanel<GainTubeVoicing::Schema>;
 using DetectorVoicingPanel = VoicingPanel<DetectorVoicing::Schema>;
+using AirVoicingPanel = VoicingPanel<AirVoicing::Schema>;
 // The Unit stage (docs/ChannelMismatch.md), with New unit: another reproducible
 // set of parts for the selected slot.
 class UnitVoicingPanel : public VoicingPanel<UnitVoicing::Schema>

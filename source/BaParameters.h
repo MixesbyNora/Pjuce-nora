@@ -6,6 +6,7 @@
 #include "GainTubeVoicing.h"
 #include "DetectorVoicing.h"
 #include "UnitVoicing.h"
+#include "AirVoicing.h"
 
 namespace BaParameters
 {
@@ -47,6 +48,9 @@ inline constexpr BoolSpecification ampTubeOut { "ampTubeOut", "Amp Tube", false 
 // compressor law or Calibration. H dB means 0 dBu = -H dBFS (0 dBFS = +H dBu).
 // The stages were calibrated at 18 dB; the default 14 drives them all 4 dB softer.
 inline constexpr FloatSpecification headroom { "headroom", "Headroom", "dB", 6.0f, 30.0f, 0.1f, 14.0f };
+// AIR (owner decisions 2026-10-25, docs/Air.md): how much of the 6BA6 bloom stage is
+// mixed in after the 5751; 0 % leaves the audio untouched. Version hint 13.
+inline constexpr FloatSpecification air { "air", "AIR", "%", 0.0f, 100.0f, 0.1f, 0.0f };
 inline constexpr double calibratedHeadroomDb = 18.0;
 // Extra drive every saturating stage gets for a Headroom setting.
 inline double headroomDriveDb (float headroomDb) noexcept { return calibratedHeadroomDb - static_cast<double> (headroomDb); }
@@ -93,6 +97,9 @@ struct Values
     DetectorVoicing::Values detectorVoicing;
     // Unit workbench (docs/ChannelMismatch.md): a matched pair by default.
     UnitVoicing::Values unitVoicing;
+    // AIR and its Air tube workbench (docs/Air.md).
+    float airPercent = air.initial;
+    AirVoicing::Values airVoicing;
 };
 
 void appendLayout (juce::AudioProcessorValueTreeState::ParameterLayout& layout);

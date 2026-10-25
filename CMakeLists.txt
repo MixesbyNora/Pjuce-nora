@@ -166,6 +166,7 @@ set(SourceFiles
     source/GainTubeVoicing.h
     source/DetectorVoicing.h
     source/UnitVoicing.h
+    source/AirVoicing.h
     source/dsp/UnitTolerance.h
     source/TransformerMeasurement.h
     source/TransformerMeasurement.cpp
@@ -200,6 +201,8 @@ set(SourceFiles
     source/dsp/AmpTube.cpp
     source/dsp/AnalogDetector.h
     source/dsp/AnalogDetector.cpp
+    source/dsp/AirStage.h
+    source/dsp/AirStage.cpp
     source/dsp/BaSignalPath.h
     source/dsp/BaSignalPath.cpp
     source/dsp/SidechainFilterSettings.h

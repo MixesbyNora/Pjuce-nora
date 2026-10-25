@@ -112,6 +112,21 @@ std::array<double, 2> AnalogDetector::process (const double* sidechain, int chan
     for (int ch = 0; ch < std::min (channels, 2); ++ch)
         conduct (networks[static_cast<std::size_t> (ch)], sidechain[ch] * calibrationGain, current[static_cast<std::size_t> (ch)], conductance[static_cast<std::size_t> (ch)]);
     const auto g = channels >= 2 ? linkSiemens : 0.0;
+    if (! (g > 0.0))
+    {
+        // Unlinked: each network's two capacitors alone (a 2x2 step each).
+        for (std::size_t ch = 0; ch < 2; ++ch)
+        {
+            auto& n = networks[ch];
+            const auto a11 = 1 + n.fastCharge * conductance[ch] + n.fastLeak, a12 = n.fastCharge * conductance[ch];
+            const auto a21 = n.slowCharge * conductance[ch], a22 = 1 + n.slowCharge * conductance[ch] + n.slowLeak;
+            const auto b1 = n.fastCharge * current[ch] - n.fastLeak * n.fast, b2 = n.slowCharge * current[ch] - n.slowLeak * n.slow;
+            const auto determinant = a11 * a22 - a12 * a21;
+            n.fast = std::max (0.0, n.fast + (b1 * a22 - a12 * b2) / determinant);
+            n.slow = std::max (0.0, n.slow + (a11 * b2 - a21 * b1) / determinant);
+        }
+        return { controlVolts (0), controlVolts (1) };
+    }
     const auto& n1 = networks[0];
     const auto& n2 = networks[1];
     const auto difference = (n1.fast + n1.slow) - (n2.fast + n2.slow);

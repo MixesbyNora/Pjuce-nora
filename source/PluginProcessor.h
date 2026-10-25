@@ -46,6 +46,7 @@ public:
     GainTubeVoicingState& getGainTubeVoicing() noexcept { return gainTubeVoicing; }
     DetectorVoicingState& getDetectorVoicing() noexcept { return detectorVoicing; }
     UnitVoicingState& getUnitVoicing() noexcept { return unitVoicing; }
+    AirVoicingState& getAirVoicing() noexcept { return airVoicing; }
     // Workbench feedback JSON for the output (default) or input transformer.
     juce::String exportTransformerVoicing (bool inputStage = false) const;
     // Workbench feedback JSON for the output tube and the gain tube.
@@ -53,6 +54,7 @@ public:
     juce::String exportGainTubeVoicing() const;
     juce::String exportDetectorVoicing() const;
     juce::String exportUnitVoicing() const;
+    juce::String exportAirVoicing() const;
     // The compressor settings the audio uses now, with channel 2 derived while the
     // control link is on (docs/ChannelMode.md). Lock-free.
     CompressorParameters::Values readParameters() const noexcept;
@@ -119,6 +121,7 @@ private:
     const std::atomic<float>* channelMode = nullptr;
     const std::atomic<float>* stereoLink = nullptr;
     const std::atomic<float>* controlLinked = nullptr;
+    const std::atomic<float>* air = nullptr;
     BaSignalPath signalPath;
     std::unique_ptr<GainLinkController> gainLink;
     std::unique_ptr<ControlLinkController> controlLink;
@@ -130,6 +133,7 @@ private:
     GainTubeVoicingState gainTubeVoicing;
     DetectorVoicingState detectorVoicing;
     UnitVoicingState unitVoicing;
+    AirVoicingState airVoicing;
     juce::String exportWorkbench (juce::String json, const char* field, const char* stage) const;
 
     static_assert (std::atomic<float>::is_always_lock_free);

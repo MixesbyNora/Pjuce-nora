@@ -11,7 +11,9 @@ PluginEditor::PluginEditor (PluginProcessor& processorToUse)
           "Gain Tube Voicing", "gainTubeVoicingPanel", false),
       detectorVoicingPanel (processorToUse.getDetectorVoicing(), [&processorToUse] { return processorToUse.exportDetectorVoicing(); },
           "Detector Voicing", "detectorVoicingPanel", false),
-      unitVoicingPanel (processorToUse.getUnitVoicing(), [&processorToUse] { return processorToUse.exportUnitVoicing(); })
+      unitVoicingPanel (processorToUse.getUnitVoicing(), [&processorToUse] { return processorToUse.exportUnitVoicing(); }),
+      airVoicingPanel (processorToUse.getAirVoicing(), [&processorToUse] { return processorToUse.exportAirVoicing(); },
+          "Air Tube Voicing", "airVoicingPanel", false)
 {
     parameterEditor.setResizable (false, false);
     addAndMakeVisible (parameterEditor);
@@ -30,6 +32,7 @@ PluginEditor::PluginEditor (PluginProcessor& processorToUse)
     addChildComponent (gainTubeVoicingPanel);
     addChildComponent (detectorVoicingPanel);
     addChildComponent (unitVoicingPanel);
+    addChildComponent (airVoicingPanel);
     addAndMakeVisible (voicingToggle);
     addAndMakeVisible (inputStage);
     addAndMakeVisible (outputStage);
@@ -37,13 +40,15 @@ PluginEditor::PluginEditor (PluginProcessor& processorToUse)
     addAndMakeVisible (gainTubeStage);
     addAndMakeVisible (detectorStage);
     addAndMakeVisible (unitStage);
+    addAndMakeVisible (airStage);
     inputStage.setComponentID ("voicingStageInput");
     outputStage.setComponentID ("voicingStageOutput");
     tubeStage.setComponentID ("voicingStageTube");
     gainTubeStage.setComponentID ("voicingStageGainTube");
     detectorStage.setComponentID ("voicingStageDetector");
     unitStage.setComponentID ("voicingStageUnit");
-    for (auto* button : { &inputStage, &outputStage, &tubeStage, &gainTubeStage, &detectorStage, &unitStage })
+    airStage.setComponentID ("voicingStageAir");
+    for (auto* button : { &inputStage, &outputStage, &tubeStage, &gainTubeStage, &detectorStage, &unitStage, &airStage })
     {
         button->setClickingTogglesState (false);
         button->setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xff287f9b));
@@ -54,13 +59,14 @@ PluginEditor::PluginEditor (PluginProcessor& processorToUse)
     gainTubeStage.onClick = [this] { showStage (Stage::gainTube); };
     detectorStage.onClick = [this] { showStage (Stage::detector); };
     unitStage.onClick = [this] { showStage (Stage::unit); };
+    airStage.onClick = [this] { showStage (Stage::air); };
     outputStage.setToggleState (true, juce::dontSendNotification);
     voicingToggle.setComponentID ("voicingToggle");
     voicingToggle.onClick = [this]
     {
         const auto show = ! voicingVisible();
         updateStageVisibility (show);
-        for (auto* button : { &inputStage, &outputStage, &tubeStage, &gainTubeStage, &detectorStage, &unitStage })
+        for (auto* button : { &inputStage, &outputStage, &tubeStage, &gainTubeStage, &detectorStage, &unitStage, &airStage })
             button->setVisible (show);
         voicingToggle.setButtonText (show ? "Hide voicing" : "Show voicing");
         setSize (show ? 1136 : 816, 936);
@@ -84,6 +90,7 @@ void PluginEditor::updateStageVisibility (bool show)
     gainTubeVoicingPanel.setVisible (show && shownStage == Stage::gainTube);
     detectorVoicingPanel.setVisible (show && shownStage == Stage::detector);
     unitVoicingPanel.setVisible (show && shownStage == Stage::unit);
+    airVoicingPanel.setVisible (show && shownStage == Stage::air);
 }
 
 void PluginEditor::showStage (Stage stage)
@@ -95,6 +102,7 @@ void PluginEditor::showStage (Stage stage)
     gainTubeStage.setToggleState (stage == Stage::gainTube, juce::dontSendNotification);
     detectorStage.setToggleState (stage == Stage::detector, juce::dontSendNotification);
     unitStage.setToggleState (stage == Stage::unit, juce::dontSendNotification);
+    airStage.setToggleState (stage == Stage::air, juce::dontSendNotification);
     if (voicingVisible())
     {
         updateStageVisibility (true);
@@ -122,17 +130,16 @@ void PluginEditor::resized()
     {
         auto panel = area.removeFromRight (300);
         panel.removeFromTop (32);
-        // Two rows of three: signal-path parts, then the control side and the unit.
-        auto stages = panel.removeFromTop (24);
-        const auto third = stages.getWidth() / 3;
-        inputStage.setBounds (stages.removeFromLeft (third).reduced (2, 0));
-        outputStage.setBounds (stages.removeFromLeft (third).reduced (2, 0));
-        tubeStage.setBounds (stages.reduced (2, 0));
-        panel.removeFromTop (4);
-        stages = panel.removeFromTop (24);
-        gainTubeStage.setBounds (stages.removeFromLeft (third).reduced (2, 0));
-        detectorStage.setBounds (stages.removeFromLeft (third).reduced (2, 0));
-        unitStage.setBounds (stages.reduced (2, 0));
+        // Signal-path parts in order, then the control side and the unit, in rows of three.
+        const std::array<juce::Button*, 7> order { &inputStage, &gainTubeStage, &airStage, &tubeStage, &outputStage, &detectorStage, &unitStage };
+        for (std::size_t i = 0; i < order.size(); i += 3)
+        {
+            auto stages = panel.removeFromTop (24);
+            const auto third = stages.getWidth() / 3;
+            for (std::size_t k = i; k < std::min (i + 3, order.size()); ++k)
+                order[k]->setBounds (stages.removeFromLeft (third).reduced (2, 0));
+            panel.removeFromTop (4);
+        }
         panel.removeFromTop (6);
         voicingPanel.setBounds (panel);
         inputVoicingPanel.setBounds (panel);
@@ -140,6 +147,7 @@ void PluginEditor::resized()
         gainTubeVoicingPanel.setBounds (panel);
         detectorVoicingPanel.setBounds (panel);
         unitVoicingPanel.setBounds (panel);
+        airVoicingPanel.setBounds (panel);
         area.removeFromRight (20);
     }
     voicingToggle.setBounds (getWidth() - 316, 18, voicingVisible() ? 300 : 148, 24);
@@ -159,6 +167,7 @@ void PluginEditor::timerCallback()
     gainTubeVoicingPanel.refresh();
     detectorVoicingPanel.refresh();
     unitVoicingPanel.refresh();
+    airVoicingPanel.refresh();
     updateMeters();
     const auto peaks = processorRef.readLevelPeaks();
     inputMeter.setLevelsDb (juce::Decibels::gainToDecibels (peaks.inL, -60.0f),

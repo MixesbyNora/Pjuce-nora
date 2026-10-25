@@ -295,7 +295,7 @@ TEST_CASE ("Input XFRM bypass is appended and removes the input iron; Output XFR
     CHECK (parameter (processor, "inputXfrmOut")->getText (1.0f, 32) == "Out");
     CHECK_FALSE (input->get());
     // Appended before Output Tube (6), Tube Amount (7), Calibration and Gain Tube (8), Amp Tube (9), Release Mod (10), Headroom (11).
-    CHECK (processor.getParameters().indexOf (input) == processor.getParameters().size() - 18);
+    CHECK (processor.getParameters().indexOf (input) == processor.getParameters().size() - 19);
     CHECK (input->getVersionHint() > parameter (processor, "xfrmAmount")->getVersionHint());
     // Driven 30 Hz with the output iron out: only the input iron adds H3.
     const auto thirdWith = [] (bool inputOut)
