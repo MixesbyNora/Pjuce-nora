@@ -70,8 +70,14 @@ void StereoCompressor::setDetector (Detector d) noexcept
 void StereoCompressor::Element::configure (GainElement element, double sampleRate) noexcept
 {
     settings = element;
-    for (auto& cell : cells)
-        cell.configure (element.settings);
+    for (std::size_t ch = 0; ch < cells.size(); ++ch)
+    {
+        auto own = element.settings;
+        own.gridOffset = element.channels[ch].gainTubeGrid;
+        own.currentScale = element.channels[ch].gainTubeCurrent;
+        own.imbalance += element.channels[ch].gainTubeImbalance;
+        cells[ch].configure (own);
+    }
     for (auto& grid : grids)
         grid.prepare (sampleRate);
 }
@@ -104,8 +110,10 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
             channels[channel][sample] *= inputGain;
             // Filter only a detector copy. Off returns the original sample
             // exactly, preserving the previous float peak/log calculation.
+            // Each channel drives the detector through its own parts (exactly 1 when nominal).
             const auto detectionSample = static_cast<float> (
-                sidechainFilter.processSample (channel, channels[channel][sample]));
+                sidechainFilter.processSample (channel, channels[channel][sample]))
+                * static_cast<float> (requested.channels[static_cast<std::size_t> (juce::jmin (channel, 1))].sidechain);
             peak = juce::jmax (peak, std::abs (detectionSample));
             if (channel < 2) sidechain[static_cast<std::size_t> (channel)] = static_cast<double> (detectionSample);
         }

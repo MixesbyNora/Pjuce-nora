@@ -5,6 +5,7 @@
 #include "TubeVoicing.h"
 #include "GainTubeVoicing.h"
 #include "DetectorVoicing.h"
+#include "UnitVoicing.h"
 
 namespace BaParameters
 {
@@ -90,6 +91,8 @@ struct Values
     float headroomDb = headroom.initial;
     // Detector workbench (docs/Detector.md): 12AL5 by default.
     DetectorVoicing::Values detectorVoicing;
+    // Unit workbench (docs/ChannelMismatch.md): a matched pair by default.
+    UnitVoicing::Values unitVoicing;
 };
 
 void appendLayout (juce::AudioProcessorValueTreeState::ParameterLayout& layout);

@@ -51,6 +51,9 @@ struct Settings
     Tube tube = Tube::ge5670;
     double gridLevelDb = 0.0;  // Relative to the default grid swing (defaultGridVolts).
     double imbalance = 0.0;    // Second section's current ratio minus 1.
+    // This channel's tubes against nominal (docs/ChannelMismatch.md): volts added to
+    // the bias (cut-off spread) and a plate current scale. The idle gain is trimmed.
+    double gridOffset = 0.0, currentScale = 1.0;
 };
 // Grid peak volts per full-scale unit at 0 dB grid level (docs/GainTube.md).
 inline constexpr double defaultGridVolts = 1.0;
@@ -66,6 +69,6 @@ public:
 
 private:
     const Curve* tube = &curve (Tube::ge5670);
-    double gridVolts = defaultGridVolts, second = 1.0, idleOffset = 0.0, scale = 1.0;
+    double gridVolts = defaultGridVolts, second = 1.0, idleOffset = 0.0, scale = 1.0, offset = 0.0, current = 1.0;
 };
 }

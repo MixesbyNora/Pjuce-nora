@@ -163,6 +163,8 @@ set(SourceFiles
     source/TubeVoicing.h
     source/GainTubeVoicing.h
     source/DetectorVoicing.h
+    source/UnitVoicing.h
+    source/dsp/UnitTolerance.h
     source/TransformerMeasurement.h
     source/TransformerMeasurement.cpp
     source/TransformerMeasurementView.h

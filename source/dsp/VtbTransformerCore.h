@@ -30,6 +30,15 @@ class VtbTransformerCore
 public:
     enum class Mode { transformer, tubeAndTransformer, tube };
     using Tube = VtbOutputStage;
+    // One channel's parts against nominal (docs/ChannelMismatch.md): the core's flux
+    // capacity (saturation and knee together), its winding loss, and the 12BH7's
+    // quiescent current. A change reconfigures through the warmed crossfade.
+    struct ChannelParts
+    {
+        double flux = 1, loss = 1, followerCurrent = 1;
+    };
+    // `key` identifies the parts (the unit number and amount): equal keys, equal parts.
+    void setChannels (std::array<ChannelParts, 2> channelParts, std::uint64_t key) noexcept;
     void prepare (double internalRate, ModuleSpike::TransformerParameters calibration, double extraDriveDb,
         TransformerVoicing::Values voicing = {}, bool levelMatch = false, Tube tube = {});
     void setExtraDriveDb (double extraDriveDb) noexcept;
@@ -55,8 +64,9 @@ public:
     }
     // Circuit values for a voicing; the default voicing returns the calibration exactly.
     static ModuleSpike::TransformerParameters parametersFor (ModuleSpike::TransformerParameters calibration, TransformerVoicing::Values) noexcept;
-    // Follower design for a tube voicing (cathode at half the supply).
-    static ModuleSpike::StageDesign designFor (TubeVoicing::Values) noexcept;
+    // Follower design for a tube voicing (cathode at half the supply); currentScale
+    // is this channel's tube against nominal.
+    static ModuleSpike::StageDesign designFor (TubeVoicing::Values, double currentScale = 1.0) noexcept;
 
 private:
     struct Config
@@ -64,6 +74,7 @@ private:
         TransformerVoicing::Word transformer = 0;
         TubeVoicing::Word tube = 0;
         Mode mode = Mode::transformer;
+        std::uint64_t channels = 0;
         bool operator== (const Config&) const = default;
     };
     struct Bank
@@ -72,7 +83,7 @@ private:
         std::array<ModuleSpike::CathodeFollower<ModuleSpike::MagneticLoad>, 2> joint;
         std::array<ModuleSpike::CathodeFollower<ModuleSpike::ResistiveLoad>, 2> tubeOnly;
         Config config;
-        double unitVolts = 1.0, tubeGain = 1.0;
+        std::array<double, 2> unitVolts { 1.0, 1.0 }, tubeGain { 1.0, 1.0 };
     };
     void configureBank (Bank&, Config) noexcept;
     static double render (Bank&, std::size_t channel, double x, double drive, double tubeScale) noexcept;
@@ -81,6 +92,8 @@ private:
     ModuleSpike::InputSafety safety;
     std::size_t currentBank = 0;
     Config requested;
+    std::array<ChannelParts, 2> parts {};
+    std::uint64_t partsKey = 0;
     double rate = 192000.0;
     juce::SmoothedValue<double, juce::ValueSmoothingTypes::Multiplicative> driveGain, tubeDriveGain;
     juce::SmoothedValue<float> voicingFade;

@@ -160,6 +160,11 @@ public:
         if (showsMatch) match.setBounds (area.removeFromTop (28));
         area.removeFromTop (8);
         reset.setBounds (area.removeFromTop (28));
+        if (extra != nullptr)
+        {
+            area.removeFromTop (8);
+            extra->setBounds (area.removeFromTop (28));
+        }
         area.removeFromTop (8);
         row = area.removeFromTop (28);
         copy.setBounds (row.removeFromLeft (row.getWidth() / 2 - 4));
@@ -171,6 +176,12 @@ public:
     }
 
 protected:
+    // One more button under Reset (owned by the subclass), for a stage's own action.
+    void setExtraButton (juce::Button& button)
+    {
+        extra = &button;
+        addAndMakeVisible (button);
+    }
     // The view stays owned by the caller (normally a member of a subclass).
     void setMeasurementView (juce::Component& view, std::function<void()> refreshView)
     {
@@ -192,6 +203,7 @@ private:
         for (auto* component : std::array<juce::Component*, 9> { &a, &b, &copySlot, &reset, &copy, &paste, &reference, &hint, &status })
             component->setVisible (! show);
         match.setVisible (showsMatch && ! show);
+        if (extra != nullptr) extra->setVisible (! show);
         if (measurementView != nullptr) measurementView->setVisible (show);
         voicingTab.setToggleState (! show, juce::dontSendNotification);
         measurementTab.setToggleState (show, juce::dontSendNotification);
@@ -199,6 +211,7 @@ private:
     State& state;
     bool showsMatch = true;
     juce::Component* measurementView = nullptr;
+    juce::Button* extra = nullptr;
     std::function<void()> refreshMeasurements;
     std::array<juce::Label, Schema::descriptors.size()> labels;
     std::array<juce::Slider, Schema::descriptors.size()> sliders;

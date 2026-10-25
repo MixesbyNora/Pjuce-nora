@@ -6,6 +6,7 @@
 #include "GainTube.h"
 #include "AmpTube.h"
 #include "AnalogDetector.h"
+#include "UnitTolerance.h"
 
 class StereoCompressor
 {
@@ -22,10 +23,14 @@ public:
         bool tube = false;
         GainTube::Settings settings;
         bool amp = false; // Makeup drives it: the amplifier follows the makeup gain.
+        // Each channel's own parts (docs/ChannelMismatch.md); nominal by default. The
+        // detector reads each channel's sidechain drive from here too.
+        std::array<UnitTolerance::Channel, 2> channels {};
         bool operator== (const GainElement& other) const noexcept
         {
             return tube == other.tube && amp == other.amp && settings.tube == other.settings.tube
-                && std::abs (settings.gridLevelDb - other.settings.gridLevelDb) < 1.0e-9 && std::abs (settings.imbalance - other.settings.imbalance) < 1.0e-12;
+                && std::abs (settings.gridLevelDb - other.settings.gridLevelDb) < 1.0e-9 && std::abs (settings.imbalance - other.settings.imbalance) < 1.0e-12
+                && UnitTolerance::same (channels[0], other.channels[0]) && UnitTolerance::same (channels[1], other.channels[1]);
         }
     };
     void setGainElement (GainElement) noexcept;
@@ -56,7 +61,8 @@ private:
         double render (std::size_t channel, double x, double reductionDb, double digitalGain, double makeupGain, double headroomGain) noexcept
         {
             const auto y = settings.tube ? cells[channel].process (x, reductionDb, headroomGain) * makeupGain : x * digitalGain;
-            return settings.amp ? AmpTube::stage().outputForGrid (grids[channel].process (y, headroomGain)) / headroomGain : y;
+            const auto drive = headroomGain * settings.channels[channel].ampDrive;
+            return settings.amp ? AmpTube::stage().outputForGrid (grids[channel].process (y, drive)) / drive : y;
         }
     };
     Element active, next;

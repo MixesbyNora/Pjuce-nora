@@ -35,12 +35,14 @@ ModuleSpike::TransformerParameters VtbTransformerCore::parametersFor (ModuleSpik
     p.memory = std::min (1.0, p.memory * (TransformerVoicing::dspValue (voice, TransformerVoicing::memory) / 100.0));
     return p;
 }
-ModuleSpike::StageDesign VtbTransformerCore::designFor (TubeVoicing::Values voice) noexcept
+ModuleSpike::StageDesign VtbTransformerCore::designFor (TubeVoicing::Values voice, double currentScale) noexcept
 {
+    // A channel's tube drawing more or less current in the same circuit, as a design
+    // at that current.
     auto d = TubeVoicing::dspValue (voice, TubeVoicing::wiring) < 0.5
-        ? ModuleSpike::pushPullDesign (TubeVoicing::dspValue (voice, TubeVoicing::plateCurrent) * 1.0e-3,
+        ? ModuleSpike::pushPullDesign (currentScale * TubeVoicing::dspValue (voice, TubeVoicing::plateCurrent) * 1.0e-3,
               TubeVoicing::dspValue (voice, TubeVoicing::coupling) * 1.0e-6, TubeVoicing::dspValue (voice, TubeVoicing::supply))
-        : ModuleSpike::followerDesign (TubeVoicing::dspValue (voice, TubeVoicing::plateCurrent) * 1.0e-3,
+        : ModuleSpike::followerDesign (currentScale * TubeVoicing::dspValue (voice, TubeVoicing::plateCurrent) * 1.0e-3,
               TubeVoicing::dspValue (voice, TubeVoicing::coupling) * 1.0e-6, TubeVoicing::dspValue (voice, TubeVoicing::supply),
               TubeVoicing::dspValue (voice, TubeVoicing::sections));
     const auto grid = static_cast<int> (TubeVoicing::dspValue (voice, TubeVoicing::outputGrid) + 0.5);
@@ -54,21 +56,29 @@ ModuleSpike::StageDesign VtbTransformerCore::designFor (TubeVoicing::Values voic
 }
 void VtbTransformerCore::configureBank (Bank& bank, Config config) noexcept
 {
-    const auto p = parametersFor (base, TransformerVoicing::decode (config.transformer));
+    const auto voiced = parametersFor (base, TransformerVoicing::decode (config.transformer));
     bank.config = config;
-    for (auto& circuit : bank.circuits)
-        circuit.prepare (rate, ModuleSpike::Variant::play3Outer, ModuleSpike::Topology::shunt, p);
-    if (config.mode == Mode::transformer)
-        return;
-    const auto design = designFor (TubeVoicing::decode (config.tube));
-    bank.unitVolts = ModuleSpike::transformerUnitVolts (p);
-    // Midband load: the primary winding plus the referred load (C's branch open).
-    bank.tubeGain = ModuleSpike::CathodeFollower<ModuleSpike::ResistiveLoad>::midbandGain (design,
-        p.loss * ModuleSpike::TransformerCircuit::impedanceBase + p.loadOhms);
-    if (config.mode == Mode::tubeAndTransformer)
-        for (auto& stage : bank.joint) stage.prepare (rate, design, p);
-    else
-        for (auto& stage : bank.tubeOnly) stage.prepare (rate, design, p);
+    for (std::size_t ch = 0; ch < 2; ++ch)
+    {
+        // This channel's iron: flux capacity moves saturation and knee together, as the
+        // Onset voicing does.
+        auto p = voiced;
+        p.saturation *= parts[ch].flux;
+        p.knee *= parts[ch].flux;
+        p.loss *= parts[ch].loss;
+        bank.circuits[ch].prepare (rate, ModuleSpike::Variant::play3Outer, ModuleSpike::Topology::shunt, p);
+        if (config.mode == Mode::transformer)
+            continue;
+        const auto design = designFor (TubeVoicing::decode (config.tube), parts[ch].followerCurrent);
+        bank.unitVolts[ch] = ModuleSpike::transformerUnitVolts (p);
+        // Midband load: the primary winding plus the referred load (C's branch open).
+        bank.tubeGain[ch] = ModuleSpike::CathodeFollower<ModuleSpike::ResistiveLoad>::midbandGain (design,
+            p.loss * ModuleSpike::TransformerCircuit::impedanceBase + p.loadOhms);
+        if (config.mode == Mode::tubeAndTransformer)
+            bank.joint[ch].prepare (rate, design, p);
+        else
+            bank.tubeOnly[ch].prepare (rate, design, p);
+    }
 }
 double VtbTransformerCore::render (Bank& bank, std::size_t channel, double x, double drive, double tubeScale) noexcept
 {
@@ -77,9 +87,9 @@ double VtbTransformerCore::render (Bank& bank, std::size_t channel, double x, do
     switch (bank.config.mode)
     {
         case Mode::tubeAndTransformer:
-            return bank.joint[channel].process (x * bank.unitVolts, tubeScale) / (bank.unitVolts * drive * bank.tubeGain);
+            return bank.joint[channel].process (x * bank.unitVolts[channel], tubeScale) / (bank.unitVolts[channel] * drive * bank.tubeGain[channel]);
         case Mode::tube:
-            return bank.tubeOnly[channel].process (x * bank.unitVolts, tubeScale) / (bank.unitVolts * drive * bank.tubeGain);
+            return bank.tubeOnly[channel].process (x * bank.unitVolts[channel], tubeScale) / (bank.unitVolts[channel] * drive * bank.tubeGain[channel]);
         case Mode::transformer:
         default:
             return bank.circuits[channel].process (x) / drive;
@@ -111,6 +121,7 @@ void VtbTransformerCore::prepare (double internalRate, ModuleSpike::TransformerP
         followerGridClamp (2, dc);
     }
     requested = {};
+    requested.channels = partsKey;
     requested.transformer = TransformerVoicing::encode (voicing);
     setTube (tube);
     currentBank = 0;
@@ -134,6 +145,13 @@ void VtbTransformerCore::prepare (double internalRate, ModuleSpike::TransformerP
 void VtbTransformerCore::setExtraDriveDb (double extraDriveDb) noexcept
 {
     driveGain.setTargetValue (juce::Decibels::decibelsToGain (base.driveDb + extraDriveDb));
+}
+void VtbTransformerCore::setChannels (std::array<ChannelParts, 2> channelParts, std::uint64_t key) noexcept
+{
+    // Applied by the next bank configuration (warmed crossfade), like a voicing.
+    parts = channelParts;
+    partsKey = key;
+    requested.channels = key;
 }
 void VtbTransformerCore::setVoicing (TransformerVoicing::Values voicing, bool levelMatch) noexcept
 {

@@ -18,6 +18,7 @@ void BaSignalPath::prepare (double sampleRate, int maximumBlockSize,
     compressor.prepare (internalRate, compressorValues);
     compressor.setDetector (detector (values));
     compressor.setHeadroomDriveDb (BaParameters::headroomDriveDb (values.headroomDb), true);
+    setUnit (values);
     inputTransformer.prepare (internalRate, ModuleSpike::vtb9046LineInputC(), BaParameters::headroomDriveDb (values.headroomDb),
         values.inputTransformerVoicing, values.inputVoicingLevelMatch);
     outputTransformer.prepare (internalRate, ModuleSpike::vtb1148OutputC(),
@@ -143,7 +144,30 @@ StereoCompressor::GainElement BaSignalPath::gainElement (const BaParameters::Val
         { GainTubeVoicing::dspValue (v, GainTubeVoicing::tube) > 0.5 ? GainTube::Tube::ge6386 : GainTube::Tube::ge5670,
           GainTubeVoicing::dspValue (v, GainTubeVoicing::gridLevel),
           GainTubeVoicing::dspValue (v, GainTubeVoicing::imbalance) * 0.01 },
-        ! values.ampTubeOut };
+        ! values.ampTubeOut, unitChannels (values) };
+}
+std::array<UnitTolerance::Channel, 2> BaSignalPath::unitChannels (const BaParameters::Values& values) noexcept
+{
+    const auto& v = values.unitVoicing;
+    return UnitTolerance::channelsFor (juce::roundToInt (UnitVoicing::dspValue (v, UnitVoicing::unitNumber)),
+        UnitVoicing::dspValue (v, UnitVoicing::amount) * 0.01);
+}
+void BaSignalPath::setUnit (const BaParameters::Values& values) noexcept
+{
+    // Each transformer core's channels (the compressor's come with the gain element).
+    const auto& v = values.unitVoicing;
+    const auto amountStep = juce::roundToInt (UnitVoicing::dspValue (v, UnitVoicing::amount));
+    const auto key = amountStep == 0 ? std::uint64_t { 0 }
+        : (static_cast<std::uint64_t> (juce::roundToInt (UnitVoicing::dspValue (v, UnitVoicing::unitNumber))) << 8) | static_cast<std::uint64_t> (amountStep);
+    const auto channels = unitChannels (values);
+    std::array<VtbTransformerCore::ChannelParts, 2> input, output;
+    for (std::size_t ch = 0; ch < 2; ++ch)
+    {
+        input[ch] = { channels[ch].inputFlux, channels[ch].inputLoss, 1.0 };
+        output[ch] = { channels[ch].outputFlux, channels[ch].outputLoss, channels[ch].followerCurrent };
+    }
+    inputTransformer.setChannels (input, key);
+    outputTransformer.setChannels (output, key);
 }
 StereoCompressor::Detector BaSignalPath::detector (const BaParameters::Values& values) noexcept
 {
@@ -171,6 +195,7 @@ float BaSignalPath::process (juce::AudioBuffer<float>& buffer, int channels,
 {
     compressor.setParameters (compressorValues);
     compressor.setGainElement (gainElement (values));
+    setUnit (values);
     compressor.setDetector (detector (values));
     compressor.setHeadroomDriveDb (BaParameters::headroomDriveDb (values.headroomDb));
     outputTransformer.setExtraDriveDb (VtbOutputTransformer::driveDbFor (values.transformerAmountPercent) + BaParameters::headroomDriveDb (values.headroomDb));

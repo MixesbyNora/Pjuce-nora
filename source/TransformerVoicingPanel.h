@@ -18,3 +18,27 @@ private:
 using TubeVoicingPanel = VoicingPanel<TubeVoicing::Schema>;
 using GainTubeVoicingPanel = VoicingPanel<GainTubeVoicing::Schema>;
 using DetectorVoicingPanel = VoicingPanel<DetectorVoicing::Schema>;
+// The Unit stage (docs/ChannelMismatch.md), with New unit: another reproducible
+// set of parts for the selected slot.
+class UnitVoicingPanel : public VoicingPanel<UnitVoicing::Schema>
+{
+public:
+    UnitVoicingPanel (UnitVoicingState& stateToUse, std::function<juce::String()> exportSettings)
+        : VoicingPanel<UnitVoicing::Schema> (stateToUse, std::move (exportSettings), "Unit Voicing", "unitVoicingPanel", false), unit (stateToUse)
+    {
+        newUnit.setComponentID ("voicingNewUnit");
+        newUnit.onClick = [this]
+        {
+            const auto snapshot = unit.read();
+            auto values = snapshot.reference ? UnitVoicing::Values {} : snapshot.useB ? snapshot.b : snapshot.a;
+            values[UnitVoicing::unitNumber] = static_cast<float> (juce::Random::getSystemRandom().nextInt ({ 1, 1001 }));
+            unit.setCurrent (values);
+            refresh();
+        };
+        setExtraButton (newUnit);
+    }
+
+private:
+    UnitVoicingState& unit;
+    juce::TextButton newUnit { "New unit" };
+};

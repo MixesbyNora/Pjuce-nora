@@ -164,7 +164,7 @@ BaParameters::Values PluginProcessor::readBaParameters() const noexcept
         tubeAmount->load (std::memory_order_relaxed), gainTubeVoicing.readAudio().voicing,
         gainTubeOut->load (std::memory_order_relaxed) >= 0.5f,
         ampTubeOut->load (std::memory_order_relaxed) >= 0.5f,
-        headroom->load (std::memory_order_relaxed), detectorVoicing.readAudio().voicing };
+        headroom->load (std::memory_order_relaxed), detectorVoicing.readAudio().voicing, unitVoicing.readAudio().voicing };
 }
 
 juce::AudioProcessorParameter* PluginProcessor::getBypassParameter() const
@@ -353,6 +353,11 @@ juce::String PluginProcessor::exportDetectorVoicing() const
     return exportWorkbench (detectorVoicing.toJson(), "detector", "12AL5 sidechain detector");
 }
 
+juce::String PluginProcessor::exportUnitVoicing() const
+{
+    return exportWorkbench (unitVoicing.toJson(), "unit", "L/R channel parts");
+}
+
 juce::String PluginProcessor::exportWorkbench (juce::String text, const char* field, const char* stage) const
 {
     auto json = juce::JSON::parse (text);
@@ -380,6 +385,8 @@ void PluginProcessor::getStateInformation (juce::MemoryBlock& destData)
         { { "json", gainTubeVoicing.toJson() } }), -1, nullptr);
     state.addChild (juce::ValueTree ("DETECTOR_VOICING",
         { { "json", detectorVoicing.toJson() } }), -1, nullptr);
+    state.addChild (juce::ValueTree ("UNIT_VOICING",
+        { { "json", unitVoicing.toJson() } }), -1, nullptr);
     if (auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
 }
@@ -421,6 +428,16 @@ void PluginProcessor::setStateInformation (const void* data, int sizeInBytes)
                 detectorVoicing.setCurrent (digital);
             }
             state.removeChild (detector, nullptr);
+            // Sessions before the Unit stage keep identical channels (Amount 0).
+            const auto unit = state.getChildWithName ("UNIT_VOICING");
+            if (! unit.isValid() || ! unitVoicing.restoreJson (unit.getProperty ("json").toString()))
+            {
+                UnitVoicing::Values identical;
+                identical[UnitVoicing::amount] = 0.0f;
+                unitVoicing.resetAll();
+                unitVoicing.setCurrent (identical);
+            }
+            state.removeChild (unit, nullptr);
             // The retired xfrmModel choice (2026-10-22 builds only) has no parameter now.
             state.removeChild (state.getChildWithProperty ("id", "xfrmModel"), nullptr);
             gainLink->beginStateRestore();

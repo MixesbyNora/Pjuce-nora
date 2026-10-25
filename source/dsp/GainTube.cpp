@@ -141,20 +141,26 @@ void Cell::configure (Settings settings) noexcept
     tube = &curve (settings.tube);
     gridVolts = defaultGridVolts * std::pow (10.0, settings.gridLevelDb / 20.0);
     second = 1.0 + settings.imbalance;
+    offset = settings.gridOffset;
+    current = settings.currentScale;
     // The pair is balanced (trimmed) at idle, as a technician would: imbalance then
     // shows as even harmonics and as thump when the bias moves.
-    const auto idle = tube->currentAt (tube->quiescentGrid());
+    const auto idleGrid = tube->quiescentGrid() + offset;
+    const auto idle = current * tube->currentAt (idleGrid);
     idleOffset = idle - second * idle;
     // Small-signal gain is gm(bias) / gm(quiescent): (1 + second) sections share it.
-    scale = 1.0 / (gridVolts * tube->quiescentGm() * (1.0 + second));
+    // A channel's own tubes are trimmed to unity at idle; they track differently
+    // under gain reduction (docs/ChannelMismatch.md).
+    const auto gm = std::abs (offset) > 0.0 ? tube->gmAt (idleGrid) : tube->quiescentGm();
+    scale = 1.0 / (gridVolts * current * gm * (1.0 + second));
 }
 
 double Cell::process (double x, double reductionDb, double gridGain) const noexcept
 {
-    const auto bias = tube->biasFor (reductionDb);
+    const auto bias = tube->biasFor (reductionDb) + offset;
     const auto swing = gridVolts * gridGain * x;
     // Each grid is driven through the source; driven positive, it draws current
     // and its peaks round off (the bias is grid-to-cathode, so the cathode is 0 V here).
-    return (tube->currentAt (Curve::gridFor (bias + swing)) - second * tube->currentAt (Curve::gridFor (bias - swing)) - idleOffset) * scale / gridGain;
+    return (current * (tube->currentAt (Curve::gridFor (bias + swing)) - second * tube->currentAt (Curve::gridFor (bias - swing))) - idleOffset) * scale / gridGain;
 }
 }

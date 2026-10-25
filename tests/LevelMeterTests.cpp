@@ -148,6 +148,10 @@ TEST_CASE ("Output measurement includes monitor processing and input measurement
     setParameter (processor, "inGain", 6.0f);
     setParameter (processor, "input", -12.0f);
     setParameter (processor, "monitor", 2.0f);
+    // Identical channels (Unit Amount 0): a matched pair leaks a little side signal.
+    UnitVoicing::Values identical;
+    identical[UnitVoicing::amount] = 0.0f;
+    processor.getUnitVoicing().setCurrent (identical);
     configure (processor, 48000.0, 2);
     auto audio = sine (2, 4096, 48000.0); // L == R, so S monitoring must be silent.
     juce::MidiBuffer midi;
