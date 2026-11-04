@@ -177,3 +177,24 @@ TEST_CASE ("Editor shows the front panel, with every parameter one click away", 
     CHECK_FALSE (panel->isVisible());
     CHECK (all->isVisible());
 }
+
+TEST_CASE ("The product editor is only the finished GUI", "[frontpanel]")
+{
+    juce::ScopedJuceInitialiser_GUI gui;
+    PluginProcessor processor;
+    PluginEditor editor (processor, PluginEditor::Edition::product);
+    CHECK (editor.getWidth() == 816);
+    for (auto* id : { "allParametersToggle", "voicingToggle", "voicingStageOutput", "transformerVoicingPanel" })
+        CHECK (editor.findChildWithID (id) == nullptr);
+
+    auto panels = 0;
+    for (auto* child : editor.getChildren())
+    {
+        CHECK (dynamic_cast<juce::GenericAudioProcessorEditor*> (child) == nullptr);
+        if (auto* panel = dynamic_cast<FrontPanel*> (child); panel != nullptr && panel->isVisible())
+            ++panels;
+    }
+    CHECK (panels == 1);
+    CHECK (editor.findChildWithID ("grMeter1") != nullptr);
+    CHECK (editor.findChildWithID ("grMeter2") != nullptr);
+}

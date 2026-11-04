@@ -1,7 +1,7 @@
 #include "PluginEditor.h"
 
-PluginEditor::PluginEditor (PluginProcessor& processorToUse)
-    : AudioProcessorEditor (processorToUse), processorRef (processorToUse), frontPanel (processorToUse), parameterEditor (processorToUse),
+PluginEditor::PluginEditor (PluginProcessor& processorToUse, Edition edition)
+    : AudioProcessorEditor (processorToUse), processorRef (processorToUse), devTools (edition == Edition::dev), frontPanel (processorToUse), parameterEditor (processorToUse),
       voicingPanel (processorToUse.getTransformerVoicing(), [&processorToUse] { return processorToUse.exportTransformerVoicing(); }),
       inputVoicingPanel (processorToUse.getInputTransformerVoicing(), [&processorToUse] { return processorToUse.exportTransformerVoicing (true); },
           "Input Transformer Voicing", "inputTransformerVoicingPanel", ModuleSpike::vtb9046LineInputC(), "VTB9046 line input"),
@@ -15,8 +15,27 @@ PluginEditor::PluginEditor (PluginProcessor& processorToUse)
       airVoicingPanel (processorToUse.getAirVoicing(), [&processorToUse] { return processorToUse.exportAirVoicing(); },
           "Air Tube Voicing", "airVoicingPanel", false)
 {
-    parameterEditor.setResizable (false, false);
     addAndMakeVisible (frontPanel);
+    addAndMakeVisible (meter);
+    addAndMakeVisible (meter2);
+    meter.setComponentID ("grMeter1");
+    meter2.setComponentID ("grMeter2");
+    for (auto* p : processorToUse.getParameters())
+        if (auto* choice = dynamic_cast<juce::AudioParameterChoice*> (p); choice != nullptr && choice->paramID == CompressorParameters::channelModeId)
+            channelMode = choice;
+    addAndMakeVisible (inputMeter);
+    addAndMakeVisible (outputMeter);
+    if (devTools)
+        addDevTools();
+    setResizable (false, false);
+    setSize (devTools ? 1136 : 816, 936);
+    updateMeters();
+    startTimerHz (30);
+}
+
+void PluginEditor::addDevTools()
+{
+    parameterEditor.setResizable (false, false);
     addChildComponent (parameterEditor);
     addAndMakeVisible (allParameters);
     allParameters.setComponentID ("allParametersToggle");
@@ -27,15 +46,6 @@ PluginEditor::PluginEditor (PluginProcessor& processorToUse)
         frontPanel.setVisible (! showAll);
         allParameters.setButtonText (showAll ? "Front panel" : "All parameters");
     };
-    addAndMakeVisible (meter);
-    addAndMakeVisible (meter2);
-    meter.setComponentID ("grMeter1");
-    meter2.setComponentID ("grMeter2");
-    for (auto* p : processorToUse.getParameters())
-        if (auto* choice = dynamic_cast<juce::AudioParameterChoice*> (p); choice != nullptr && choice->paramID == CompressorParameters::channelModeId)
-            channelMode = choice;
-    addAndMakeVisible (inputMeter);
-    addAndMakeVisible (outputMeter);
     addAndMakeVisible (voicingPanel);
     addChildComponent (inputVoicingPanel);
     addChildComponent (tubeVoicingPanel);
@@ -81,10 +91,6 @@ PluginEditor::PluginEditor (PluginProcessor& processorToUse)
         voicingToggle.setButtonText (show ? "Hide voicing" : "Show voicing");
         setSize (show ? 1136 : 816, 936);
     };
-    setResizable (false, false);
-    setSize (1136, 936);
-    updateMeters();
-    startTimerHz (30);
 }
 
 PluginEditor::~PluginEditor()
@@ -173,13 +179,16 @@ void PluginEditor::resized()
 
 void PluginEditor::timerCallback()
 {
-    voicingPanel.refresh();
-    inputVoicingPanel.refresh();
-    tubeVoicingPanel.refresh();
-    gainTubeVoicingPanel.refresh();
-    detectorVoicingPanel.refresh();
-    unitVoicingPanel.refresh();
-    airVoicingPanel.refresh();
+    if (devTools)
+    {
+        voicingPanel.refresh();
+        inputVoicingPanel.refresh();
+        tubeVoicingPanel.refresh();
+        gainTubeVoicingPanel.refresh();
+        detectorVoicingPanel.refresh();
+        unitVoicingPanel.refresh();
+        airVoicingPanel.refresh();
+    }
     updateMeters();
     const auto peaks = processorRef.readLevelPeaks();
     inputMeter.setLevelsDb (juce::Decibels::gainToDecibels (peaks.inL, -60.0f),

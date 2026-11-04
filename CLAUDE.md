@@ -12,7 +12,9 @@ The template provides the build system, CI/CD, and project structure. The plugin
 
 Use Xcode with the existing `Builds` directory. Builds default to Debug for development; use Release when making music if Debug causes high CPU use or audio dropouts.
 
-Debug builds stay in `Builds/Lumiere_artefacts/Debug` and never replace installed plugins. The three-format Release build deploys AU/VST3 to the user plugin folders. With Xcode, AU deployment runs in Standalone's post-build phase after its AU dependency finishes native signing; building AU alone leaves it in the build directory. Deployment verifies a staged bundle and moves the previous copy into `Builds/plugin-backups`. Reload the plugin in the DAW after installing Release; an already-loaded instance keeps its old binary.
+One codebase builds two plugins that install side by side, chosen by `LUMIERE_EDITION`, each in its own build folder: **Dev** (`Builds`, the default) has the workbench and test controls; **Product** (`Builds/Product`) is the customer plugin with only the finished GUI. Day-to-day work and all tests use Dev.
+
+Debug builds stay in each folder's `Lumiere_artefacts/Debug` and never replace installed plugins. The three-format Release build deploys AU/VST3 to the user plugin folders. With Xcode, AU deployment runs in Standalone's post-build phase after its AU dependency finishes native signing; building AU alone leaves it in the build directory. Deployment verifies a staged bundle and moves the previous copy into `Builds/plugin-backups`. Reload the plugin in the DAW after installing Release; an already-loaded instance keeps its old binary.
 
 ```bash
 # Configure (run once, or after CMakeLists.txt changes)
@@ -26,6 +28,10 @@ cmake --build Builds --config Debug --target Lumiere_VST3 Lumiere_AU Lumiere_Sta
 
 # Build optimized plugins when needed
 cmake --build Builds --config Release --target Lumiere_VST3 Lumiere_AU Lumiere_Standalone
+
+# Configure and build the Product edition
+cmake -B Builds/Product -G Xcode -DLUMIERE_EDITION=Product
+cmake --build Builds/Product --config Release --target Lumiere_VST3 Lumiere_AU Lumiere_Standalone
 ```
 
 To run tests explicitly, build `Tests` first, then run `ctest --test-dir Builds -C Debug --verbose --output-on-failure -E '^Benchmarks'`. Do not build Benchmarks unless asked.
@@ -35,11 +41,11 @@ On macOS for universal binaries, add `-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"` 
 ## Project Configuration
 
 - Internal project/target name: `Lumiere`
-- Plugin display name: `Lumiere Test v0.1`
+- Plugin display name: `Lumiere Dev` (Dev), `Lumiere` (Product)
 - Company: `Beyond Analog`
 - Type: audio effect
-- Bundle ID: `com.beyondanalog.lumiere`
-- Manufacturer/plugin codes: `BADA` / `NOR1` (preserved from the existing project)
+- Bundle ID: `com.beyondanalog.lumiere.dev` (Dev), `com.beyondanalog.lumiere` (Product)
+- Manufacturer/plugin codes: `BADA` / `NOR1` (Dev, preserved so existing sessions open), `BADA` / `Lmr1` (Product, permanent once shipped)
 - Intel IPP and distribution code signing are disabled for now.
 - GitHub Actions workflows are retained as `.yml.disabled` files so CI/CD does not run. Review the commented platform, IPP, and signing sections before re-enabling them.
 

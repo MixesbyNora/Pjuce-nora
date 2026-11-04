@@ -18,23 +18,32 @@ include(JUCEDefaults)
 # Worry not, JUCE's PRODUCT_NAME can have spaces (and is what DAWs display)
 set(PROJECT_NAME "Lumiere")
 
-# Worry not, JUCE's PRODUCT_NAME can have spaces (and is what DAWs will display)
-# You can also just have it be the same thing as PROJECT_NAME
-# You may want to append the major version on the end of this (and PROJECT_NAME) ala:
-#   set(PROJECT_NAME "MyPlugin_v${MAJOR_VERSION}")
-# Doing so enables major versions to show up in IDEs and DAWs as separate plugins
-# allowing you to change parameters and behavior without breaking existing user projects
-set(PRODUCT_NAME "Lumiere Test v0.1")
+# One codebase builds two plugins that install side by side:
+#   Dev:     the workbench and every test control. Keeps the IDs existing sessions use.
+#   Product: the customer plugin, with only the finished GUI.
+# Each edition has its own build folder: Builds for Dev, Builds/Product for Product.
+set(LUMIERE_EDITION "Dev" CACHE STRING "Which plugin to build: Dev or Product")
+set_property(CACHE LUMIERE_EDITION PROPERTY STRINGS Dev Product)
 
 # Used for the macOS bundle name and installers
 set(COMPANY_NAME "Beyond Analog")
 
-# Used for the macOS bundle identifier (and signing)
-set(BUNDLE_ID "com.beyondanalog.lumiere")
-
-# Preserve these IDs so hosts continue to recognize the existing plugin
+# PLUGIN_MANUFACTURER_CODE and PLUGIN_CODE are what hosts save in sessions.
+# Never change Product's once it has shipped: customers' sessions would lose the plugin.
 set(PLUGIN_MANUFACTURER_CODE BADA)
-set(PLUGIN_CODE NOR1)
+if(LUMIERE_EDITION STREQUAL "Product")
+    set(PRODUCT_NAME "Lumiere")
+    set(BUNDLE_ID "com.beyondanalog.lumiere")
+    set(PLUGIN_CODE Lmr1)
+    set(LUMIERE_PRODUCT_EDITION 1)
+elseif(LUMIERE_EDITION STREQUAL "Dev")
+    set(PRODUCT_NAME "Lumiere Dev")
+    set(BUNDLE_ID "com.beyondanalog.lumiere.dev")
+    set(PLUGIN_CODE NOR1)
+    set(LUMIERE_PRODUCT_EDITION 0)
+else()
+    message(FATAL_ERROR "LUMIERE_EDITION must be Dev or Product, not ${LUMIERE_EDITION}")
+endif()
 
 # Change me! Set the plugin formats you want built
 # Valid choices: AAX Unity VST VST3 AU AUv3 Standalone
@@ -118,7 +127,7 @@ if(APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
                     "-Dsrc=$<GENEX_EVAL:${plugin_source}>"
                     "-Ddest=$<GENEX_EVAL:${plugin_destination}>"
                     "-Dbackup_root=${CMAKE_BINARY_DIR}/plugin-backups"
-                    -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CopyReleasePlugin.cmake"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/scripts/CopyReleasePlugin.cmake"
                 VERBATIM)
         endif()
     endforeach()
@@ -242,7 +251,10 @@ target_compile_definitions(SharedCode
     VERSION="${CURRENT_VERSION}"
 
     # JucePlugin_Name is for some reason doesn't use the nicer PRODUCT_NAME
-    PRODUCT_NAME_WITHOUT_VERSION="Lumiere Test"
+    PRODUCT_NAME_WITHOUT_VERSION="${PRODUCT_NAME}"
+
+    # 1 in the customer plugin, which leaves out the workbench and test controls
+    LUMIERE_PRODUCT_EDITION=${LUMIERE_PRODUCT_EDITION}
 )
 
 # Link to any other modules you added (with juce_add_module) here!

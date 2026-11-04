@@ -9,7 +9,11 @@
 class PluginEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
-    explicit PluginEditor (PluginProcessor& processorToUse);
+    // Dev adds the workbench and the All parameters view; Product is only the finished GUI.
+    enum class Edition { dev, product };
+    static constexpr auto builtEdition = LUMIERE_PRODUCT_EDITION ? Edition::product : Edition::dev;
+
+    explicit PluginEditor (PluginProcessor& processorToUse, Edition edition = builtEdition);
     ~PluginEditor() override;
 
     void paint (juce::Graphics& graphics) override;
@@ -17,8 +21,10 @@ public:
 
 private:
     void timerCallback() override;
+    void addDevTools();
 
     PluginProcessor& processorRef;
+    const bool devTools;
     FrontPanel frontPanel;
     // Every parameter, including those with no front-panel art yet.
     juce::GenericAudioProcessorEditor parameterEditor;
