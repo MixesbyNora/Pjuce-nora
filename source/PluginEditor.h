@@ -1,5 +1,6 @@
 #pragma once
 
+#include "FrontPanel.h"
 #include "GainReductionMeter.h"
 #include "StereoLevelMeter.h"
 #include "PluginProcessor.h"
@@ -18,7 +19,10 @@ private:
     void timerCallback() override;
 
     PluginProcessor& processorRef;
+    FrontPanel frontPanel;
+    // Every parameter, including those with no front-panel art yet.
     juce::GenericAudioProcessorEditor parameterEditor;
+    juce::TextButton allParameters { "All parameters" };
     // One gain-reduction meter per channel: Left/Right, or Mid/Side in M/S.
     GainReductionMeter meter, meter2;
     juce::AudioParameterChoice* channelMode = nullptr;

@@ -1,0 +1,4258 @@
+{
+  "schema_version": 1,
+  "format": "8-bit RGBA PNG; sRGB; straight unassociated alpha",
+  "atlas_order": "left to right, then top to bottom; column=i%columns; row=floor(i/columns); no gutters",
+  "pivot_coordinate_convention": "pixel edges; cell centre, not pixel-centre index",
+  "blend_order": "shadow then control then plugin scales/labels",
+  "downsample": "Exact 2x2 area average of premultiplied display-referred sRGB RGB and alpha in float64, then unassociate and round once; no sharpening or palette conversion",
+  "gpu_max_dimension_limit": 16384,
+  "blender_version": "5.2.3 LTS",
+  "blender_build_hash": "e13b728c6880",
+  "color_pipeline": {
+    "display_device": "sRGB",
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure": 0.15000000596046448,
+    "gamma": 1.0,
+    "dither_intensity": 1.0
+  },
+  "controls": [
+    {
+      "id": "knob_main",
+      "density": 2,
+      "control_file": "knob_main_2x.png",
+      "shadow_file": "knob_main_shadow_2x.png",
+      "cell_size_px": [
+        192,
+        192
+      ],
+      "logical_cell_size_px": [
+        96.0,
+        96.0
+      ],
+      "columns": 13,
+      "rows": 10,
+      "frame_count": 129,
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "shadow_mode": "single",
+      "shadow_cell_size_px": [
+        192,
+        192
+      ],
+      "shadow_atlas_columns": 1,
+      "shadow_atlas_rows": 1,
+      "visible_bounds_px": [
+        14,
+        14,
+        178,
+        178
+      ],
+      "shadow_visible_bounds_px": [
+        7,
+        7,
+        185,
+        185
+      ],
+      "suggested_hit_area": {
+        "shape": "circle",
+        "centre": [
+          96.0,
+          96.0
+        ],
+        "radius": 85
+      },
+      "source_scene": "Lumiere-Knob-v03.blend",
+      "source_scene_sha256": "b9ba5118a6fda7b5f6a15f19120a86de6d2ff75004e08acbb6add85779a4e719",
+      "approved_pixel_inputs": [
+        {
+          "file": "knob-strip-192x192-129.png",
+          "sha256": "0d5ac8eb8403bd5fc3f9bafa73603a0bba04ec347593d8edcbee6eee6c8b1010"
+        },
+        {
+          "file": "shadow-strip-192x192-129.png",
+          "sha256": "a40419329ca14bb34ca005d54a8ff62d6a02d3d87b111c4402ff4c8fbd442b94"
+        }
+      ],
+      "blender_version": "5.2.3 LTS",
+      "frame_order": [
+        {
+          "index": 0,
+          "column": 0,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -135.0,
+          "blender_local_z_degrees": 135.0
+        },
+        {
+          "index": 1,
+          "column": 1,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -132.890625,
+          "blender_local_z_degrees": 132.890625
+        },
+        {
+          "index": 2,
+          "column": 2,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -130.78125,
+          "blender_local_z_degrees": 130.78125
+        },
+        {
+          "index": 3,
+          "column": 3,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -128.671875,
+          "blender_local_z_degrees": 128.671875
+        },
+        {
+          "index": 4,
+          "column": 4,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -126.5625,
+          "blender_local_z_degrees": 126.5625
+        },
+        {
+          "index": 5,
+          "column": 5,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -124.453125,
+          "blender_local_z_degrees": 124.453125
+        },
+        {
+          "index": 6,
+          "column": 6,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -122.34375,
+          "blender_local_z_degrees": 122.34375
+        },
+        {
+          "index": 7,
+          "column": 7,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -120.234375,
+          "blender_local_z_degrees": 120.234375
+        },
+        {
+          "index": 8,
+          "column": 8,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -118.125,
+          "blender_local_z_degrees": 118.125
+        },
+        {
+          "index": 9,
+          "column": 9,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -116.015625,
+          "blender_local_z_degrees": 116.015625
+        },
+        {
+          "index": 10,
+          "column": 10,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -113.90625,
+          "blender_local_z_degrees": 113.90625
+        },
+        {
+          "index": 11,
+          "column": 11,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -111.796875,
+          "blender_local_z_degrees": 111.796875
+        },
+        {
+          "index": 12,
+          "column": 12,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -109.6875,
+          "blender_local_z_degrees": 109.6875
+        },
+        {
+          "index": 13,
+          "column": 0,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -107.578125,
+          "blender_local_z_degrees": 107.578125
+        },
+        {
+          "index": 14,
+          "column": 1,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -105.46875,
+          "blender_local_z_degrees": 105.46875
+        },
+        {
+          "index": 15,
+          "column": 2,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -103.359375,
+          "blender_local_z_degrees": 103.359375
+        },
+        {
+          "index": 16,
+          "column": 3,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -101.25,
+          "blender_local_z_degrees": 101.25
+        },
+        {
+          "index": 17,
+          "column": 4,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -99.140625,
+          "blender_local_z_degrees": 99.140625
+        },
+        {
+          "index": 18,
+          "column": 5,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -97.03125,
+          "blender_local_z_degrees": 97.03125
+        },
+        {
+          "index": 19,
+          "column": 6,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -94.921875,
+          "blender_local_z_degrees": 94.921875
+        },
+        {
+          "index": 20,
+          "column": 7,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -92.8125,
+          "blender_local_z_degrees": 92.8125
+        },
+        {
+          "index": 21,
+          "column": 8,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -90.703125,
+          "blender_local_z_degrees": 90.703125
+        },
+        {
+          "index": 22,
+          "column": 9,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -88.59375,
+          "blender_local_z_degrees": 88.59375
+        },
+        {
+          "index": 23,
+          "column": 10,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -86.484375,
+          "blender_local_z_degrees": 86.484375
+        },
+        {
+          "index": 24,
+          "column": 11,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -84.375,
+          "blender_local_z_degrees": 84.375
+        },
+        {
+          "index": 25,
+          "column": 12,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -82.265625,
+          "blender_local_z_degrees": 82.265625
+        },
+        {
+          "index": 26,
+          "column": 0,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -80.15625,
+          "blender_local_z_degrees": 80.15625
+        },
+        {
+          "index": 27,
+          "column": 1,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -78.046875,
+          "blender_local_z_degrees": 78.046875
+        },
+        {
+          "index": 28,
+          "column": 2,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -75.9375,
+          "blender_local_z_degrees": 75.9375
+        },
+        {
+          "index": 29,
+          "column": 3,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -73.828125,
+          "blender_local_z_degrees": 73.828125
+        },
+        {
+          "index": 30,
+          "column": 4,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -71.71875,
+          "blender_local_z_degrees": 71.71875
+        },
+        {
+          "index": 31,
+          "column": 5,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -69.609375,
+          "blender_local_z_degrees": 69.609375
+        },
+        {
+          "index": 32,
+          "column": 6,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -67.5,
+          "blender_local_z_degrees": 67.5
+        },
+        {
+          "index": 33,
+          "column": 7,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -65.390625,
+          "blender_local_z_degrees": 65.390625
+        },
+        {
+          "index": 34,
+          "column": 8,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -63.28125,
+          "blender_local_z_degrees": 63.28125
+        },
+        {
+          "index": 35,
+          "column": 9,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -61.171875,
+          "blender_local_z_degrees": 61.171875
+        },
+        {
+          "index": 36,
+          "column": 10,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -59.0625,
+          "blender_local_z_degrees": 59.0625
+        },
+        {
+          "index": 37,
+          "column": 11,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -56.953125,
+          "blender_local_z_degrees": 56.953125
+        },
+        {
+          "index": 38,
+          "column": 12,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -54.84375,
+          "blender_local_z_degrees": 54.84375
+        },
+        {
+          "index": 39,
+          "column": 0,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -52.734375,
+          "blender_local_z_degrees": 52.734375
+        },
+        {
+          "index": 40,
+          "column": 1,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -50.625,
+          "blender_local_z_degrees": 50.625
+        },
+        {
+          "index": 41,
+          "column": 2,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -48.515625,
+          "blender_local_z_degrees": 48.515625
+        },
+        {
+          "index": 42,
+          "column": 3,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -46.40625,
+          "blender_local_z_degrees": 46.40625
+        },
+        {
+          "index": 43,
+          "column": 4,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -44.296875,
+          "blender_local_z_degrees": 44.296875
+        },
+        {
+          "index": 44,
+          "column": 5,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -42.1875,
+          "blender_local_z_degrees": 42.1875
+        },
+        {
+          "index": 45,
+          "column": 6,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -40.078125,
+          "blender_local_z_degrees": 40.078125
+        },
+        {
+          "index": 46,
+          "column": 7,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -37.96875,
+          "blender_local_z_degrees": 37.96875
+        },
+        {
+          "index": 47,
+          "column": 8,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -35.859375,
+          "blender_local_z_degrees": 35.859375
+        },
+        {
+          "index": 48,
+          "column": 9,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -33.75,
+          "blender_local_z_degrees": 33.75
+        },
+        {
+          "index": 49,
+          "column": 10,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -31.640625,
+          "blender_local_z_degrees": 31.640625
+        },
+        {
+          "index": 50,
+          "column": 11,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -29.53125,
+          "blender_local_z_degrees": 29.53125
+        },
+        {
+          "index": 51,
+          "column": 12,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -27.421875,
+          "blender_local_z_degrees": 27.421875
+        },
+        {
+          "index": 52,
+          "column": 0,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -25.3125,
+          "blender_local_z_degrees": 25.3125
+        },
+        {
+          "index": 53,
+          "column": 1,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -23.203125,
+          "blender_local_z_degrees": 23.203125
+        },
+        {
+          "index": 54,
+          "column": 2,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -21.09375,
+          "blender_local_z_degrees": 21.09375
+        },
+        {
+          "index": 55,
+          "column": 3,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -18.984375,
+          "blender_local_z_degrees": 18.984375
+        },
+        {
+          "index": 56,
+          "column": 4,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -16.875,
+          "blender_local_z_degrees": 16.875
+        },
+        {
+          "index": 57,
+          "column": 5,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -14.765625,
+          "blender_local_z_degrees": 14.765625
+        },
+        {
+          "index": 58,
+          "column": 6,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -12.65625,
+          "blender_local_z_degrees": 12.65625
+        },
+        {
+          "index": 59,
+          "column": 7,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -10.546875,
+          "blender_local_z_degrees": 10.546875
+        },
+        {
+          "index": 60,
+          "column": 8,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -8.4375,
+          "blender_local_z_degrees": 8.4375
+        },
+        {
+          "index": 61,
+          "column": 9,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -6.328125,
+          "blender_local_z_degrees": 6.328125
+        },
+        {
+          "index": 62,
+          "column": 10,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -4.21875,
+          "blender_local_z_degrees": 4.21875
+        },
+        {
+          "index": 63,
+          "column": 11,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -2.109375,
+          "blender_local_z_degrees": 2.109375
+        },
+        {
+          "index": 64,
+          "column": 12,
+          "row": 4,
+          "clockwise_screen_angle_degrees": 0.0,
+          "blender_local_z_degrees": -0.0
+        },
+        {
+          "index": 65,
+          "column": 0,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 2.109375,
+          "blender_local_z_degrees": -2.109375
+        },
+        {
+          "index": 66,
+          "column": 1,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 4.21875,
+          "blender_local_z_degrees": -4.21875
+        },
+        {
+          "index": 67,
+          "column": 2,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 6.328125,
+          "blender_local_z_degrees": -6.328125
+        },
+        {
+          "index": 68,
+          "column": 3,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 8.4375,
+          "blender_local_z_degrees": -8.4375
+        },
+        {
+          "index": 69,
+          "column": 4,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 10.546875,
+          "blender_local_z_degrees": -10.546875
+        },
+        {
+          "index": 70,
+          "column": 5,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 12.65625,
+          "blender_local_z_degrees": -12.65625
+        },
+        {
+          "index": 71,
+          "column": 6,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 14.765625,
+          "blender_local_z_degrees": -14.765625
+        },
+        {
+          "index": 72,
+          "column": 7,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 16.875,
+          "blender_local_z_degrees": -16.875
+        },
+        {
+          "index": 73,
+          "column": 8,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 18.984375,
+          "blender_local_z_degrees": -18.984375
+        },
+        {
+          "index": 74,
+          "column": 9,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 21.09375,
+          "blender_local_z_degrees": -21.09375
+        },
+        {
+          "index": 75,
+          "column": 10,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 23.203125,
+          "blender_local_z_degrees": -23.203125
+        },
+        {
+          "index": 76,
+          "column": 11,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 25.3125,
+          "blender_local_z_degrees": -25.3125
+        },
+        {
+          "index": 77,
+          "column": 12,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 27.421875,
+          "blender_local_z_degrees": -27.421875
+        },
+        {
+          "index": 78,
+          "column": 0,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 29.53125,
+          "blender_local_z_degrees": -29.53125
+        },
+        {
+          "index": 79,
+          "column": 1,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 31.640625,
+          "blender_local_z_degrees": -31.640625
+        },
+        {
+          "index": 80,
+          "column": 2,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 33.75,
+          "blender_local_z_degrees": -33.75
+        },
+        {
+          "index": 81,
+          "column": 3,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 35.859375,
+          "blender_local_z_degrees": -35.859375
+        },
+        {
+          "index": 82,
+          "column": 4,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 37.96875,
+          "blender_local_z_degrees": -37.96875
+        },
+        {
+          "index": 83,
+          "column": 5,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 40.078125,
+          "blender_local_z_degrees": -40.078125
+        },
+        {
+          "index": 84,
+          "column": 6,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 42.1875,
+          "blender_local_z_degrees": -42.1875
+        },
+        {
+          "index": 85,
+          "column": 7,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 44.296875,
+          "blender_local_z_degrees": -44.296875
+        },
+        {
+          "index": 86,
+          "column": 8,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 46.40625,
+          "blender_local_z_degrees": -46.40625
+        },
+        {
+          "index": 87,
+          "column": 9,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 48.515625,
+          "blender_local_z_degrees": -48.515625
+        },
+        {
+          "index": 88,
+          "column": 10,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 50.625,
+          "blender_local_z_degrees": -50.625
+        },
+        {
+          "index": 89,
+          "column": 11,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 52.734375,
+          "blender_local_z_degrees": -52.734375
+        },
+        {
+          "index": 90,
+          "column": 12,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 54.84375,
+          "blender_local_z_degrees": -54.84375
+        },
+        {
+          "index": 91,
+          "column": 0,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 56.953125,
+          "blender_local_z_degrees": -56.953125
+        },
+        {
+          "index": 92,
+          "column": 1,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 59.0625,
+          "blender_local_z_degrees": -59.0625
+        },
+        {
+          "index": 93,
+          "column": 2,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 61.171875,
+          "blender_local_z_degrees": -61.171875
+        },
+        {
+          "index": 94,
+          "column": 3,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 63.28125,
+          "blender_local_z_degrees": -63.28125
+        },
+        {
+          "index": 95,
+          "column": 4,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 65.390625,
+          "blender_local_z_degrees": -65.390625
+        },
+        {
+          "index": 96,
+          "column": 5,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 67.5,
+          "blender_local_z_degrees": -67.5
+        },
+        {
+          "index": 97,
+          "column": 6,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 69.609375,
+          "blender_local_z_degrees": -69.609375
+        },
+        {
+          "index": 98,
+          "column": 7,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 71.71875,
+          "blender_local_z_degrees": -71.71875
+        },
+        {
+          "index": 99,
+          "column": 8,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 73.828125,
+          "blender_local_z_degrees": -73.828125
+        },
+        {
+          "index": 100,
+          "column": 9,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 75.9375,
+          "blender_local_z_degrees": -75.9375
+        },
+        {
+          "index": 101,
+          "column": 10,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 78.046875,
+          "blender_local_z_degrees": -78.046875
+        },
+        {
+          "index": 102,
+          "column": 11,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 80.15625,
+          "blender_local_z_degrees": -80.15625
+        },
+        {
+          "index": 103,
+          "column": 12,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 82.265625,
+          "blender_local_z_degrees": -82.265625
+        },
+        {
+          "index": 104,
+          "column": 0,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 84.375,
+          "blender_local_z_degrees": -84.375
+        },
+        {
+          "index": 105,
+          "column": 1,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 86.484375,
+          "blender_local_z_degrees": -86.484375
+        },
+        {
+          "index": 106,
+          "column": 2,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 88.59375,
+          "blender_local_z_degrees": -88.59375
+        },
+        {
+          "index": 107,
+          "column": 3,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 90.703125,
+          "blender_local_z_degrees": -90.703125
+        },
+        {
+          "index": 108,
+          "column": 4,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 92.8125,
+          "blender_local_z_degrees": -92.8125
+        },
+        {
+          "index": 109,
+          "column": 5,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 94.921875,
+          "blender_local_z_degrees": -94.921875
+        },
+        {
+          "index": 110,
+          "column": 6,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 97.03125,
+          "blender_local_z_degrees": -97.03125
+        },
+        {
+          "index": 111,
+          "column": 7,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 99.140625,
+          "blender_local_z_degrees": -99.140625
+        },
+        {
+          "index": 112,
+          "column": 8,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 101.25,
+          "blender_local_z_degrees": -101.25
+        },
+        {
+          "index": 113,
+          "column": 9,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 103.359375,
+          "blender_local_z_degrees": -103.359375
+        },
+        {
+          "index": 114,
+          "column": 10,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 105.46875,
+          "blender_local_z_degrees": -105.46875
+        },
+        {
+          "index": 115,
+          "column": 11,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 107.578125,
+          "blender_local_z_degrees": -107.578125
+        },
+        {
+          "index": 116,
+          "column": 12,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 109.6875,
+          "blender_local_z_degrees": -109.6875
+        },
+        {
+          "index": 117,
+          "column": 0,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 111.796875,
+          "blender_local_z_degrees": -111.796875
+        },
+        {
+          "index": 118,
+          "column": 1,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 113.90625,
+          "blender_local_z_degrees": -113.90625
+        },
+        {
+          "index": 119,
+          "column": 2,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 116.015625,
+          "blender_local_z_degrees": -116.015625
+        },
+        {
+          "index": 120,
+          "column": 3,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 118.125,
+          "blender_local_z_degrees": -118.125
+        },
+        {
+          "index": 121,
+          "column": 4,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 120.234375,
+          "blender_local_z_degrees": -120.234375
+        },
+        {
+          "index": 122,
+          "column": 5,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 122.34375,
+          "blender_local_z_degrees": -122.34375
+        },
+        {
+          "index": 123,
+          "column": 6,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 124.453125,
+          "blender_local_z_degrees": -124.453125
+        },
+        {
+          "index": 124,
+          "column": 7,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 126.5625,
+          "blender_local_z_degrees": -126.5625
+        },
+        {
+          "index": 125,
+          "column": 8,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 128.671875,
+          "blender_local_z_degrees": -128.671875
+        },
+        {
+          "index": 126,
+          "column": 9,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 130.78125,
+          "blender_local_z_degrees": -130.78125
+        },
+        {
+          "index": 127,
+          "column": 10,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 132.890625,
+          "blender_local_z_degrees": -132.890625
+        },
+        {
+          "index": 128,
+          "column": 11,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 135.0,
+          "blender_local_z_degrees": -135.0
+        }
+      ],
+      "angle_convention": "Clockwise-positive from up: -135+i*270/128; frame 64 upright",
+      "review_limitations": [
+        "Approved main radial footprint and secondary directional shadow styles deliberately retained; no unification."
+      ]
+    },
+    {
+      "id": "knob_main",
+      "density": 1,
+      "control_file": "knob_main_1x.png",
+      "shadow_file": "knob_main_shadow_1x.png",
+      "cell_size_px": [
+        96,
+        96
+      ],
+      "logical_cell_size_px": [
+        96.0,
+        96.0
+      ],
+      "columns": 13,
+      "rows": 10,
+      "frame_count": 129,
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "shadow_mode": "single",
+      "shadow_cell_size_px": [
+        96,
+        96
+      ],
+      "shadow_atlas_columns": 1,
+      "shadow_atlas_rows": 1,
+      "visible_bounds_px": [
+        7,
+        7,
+        89,
+        89
+      ],
+      "shadow_visible_bounds_px": [
+        3,
+        3,
+        93,
+        93
+      ],
+      "suggested_hit_area": {
+        "shape": "circle",
+        "centre": [
+          48.0,
+          48.0
+        ],
+        "radius": 43
+      },
+      "source_scene": "Lumiere-Knob-v03.blend",
+      "source_scene_sha256": "b9ba5118a6fda7b5f6a15f19120a86de6d2ff75004e08acbb6add85779a4e719",
+      "approved_pixel_inputs": [
+        {
+          "file": "knob-strip-192x192-129.png",
+          "sha256": "0d5ac8eb8403bd5fc3f9bafa73603a0bba04ec347593d8edcbee6eee6c8b1010"
+        },
+        {
+          "file": "shadow-strip-192x192-129.png",
+          "sha256": "a40419329ca14bb34ca005d54a8ff62d6a02d3d87b111c4402ff4c8fbd442b94"
+        }
+      ],
+      "blender_version": "5.2.3 LTS",
+      "frame_order": [
+        {
+          "index": 0,
+          "column": 0,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -135.0,
+          "blender_local_z_degrees": 135.0
+        },
+        {
+          "index": 1,
+          "column": 1,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -132.890625,
+          "blender_local_z_degrees": 132.890625
+        },
+        {
+          "index": 2,
+          "column": 2,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -130.78125,
+          "blender_local_z_degrees": 130.78125
+        },
+        {
+          "index": 3,
+          "column": 3,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -128.671875,
+          "blender_local_z_degrees": 128.671875
+        },
+        {
+          "index": 4,
+          "column": 4,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -126.5625,
+          "blender_local_z_degrees": 126.5625
+        },
+        {
+          "index": 5,
+          "column": 5,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -124.453125,
+          "blender_local_z_degrees": 124.453125
+        },
+        {
+          "index": 6,
+          "column": 6,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -122.34375,
+          "blender_local_z_degrees": 122.34375
+        },
+        {
+          "index": 7,
+          "column": 7,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -120.234375,
+          "blender_local_z_degrees": 120.234375
+        },
+        {
+          "index": 8,
+          "column": 8,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -118.125,
+          "blender_local_z_degrees": 118.125
+        },
+        {
+          "index": 9,
+          "column": 9,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -116.015625,
+          "blender_local_z_degrees": 116.015625
+        },
+        {
+          "index": 10,
+          "column": 10,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -113.90625,
+          "blender_local_z_degrees": 113.90625
+        },
+        {
+          "index": 11,
+          "column": 11,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -111.796875,
+          "blender_local_z_degrees": 111.796875
+        },
+        {
+          "index": 12,
+          "column": 12,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -109.6875,
+          "blender_local_z_degrees": 109.6875
+        },
+        {
+          "index": 13,
+          "column": 0,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -107.578125,
+          "blender_local_z_degrees": 107.578125
+        },
+        {
+          "index": 14,
+          "column": 1,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -105.46875,
+          "blender_local_z_degrees": 105.46875
+        },
+        {
+          "index": 15,
+          "column": 2,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -103.359375,
+          "blender_local_z_degrees": 103.359375
+        },
+        {
+          "index": 16,
+          "column": 3,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -101.25,
+          "blender_local_z_degrees": 101.25
+        },
+        {
+          "index": 17,
+          "column": 4,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -99.140625,
+          "blender_local_z_degrees": 99.140625
+        },
+        {
+          "index": 18,
+          "column": 5,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -97.03125,
+          "blender_local_z_degrees": 97.03125
+        },
+        {
+          "index": 19,
+          "column": 6,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -94.921875,
+          "blender_local_z_degrees": 94.921875
+        },
+        {
+          "index": 20,
+          "column": 7,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -92.8125,
+          "blender_local_z_degrees": 92.8125
+        },
+        {
+          "index": 21,
+          "column": 8,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -90.703125,
+          "blender_local_z_degrees": 90.703125
+        },
+        {
+          "index": 22,
+          "column": 9,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -88.59375,
+          "blender_local_z_degrees": 88.59375
+        },
+        {
+          "index": 23,
+          "column": 10,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -86.484375,
+          "blender_local_z_degrees": 86.484375
+        },
+        {
+          "index": 24,
+          "column": 11,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -84.375,
+          "blender_local_z_degrees": 84.375
+        },
+        {
+          "index": 25,
+          "column": 12,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -82.265625,
+          "blender_local_z_degrees": 82.265625
+        },
+        {
+          "index": 26,
+          "column": 0,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -80.15625,
+          "blender_local_z_degrees": 80.15625
+        },
+        {
+          "index": 27,
+          "column": 1,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -78.046875,
+          "blender_local_z_degrees": 78.046875
+        },
+        {
+          "index": 28,
+          "column": 2,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -75.9375,
+          "blender_local_z_degrees": 75.9375
+        },
+        {
+          "index": 29,
+          "column": 3,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -73.828125,
+          "blender_local_z_degrees": 73.828125
+        },
+        {
+          "index": 30,
+          "column": 4,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -71.71875,
+          "blender_local_z_degrees": 71.71875
+        },
+        {
+          "index": 31,
+          "column": 5,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -69.609375,
+          "blender_local_z_degrees": 69.609375
+        },
+        {
+          "index": 32,
+          "column": 6,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -67.5,
+          "blender_local_z_degrees": 67.5
+        },
+        {
+          "index": 33,
+          "column": 7,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -65.390625,
+          "blender_local_z_degrees": 65.390625
+        },
+        {
+          "index": 34,
+          "column": 8,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -63.28125,
+          "blender_local_z_degrees": 63.28125
+        },
+        {
+          "index": 35,
+          "column": 9,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -61.171875,
+          "blender_local_z_degrees": 61.171875
+        },
+        {
+          "index": 36,
+          "column": 10,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -59.0625,
+          "blender_local_z_degrees": 59.0625
+        },
+        {
+          "index": 37,
+          "column": 11,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -56.953125,
+          "blender_local_z_degrees": 56.953125
+        },
+        {
+          "index": 38,
+          "column": 12,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -54.84375,
+          "blender_local_z_degrees": 54.84375
+        },
+        {
+          "index": 39,
+          "column": 0,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -52.734375,
+          "blender_local_z_degrees": 52.734375
+        },
+        {
+          "index": 40,
+          "column": 1,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -50.625,
+          "blender_local_z_degrees": 50.625
+        },
+        {
+          "index": 41,
+          "column": 2,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -48.515625,
+          "blender_local_z_degrees": 48.515625
+        },
+        {
+          "index": 42,
+          "column": 3,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -46.40625,
+          "blender_local_z_degrees": 46.40625
+        },
+        {
+          "index": 43,
+          "column": 4,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -44.296875,
+          "blender_local_z_degrees": 44.296875
+        },
+        {
+          "index": 44,
+          "column": 5,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -42.1875,
+          "blender_local_z_degrees": 42.1875
+        },
+        {
+          "index": 45,
+          "column": 6,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -40.078125,
+          "blender_local_z_degrees": 40.078125
+        },
+        {
+          "index": 46,
+          "column": 7,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -37.96875,
+          "blender_local_z_degrees": 37.96875
+        },
+        {
+          "index": 47,
+          "column": 8,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -35.859375,
+          "blender_local_z_degrees": 35.859375
+        },
+        {
+          "index": 48,
+          "column": 9,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -33.75,
+          "blender_local_z_degrees": 33.75
+        },
+        {
+          "index": 49,
+          "column": 10,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -31.640625,
+          "blender_local_z_degrees": 31.640625
+        },
+        {
+          "index": 50,
+          "column": 11,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -29.53125,
+          "blender_local_z_degrees": 29.53125
+        },
+        {
+          "index": 51,
+          "column": 12,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -27.421875,
+          "blender_local_z_degrees": 27.421875
+        },
+        {
+          "index": 52,
+          "column": 0,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -25.3125,
+          "blender_local_z_degrees": 25.3125
+        },
+        {
+          "index": 53,
+          "column": 1,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -23.203125,
+          "blender_local_z_degrees": 23.203125
+        },
+        {
+          "index": 54,
+          "column": 2,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -21.09375,
+          "blender_local_z_degrees": 21.09375
+        },
+        {
+          "index": 55,
+          "column": 3,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -18.984375,
+          "blender_local_z_degrees": 18.984375
+        },
+        {
+          "index": 56,
+          "column": 4,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -16.875,
+          "blender_local_z_degrees": 16.875
+        },
+        {
+          "index": 57,
+          "column": 5,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -14.765625,
+          "blender_local_z_degrees": 14.765625
+        },
+        {
+          "index": 58,
+          "column": 6,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -12.65625,
+          "blender_local_z_degrees": 12.65625
+        },
+        {
+          "index": 59,
+          "column": 7,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -10.546875,
+          "blender_local_z_degrees": 10.546875
+        },
+        {
+          "index": 60,
+          "column": 8,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -8.4375,
+          "blender_local_z_degrees": 8.4375
+        },
+        {
+          "index": 61,
+          "column": 9,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -6.328125,
+          "blender_local_z_degrees": 6.328125
+        },
+        {
+          "index": 62,
+          "column": 10,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -4.21875,
+          "blender_local_z_degrees": 4.21875
+        },
+        {
+          "index": 63,
+          "column": 11,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -2.109375,
+          "blender_local_z_degrees": 2.109375
+        },
+        {
+          "index": 64,
+          "column": 12,
+          "row": 4,
+          "clockwise_screen_angle_degrees": 0.0,
+          "blender_local_z_degrees": -0.0
+        },
+        {
+          "index": 65,
+          "column": 0,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 2.109375,
+          "blender_local_z_degrees": -2.109375
+        },
+        {
+          "index": 66,
+          "column": 1,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 4.21875,
+          "blender_local_z_degrees": -4.21875
+        },
+        {
+          "index": 67,
+          "column": 2,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 6.328125,
+          "blender_local_z_degrees": -6.328125
+        },
+        {
+          "index": 68,
+          "column": 3,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 8.4375,
+          "blender_local_z_degrees": -8.4375
+        },
+        {
+          "index": 69,
+          "column": 4,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 10.546875,
+          "blender_local_z_degrees": -10.546875
+        },
+        {
+          "index": 70,
+          "column": 5,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 12.65625,
+          "blender_local_z_degrees": -12.65625
+        },
+        {
+          "index": 71,
+          "column": 6,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 14.765625,
+          "blender_local_z_degrees": -14.765625
+        },
+        {
+          "index": 72,
+          "column": 7,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 16.875,
+          "blender_local_z_degrees": -16.875
+        },
+        {
+          "index": 73,
+          "column": 8,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 18.984375,
+          "blender_local_z_degrees": -18.984375
+        },
+        {
+          "index": 74,
+          "column": 9,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 21.09375,
+          "blender_local_z_degrees": -21.09375
+        },
+        {
+          "index": 75,
+          "column": 10,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 23.203125,
+          "blender_local_z_degrees": -23.203125
+        },
+        {
+          "index": 76,
+          "column": 11,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 25.3125,
+          "blender_local_z_degrees": -25.3125
+        },
+        {
+          "index": 77,
+          "column": 12,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 27.421875,
+          "blender_local_z_degrees": -27.421875
+        },
+        {
+          "index": 78,
+          "column": 0,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 29.53125,
+          "blender_local_z_degrees": -29.53125
+        },
+        {
+          "index": 79,
+          "column": 1,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 31.640625,
+          "blender_local_z_degrees": -31.640625
+        },
+        {
+          "index": 80,
+          "column": 2,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 33.75,
+          "blender_local_z_degrees": -33.75
+        },
+        {
+          "index": 81,
+          "column": 3,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 35.859375,
+          "blender_local_z_degrees": -35.859375
+        },
+        {
+          "index": 82,
+          "column": 4,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 37.96875,
+          "blender_local_z_degrees": -37.96875
+        },
+        {
+          "index": 83,
+          "column": 5,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 40.078125,
+          "blender_local_z_degrees": -40.078125
+        },
+        {
+          "index": 84,
+          "column": 6,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 42.1875,
+          "blender_local_z_degrees": -42.1875
+        },
+        {
+          "index": 85,
+          "column": 7,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 44.296875,
+          "blender_local_z_degrees": -44.296875
+        },
+        {
+          "index": 86,
+          "column": 8,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 46.40625,
+          "blender_local_z_degrees": -46.40625
+        },
+        {
+          "index": 87,
+          "column": 9,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 48.515625,
+          "blender_local_z_degrees": -48.515625
+        },
+        {
+          "index": 88,
+          "column": 10,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 50.625,
+          "blender_local_z_degrees": -50.625
+        },
+        {
+          "index": 89,
+          "column": 11,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 52.734375,
+          "blender_local_z_degrees": -52.734375
+        },
+        {
+          "index": 90,
+          "column": 12,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 54.84375,
+          "blender_local_z_degrees": -54.84375
+        },
+        {
+          "index": 91,
+          "column": 0,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 56.953125,
+          "blender_local_z_degrees": -56.953125
+        },
+        {
+          "index": 92,
+          "column": 1,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 59.0625,
+          "blender_local_z_degrees": -59.0625
+        },
+        {
+          "index": 93,
+          "column": 2,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 61.171875,
+          "blender_local_z_degrees": -61.171875
+        },
+        {
+          "index": 94,
+          "column": 3,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 63.28125,
+          "blender_local_z_degrees": -63.28125
+        },
+        {
+          "index": 95,
+          "column": 4,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 65.390625,
+          "blender_local_z_degrees": -65.390625
+        },
+        {
+          "index": 96,
+          "column": 5,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 67.5,
+          "blender_local_z_degrees": -67.5
+        },
+        {
+          "index": 97,
+          "column": 6,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 69.609375,
+          "blender_local_z_degrees": -69.609375
+        },
+        {
+          "index": 98,
+          "column": 7,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 71.71875,
+          "blender_local_z_degrees": -71.71875
+        },
+        {
+          "index": 99,
+          "column": 8,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 73.828125,
+          "blender_local_z_degrees": -73.828125
+        },
+        {
+          "index": 100,
+          "column": 9,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 75.9375,
+          "blender_local_z_degrees": -75.9375
+        },
+        {
+          "index": 101,
+          "column": 10,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 78.046875,
+          "blender_local_z_degrees": -78.046875
+        },
+        {
+          "index": 102,
+          "column": 11,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 80.15625,
+          "blender_local_z_degrees": -80.15625
+        },
+        {
+          "index": 103,
+          "column": 12,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 82.265625,
+          "blender_local_z_degrees": -82.265625
+        },
+        {
+          "index": 104,
+          "column": 0,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 84.375,
+          "blender_local_z_degrees": -84.375
+        },
+        {
+          "index": 105,
+          "column": 1,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 86.484375,
+          "blender_local_z_degrees": -86.484375
+        },
+        {
+          "index": 106,
+          "column": 2,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 88.59375,
+          "blender_local_z_degrees": -88.59375
+        },
+        {
+          "index": 107,
+          "column": 3,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 90.703125,
+          "blender_local_z_degrees": -90.703125
+        },
+        {
+          "index": 108,
+          "column": 4,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 92.8125,
+          "blender_local_z_degrees": -92.8125
+        },
+        {
+          "index": 109,
+          "column": 5,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 94.921875,
+          "blender_local_z_degrees": -94.921875
+        },
+        {
+          "index": 110,
+          "column": 6,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 97.03125,
+          "blender_local_z_degrees": -97.03125
+        },
+        {
+          "index": 111,
+          "column": 7,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 99.140625,
+          "blender_local_z_degrees": -99.140625
+        },
+        {
+          "index": 112,
+          "column": 8,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 101.25,
+          "blender_local_z_degrees": -101.25
+        },
+        {
+          "index": 113,
+          "column": 9,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 103.359375,
+          "blender_local_z_degrees": -103.359375
+        },
+        {
+          "index": 114,
+          "column": 10,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 105.46875,
+          "blender_local_z_degrees": -105.46875
+        },
+        {
+          "index": 115,
+          "column": 11,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 107.578125,
+          "blender_local_z_degrees": -107.578125
+        },
+        {
+          "index": 116,
+          "column": 12,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 109.6875,
+          "blender_local_z_degrees": -109.6875
+        },
+        {
+          "index": 117,
+          "column": 0,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 111.796875,
+          "blender_local_z_degrees": -111.796875
+        },
+        {
+          "index": 118,
+          "column": 1,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 113.90625,
+          "blender_local_z_degrees": -113.90625
+        },
+        {
+          "index": 119,
+          "column": 2,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 116.015625,
+          "blender_local_z_degrees": -116.015625
+        },
+        {
+          "index": 120,
+          "column": 3,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 118.125,
+          "blender_local_z_degrees": -118.125
+        },
+        {
+          "index": 121,
+          "column": 4,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 120.234375,
+          "blender_local_z_degrees": -120.234375
+        },
+        {
+          "index": 122,
+          "column": 5,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 122.34375,
+          "blender_local_z_degrees": -122.34375
+        },
+        {
+          "index": 123,
+          "column": 6,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 124.453125,
+          "blender_local_z_degrees": -124.453125
+        },
+        {
+          "index": 124,
+          "column": 7,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 126.5625,
+          "blender_local_z_degrees": -126.5625
+        },
+        {
+          "index": 125,
+          "column": 8,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 128.671875,
+          "blender_local_z_degrees": -128.671875
+        },
+        {
+          "index": 126,
+          "column": 9,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 130.78125,
+          "blender_local_z_degrees": -130.78125
+        },
+        {
+          "index": 127,
+          "column": 10,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 132.890625,
+          "blender_local_z_degrees": -132.890625
+        },
+        {
+          "index": 128,
+          "column": 11,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 135.0,
+          "blender_local_z_degrees": -135.0
+        }
+      ],
+      "angle_convention": "Clockwise-positive from up: -135+i*270/128; frame 64 upright",
+      "review_limitations": [
+        "Approved main radial footprint and secondary directional shadow styles deliberately retained; no unification."
+      ]
+    },
+    {
+      "id": "knob_secondary",
+      "density": 2,
+      "control_file": "knob_secondary_2x.png",
+      "shadow_file": "knob_secondary_shadow_2x.png",
+      "cell_size_px": [
+        192,
+        192
+      ],
+      "logical_cell_size_px": [
+        96.0,
+        96.0
+      ],
+      "columns": 13,
+      "rows": 10,
+      "frame_count": 129,
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "shadow_mode": "per_frame",
+      "shadow_cell_size_px": [
+        192,
+        192
+      ],
+      "shadow_atlas_columns": 13,
+      "shadow_atlas_rows": 10,
+      "visible_bounds_px": [
+        14,
+        14,
+        178,
+        164
+      ],
+      "shadow_visible_bounds_px": [
+        12,
+        13,
+        184,
+        171
+      ],
+      "suggested_hit_area": {
+        "shape": "circle",
+        "centre": [
+          96.0,
+          96.0
+        ],
+        "radius": 85
+      },
+      "source_scene": "Lumiere-Secondary-Knob-v03.blend",
+      "source_scene_sha256": "1f18268848e16998e481422cdf58f05a69c2ed67c3d2f0e9ad277a13754589b9",
+      "approved_pixel_inputs": [
+        {
+          "file": "knob-strip-192x192-129.png",
+          "sha256": "6a493ea15500d87cd7ee6220d9c5d422590d198f5c5a635bf79d9272cca2a25e"
+        },
+        {
+          "file": "shadow-strip-192x192-129.png",
+          "sha256": "33c77445ecfcaf61e178c85d633842fbdc40813b08044e22d7e348c8792d1107"
+        }
+      ],
+      "blender_version": "5.2.3 LTS",
+      "frame_order": [
+        {
+          "index": 0,
+          "column": 0,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -135.0,
+          "blender_local_z_degrees": 135.0
+        },
+        {
+          "index": 1,
+          "column": 1,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -132.890625,
+          "blender_local_z_degrees": 132.890625
+        },
+        {
+          "index": 2,
+          "column": 2,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -130.78125,
+          "blender_local_z_degrees": 130.78125
+        },
+        {
+          "index": 3,
+          "column": 3,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -128.671875,
+          "blender_local_z_degrees": 128.671875
+        },
+        {
+          "index": 4,
+          "column": 4,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -126.5625,
+          "blender_local_z_degrees": 126.5625
+        },
+        {
+          "index": 5,
+          "column": 5,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -124.453125,
+          "blender_local_z_degrees": 124.453125
+        },
+        {
+          "index": 6,
+          "column": 6,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -122.34375,
+          "blender_local_z_degrees": 122.34375
+        },
+        {
+          "index": 7,
+          "column": 7,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -120.234375,
+          "blender_local_z_degrees": 120.234375
+        },
+        {
+          "index": 8,
+          "column": 8,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -118.125,
+          "blender_local_z_degrees": 118.125
+        },
+        {
+          "index": 9,
+          "column": 9,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -116.015625,
+          "blender_local_z_degrees": 116.015625
+        },
+        {
+          "index": 10,
+          "column": 10,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -113.90625,
+          "blender_local_z_degrees": 113.90625
+        },
+        {
+          "index": 11,
+          "column": 11,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -111.796875,
+          "blender_local_z_degrees": 111.796875
+        },
+        {
+          "index": 12,
+          "column": 12,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -109.6875,
+          "blender_local_z_degrees": 109.6875
+        },
+        {
+          "index": 13,
+          "column": 0,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -107.578125,
+          "blender_local_z_degrees": 107.578125
+        },
+        {
+          "index": 14,
+          "column": 1,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -105.46875,
+          "blender_local_z_degrees": 105.46875
+        },
+        {
+          "index": 15,
+          "column": 2,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -103.359375,
+          "blender_local_z_degrees": 103.359375
+        },
+        {
+          "index": 16,
+          "column": 3,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -101.25,
+          "blender_local_z_degrees": 101.25
+        },
+        {
+          "index": 17,
+          "column": 4,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -99.140625,
+          "blender_local_z_degrees": 99.140625
+        },
+        {
+          "index": 18,
+          "column": 5,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -97.03125,
+          "blender_local_z_degrees": 97.03125
+        },
+        {
+          "index": 19,
+          "column": 6,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -94.921875,
+          "blender_local_z_degrees": 94.921875
+        },
+        {
+          "index": 20,
+          "column": 7,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -92.8125,
+          "blender_local_z_degrees": 92.8125
+        },
+        {
+          "index": 21,
+          "column": 8,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -90.703125,
+          "blender_local_z_degrees": 90.703125
+        },
+        {
+          "index": 22,
+          "column": 9,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -88.59375,
+          "blender_local_z_degrees": 88.59375
+        },
+        {
+          "index": 23,
+          "column": 10,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -86.484375,
+          "blender_local_z_degrees": 86.484375
+        },
+        {
+          "index": 24,
+          "column": 11,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -84.375,
+          "blender_local_z_degrees": 84.375
+        },
+        {
+          "index": 25,
+          "column": 12,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -82.265625,
+          "blender_local_z_degrees": 82.265625
+        },
+        {
+          "index": 26,
+          "column": 0,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -80.15625,
+          "blender_local_z_degrees": 80.15625
+        },
+        {
+          "index": 27,
+          "column": 1,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -78.046875,
+          "blender_local_z_degrees": 78.046875
+        },
+        {
+          "index": 28,
+          "column": 2,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -75.9375,
+          "blender_local_z_degrees": 75.9375
+        },
+        {
+          "index": 29,
+          "column": 3,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -73.828125,
+          "blender_local_z_degrees": 73.828125
+        },
+        {
+          "index": 30,
+          "column": 4,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -71.71875,
+          "blender_local_z_degrees": 71.71875
+        },
+        {
+          "index": 31,
+          "column": 5,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -69.609375,
+          "blender_local_z_degrees": 69.609375
+        },
+        {
+          "index": 32,
+          "column": 6,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -67.5,
+          "blender_local_z_degrees": 67.5
+        },
+        {
+          "index": 33,
+          "column": 7,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -65.390625,
+          "blender_local_z_degrees": 65.390625
+        },
+        {
+          "index": 34,
+          "column": 8,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -63.28125,
+          "blender_local_z_degrees": 63.28125
+        },
+        {
+          "index": 35,
+          "column": 9,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -61.171875,
+          "blender_local_z_degrees": 61.171875
+        },
+        {
+          "index": 36,
+          "column": 10,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -59.0625,
+          "blender_local_z_degrees": 59.0625
+        },
+        {
+          "index": 37,
+          "column": 11,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -56.953125,
+          "blender_local_z_degrees": 56.953125
+        },
+        {
+          "index": 38,
+          "column": 12,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -54.84375,
+          "blender_local_z_degrees": 54.84375
+        },
+        {
+          "index": 39,
+          "column": 0,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -52.734375,
+          "blender_local_z_degrees": 52.734375
+        },
+        {
+          "index": 40,
+          "column": 1,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -50.625,
+          "blender_local_z_degrees": 50.625
+        },
+        {
+          "index": 41,
+          "column": 2,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -48.515625,
+          "blender_local_z_degrees": 48.515625
+        },
+        {
+          "index": 42,
+          "column": 3,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -46.40625,
+          "blender_local_z_degrees": 46.40625
+        },
+        {
+          "index": 43,
+          "column": 4,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -44.296875,
+          "blender_local_z_degrees": 44.296875
+        },
+        {
+          "index": 44,
+          "column": 5,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -42.1875,
+          "blender_local_z_degrees": 42.1875
+        },
+        {
+          "index": 45,
+          "column": 6,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -40.078125,
+          "blender_local_z_degrees": 40.078125
+        },
+        {
+          "index": 46,
+          "column": 7,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -37.96875,
+          "blender_local_z_degrees": 37.96875
+        },
+        {
+          "index": 47,
+          "column": 8,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -35.859375,
+          "blender_local_z_degrees": 35.859375
+        },
+        {
+          "index": 48,
+          "column": 9,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -33.75,
+          "blender_local_z_degrees": 33.75
+        },
+        {
+          "index": 49,
+          "column": 10,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -31.640625,
+          "blender_local_z_degrees": 31.640625
+        },
+        {
+          "index": 50,
+          "column": 11,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -29.53125,
+          "blender_local_z_degrees": 29.53125
+        },
+        {
+          "index": 51,
+          "column": 12,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -27.421875,
+          "blender_local_z_degrees": 27.421875
+        },
+        {
+          "index": 52,
+          "column": 0,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -25.3125,
+          "blender_local_z_degrees": 25.3125
+        },
+        {
+          "index": 53,
+          "column": 1,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -23.203125,
+          "blender_local_z_degrees": 23.203125
+        },
+        {
+          "index": 54,
+          "column": 2,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -21.09375,
+          "blender_local_z_degrees": 21.09375
+        },
+        {
+          "index": 55,
+          "column": 3,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -18.984375,
+          "blender_local_z_degrees": 18.984375
+        },
+        {
+          "index": 56,
+          "column": 4,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -16.875,
+          "blender_local_z_degrees": 16.875
+        },
+        {
+          "index": 57,
+          "column": 5,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -14.765625,
+          "blender_local_z_degrees": 14.765625
+        },
+        {
+          "index": 58,
+          "column": 6,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -12.65625,
+          "blender_local_z_degrees": 12.65625
+        },
+        {
+          "index": 59,
+          "column": 7,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -10.546875,
+          "blender_local_z_degrees": 10.546875
+        },
+        {
+          "index": 60,
+          "column": 8,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -8.4375,
+          "blender_local_z_degrees": 8.4375
+        },
+        {
+          "index": 61,
+          "column": 9,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -6.328125,
+          "blender_local_z_degrees": 6.328125
+        },
+        {
+          "index": 62,
+          "column": 10,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -4.21875,
+          "blender_local_z_degrees": 4.21875
+        },
+        {
+          "index": 63,
+          "column": 11,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -2.109375,
+          "blender_local_z_degrees": 2.109375
+        },
+        {
+          "index": 64,
+          "column": 12,
+          "row": 4,
+          "clockwise_screen_angle_degrees": 0.0,
+          "blender_local_z_degrees": -0.0
+        },
+        {
+          "index": 65,
+          "column": 0,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 2.109375,
+          "blender_local_z_degrees": -2.109375
+        },
+        {
+          "index": 66,
+          "column": 1,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 4.21875,
+          "blender_local_z_degrees": -4.21875
+        },
+        {
+          "index": 67,
+          "column": 2,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 6.328125,
+          "blender_local_z_degrees": -6.328125
+        },
+        {
+          "index": 68,
+          "column": 3,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 8.4375,
+          "blender_local_z_degrees": -8.4375
+        },
+        {
+          "index": 69,
+          "column": 4,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 10.546875,
+          "blender_local_z_degrees": -10.546875
+        },
+        {
+          "index": 70,
+          "column": 5,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 12.65625,
+          "blender_local_z_degrees": -12.65625
+        },
+        {
+          "index": 71,
+          "column": 6,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 14.765625,
+          "blender_local_z_degrees": -14.765625
+        },
+        {
+          "index": 72,
+          "column": 7,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 16.875,
+          "blender_local_z_degrees": -16.875
+        },
+        {
+          "index": 73,
+          "column": 8,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 18.984375,
+          "blender_local_z_degrees": -18.984375
+        },
+        {
+          "index": 74,
+          "column": 9,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 21.09375,
+          "blender_local_z_degrees": -21.09375
+        },
+        {
+          "index": 75,
+          "column": 10,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 23.203125,
+          "blender_local_z_degrees": -23.203125
+        },
+        {
+          "index": 76,
+          "column": 11,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 25.3125,
+          "blender_local_z_degrees": -25.3125
+        },
+        {
+          "index": 77,
+          "column": 12,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 27.421875,
+          "blender_local_z_degrees": -27.421875
+        },
+        {
+          "index": 78,
+          "column": 0,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 29.53125,
+          "blender_local_z_degrees": -29.53125
+        },
+        {
+          "index": 79,
+          "column": 1,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 31.640625,
+          "blender_local_z_degrees": -31.640625
+        },
+        {
+          "index": 80,
+          "column": 2,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 33.75,
+          "blender_local_z_degrees": -33.75
+        },
+        {
+          "index": 81,
+          "column": 3,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 35.859375,
+          "blender_local_z_degrees": -35.859375
+        },
+        {
+          "index": 82,
+          "column": 4,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 37.96875,
+          "blender_local_z_degrees": -37.96875
+        },
+        {
+          "index": 83,
+          "column": 5,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 40.078125,
+          "blender_local_z_degrees": -40.078125
+        },
+        {
+          "index": 84,
+          "column": 6,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 42.1875,
+          "blender_local_z_degrees": -42.1875
+        },
+        {
+          "index": 85,
+          "column": 7,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 44.296875,
+          "blender_local_z_degrees": -44.296875
+        },
+        {
+          "index": 86,
+          "column": 8,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 46.40625,
+          "blender_local_z_degrees": -46.40625
+        },
+        {
+          "index": 87,
+          "column": 9,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 48.515625,
+          "blender_local_z_degrees": -48.515625
+        },
+        {
+          "index": 88,
+          "column": 10,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 50.625,
+          "blender_local_z_degrees": -50.625
+        },
+        {
+          "index": 89,
+          "column": 11,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 52.734375,
+          "blender_local_z_degrees": -52.734375
+        },
+        {
+          "index": 90,
+          "column": 12,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 54.84375,
+          "blender_local_z_degrees": -54.84375
+        },
+        {
+          "index": 91,
+          "column": 0,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 56.953125,
+          "blender_local_z_degrees": -56.953125
+        },
+        {
+          "index": 92,
+          "column": 1,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 59.0625,
+          "blender_local_z_degrees": -59.0625
+        },
+        {
+          "index": 93,
+          "column": 2,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 61.171875,
+          "blender_local_z_degrees": -61.171875
+        },
+        {
+          "index": 94,
+          "column": 3,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 63.28125,
+          "blender_local_z_degrees": -63.28125
+        },
+        {
+          "index": 95,
+          "column": 4,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 65.390625,
+          "blender_local_z_degrees": -65.390625
+        },
+        {
+          "index": 96,
+          "column": 5,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 67.5,
+          "blender_local_z_degrees": -67.5
+        },
+        {
+          "index": 97,
+          "column": 6,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 69.609375,
+          "blender_local_z_degrees": -69.609375
+        },
+        {
+          "index": 98,
+          "column": 7,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 71.71875,
+          "blender_local_z_degrees": -71.71875
+        },
+        {
+          "index": 99,
+          "column": 8,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 73.828125,
+          "blender_local_z_degrees": -73.828125
+        },
+        {
+          "index": 100,
+          "column": 9,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 75.9375,
+          "blender_local_z_degrees": -75.9375
+        },
+        {
+          "index": 101,
+          "column": 10,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 78.046875,
+          "blender_local_z_degrees": -78.046875
+        },
+        {
+          "index": 102,
+          "column": 11,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 80.15625,
+          "blender_local_z_degrees": -80.15625
+        },
+        {
+          "index": 103,
+          "column": 12,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 82.265625,
+          "blender_local_z_degrees": -82.265625
+        },
+        {
+          "index": 104,
+          "column": 0,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 84.375,
+          "blender_local_z_degrees": -84.375
+        },
+        {
+          "index": 105,
+          "column": 1,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 86.484375,
+          "blender_local_z_degrees": -86.484375
+        },
+        {
+          "index": 106,
+          "column": 2,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 88.59375,
+          "blender_local_z_degrees": -88.59375
+        },
+        {
+          "index": 107,
+          "column": 3,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 90.703125,
+          "blender_local_z_degrees": -90.703125
+        },
+        {
+          "index": 108,
+          "column": 4,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 92.8125,
+          "blender_local_z_degrees": -92.8125
+        },
+        {
+          "index": 109,
+          "column": 5,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 94.921875,
+          "blender_local_z_degrees": -94.921875
+        },
+        {
+          "index": 110,
+          "column": 6,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 97.03125,
+          "blender_local_z_degrees": -97.03125
+        },
+        {
+          "index": 111,
+          "column": 7,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 99.140625,
+          "blender_local_z_degrees": -99.140625
+        },
+        {
+          "index": 112,
+          "column": 8,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 101.25,
+          "blender_local_z_degrees": -101.25
+        },
+        {
+          "index": 113,
+          "column": 9,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 103.359375,
+          "blender_local_z_degrees": -103.359375
+        },
+        {
+          "index": 114,
+          "column": 10,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 105.46875,
+          "blender_local_z_degrees": -105.46875
+        },
+        {
+          "index": 115,
+          "column": 11,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 107.578125,
+          "blender_local_z_degrees": -107.578125
+        },
+        {
+          "index": 116,
+          "column": 12,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 109.6875,
+          "blender_local_z_degrees": -109.6875
+        },
+        {
+          "index": 117,
+          "column": 0,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 111.796875,
+          "blender_local_z_degrees": -111.796875
+        },
+        {
+          "index": 118,
+          "column": 1,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 113.90625,
+          "blender_local_z_degrees": -113.90625
+        },
+        {
+          "index": 119,
+          "column": 2,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 116.015625,
+          "blender_local_z_degrees": -116.015625
+        },
+        {
+          "index": 120,
+          "column": 3,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 118.125,
+          "blender_local_z_degrees": -118.125
+        },
+        {
+          "index": 121,
+          "column": 4,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 120.234375,
+          "blender_local_z_degrees": -120.234375
+        },
+        {
+          "index": 122,
+          "column": 5,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 122.34375,
+          "blender_local_z_degrees": -122.34375
+        },
+        {
+          "index": 123,
+          "column": 6,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 124.453125,
+          "blender_local_z_degrees": -124.453125
+        },
+        {
+          "index": 124,
+          "column": 7,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 126.5625,
+          "blender_local_z_degrees": -126.5625
+        },
+        {
+          "index": 125,
+          "column": 8,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 128.671875,
+          "blender_local_z_degrees": -128.671875
+        },
+        {
+          "index": 126,
+          "column": 9,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 130.78125,
+          "blender_local_z_degrees": -130.78125
+        },
+        {
+          "index": 127,
+          "column": 10,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 132.890625,
+          "blender_local_z_degrees": -132.890625
+        },
+        {
+          "index": 128,
+          "column": 11,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 135.0,
+          "blender_local_z_degrees": -135.0
+        }
+      ],
+      "angle_convention": "Clockwise-positive from up: -135+i*270/128; frame 64 upright",
+      "review_limitations": [
+        "Approved main radial footprint and secondary directional shadow styles deliberately retained; no unification."
+      ]
+    },
+    {
+      "id": "knob_secondary",
+      "density": 1,
+      "control_file": "knob_secondary_1x.png",
+      "shadow_file": "knob_secondary_shadow_1x.png",
+      "cell_size_px": [
+        96,
+        96
+      ],
+      "logical_cell_size_px": [
+        96.0,
+        96.0
+      ],
+      "columns": 13,
+      "rows": 10,
+      "frame_count": 129,
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "shadow_mode": "per_frame",
+      "shadow_cell_size_px": [
+        96,
+        96
+      ],
+      "shadow_atlas_columns": 13,
+      "shadow_atlas_rows": 10,
+      "visible_bounds_px": [
+        7,
+        7,
+        89,
+        82
+      ],
+      "shadow_visible_bounds_px": [
+        6,
+        6,
+        92,
+        86
+      ],
+      "suggested_hit_area": {
+        "shape": "circle",
+        "centre": [
+          48.0,
+          48.0
+        ],
+        "radius": 43
+      },
+      "source_scene": "Lumiere-Secondary-Knob-v03.blend",
+      "source_scene_sha256": "1f18268848e16998e481422cdf58f05a69c2ed67c3d2f0e9ad277a13754589b9",
+      "approved_pixel_inputs": [
+        {
+          "file": "knob-strip-192x192-129.png",
+          "sha256": "6a493ea15500d87cd7ee6220d9c5d422590d198f5c5a635bf79d9272cca2a25e"
+        },
+        {
+          "file": "shadow-strip-192x192-129.png",
+          "sha256": "33c77445ecfcaf61e178c85d633842fbdc40813b08044e22d7e348c8792d1107"
+        }
+      ],
+      "blender_version": "5.2.3 LTS",
+      "frame_order": [
+        {
+          "index": 0,
+          "column": 0,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -135.0,
+          "blender_local_z_degrees": 135.0
+        },
+        {
+          "index": 1,
+          "column": 1,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -132.890625,
+          "blender_local_z_degrees": 132.890625
+        },
+        {
+          "index": 2,
+          "column": 2,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -130.78125,
+          "blender_local_z_degrees": 130.78125
+        },
+        {
+          "index": 3,
+          "column": 3,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -128.671875,
+          "blender_local_z_degrees": 128.671875
+        },
+        {
+          "index": 4,
+          "column": 4,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -126.5625,
+          "blender_local_z_degrees": 126.5625
+        },
+        {
+          "index": 5,
+          "column": 5,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -124.453125,
+          "blender_local_z_degrees": 124.453125
+        },
+        {
+          "index": 6,
+          "column": 6,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -122.34375,
+          "blender_local_z_degrees": 122.34375
+        },
+        {
+          "index": 7,
+          "column": 7,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -120.234375,
+          "blender_local_z_degrees": 120.234375
+        },
+        {
+          "index": 8,
+          "column": 8,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -118.125,
+          "blender_local_z_degrees": 118.125
+        },
+        {
+          "index": 9,
+          "column": 9,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -116.015625,
+          "blender_local_z_degrees": 116.015625
+        },
+        {
+          "index": 10,
+          "column": 10,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -113.90625,
+          "blender_local_z_degrees": 113.90625
+        },
+        {
+          "index": 11,
+          "column": 11,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -111.796875,
+          "blender_local_z_degrees": 111.796875
+        },
+        {
+          "index": 12,
+          "column": 12,
+          "row": 0,
+          "clockwise_screen_angle_degrees": -109.6875,
+          "blender_local_z_degrees": 109.6875
+        },
+        {
+          "index": 13,
+          "column": 0,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -107.578125,
+          "blender_local_z_degrees": 107.578125
+        },
+        {
+          "index": 14,
+          "column": 1,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -105.46875,
+          "blender_local_z_degrees": 105.46875
+        },
+        {
+          "index": 15,
+          "column": 2,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -103.359375,
+          "blender_local_z_degrees": 103.359375
+        },
+        {
+          "index": 16,
+          "column": 3,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -101.25,
+          "blender_local_z_degrees": 101.25
+        },
+        {
+          "index": 17,
+          "column": 4,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -99.140625,
+          "blender_local_z_degrees": 99.140625
+        },
+        {
+          "index": 18,
+          "column": 5,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -97.03125,
+          "blender_local_z_degrees": 97.03125
+        },
+        {
+          "index": 19,
+          "column": 6,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -94.921875,
+          "blender_local_z_degrees": 94.921875
+        },
+        {
+          "index": 20,
+          "column": 7,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -92.8125,
+          "blender_local_z_degrees": 92.8125
+        },
+        {
+          "index": 21,
+          "column": 8,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -90.703125,
+          "blender_local_z_degrees": 90.703125
+        },
+        {
+          "index": 22,
+          "column": 9,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -88.59375,
+          "blender_local_z_degrees": 88.59375
+        },
+        {
+          "index": 23,
+          "column": 10,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -86.484375,
+          "blender_local_z_degrees": 86.484375
+        },
+        {
+          "index": 24,
+          "column": 11,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -84.375,
+          "blender_local_z_degrees": 84.375
+        },
+        {
+          "index": 25,
+          "column": 12,
+          "row": 1,
+          "clockwise_screen_angle_degrees": -82.265625,
+          "blender_local_z_degrees": 82.265625
+        },
+        {
+          "index": 26,
+          "column": 0,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -80.15625,
+          "blender_local_z_degrees": 80.15625
+        },
+        {
+          "index": 27,
+          "column": 1,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -78.046875,
+          "blender_local_z_degrees": 78.046875
+        },
+        {
+          "index": 28,
+          "column": 2,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -75.9375,
+          "blender_local_z_degrees": 75.9375
+        },
+        {
+          "index": 29,
+          "column": 3,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -73.828125,
+          "blender_local_z_degrees": 73.828125
+        },
+        {
+          "index": 30,
+          "column": 4,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -71.71875,
+          "blender_local_z_degrees": 71.71875
+        },
+        {
+          "index": 31,
+          "column": 5,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -69.609375,
+          "blender_local_z_degrees": 69.609375
+        },
+        {
+          "index": 32,
+          "column": 6,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -67.5,
+          "blender_local_z_degrees": 67.5
+        },
+        {
+          "index": 33,
+          "column": 7,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -65.390625,
+          "blender_local_z_degrees": 65.390625
+        },
+        {
+          "index": 34,
+          "column": 8,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -63.28125,
+          "blender_local_z_degrees": 63.28125
+        },
+        {
+          "index": 35,
+          "column": 9,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -61.171875,
+          "blender_local_z_degrees": 61.171875
+        },
+        {
+          "index": 36,
+          "column": 10,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -59.0625,
+          "blender_local_z_degrees": 59.0625
+        },
+        {
+          "index": 37,
+          "column": 11,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -56.953125,
+          "blender_local_z_degrees": 56.953125
+        },
+        {
+          "index": 38,
+          "column": 12,
+          "row": 2,
+          "clockwise_screen_angle_degrees": -54.84375,
+          "blender_local_z_degrees": 54.84375
+        },
+        {
+          "index": 39,
+          "column": 0,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -52.734375,
+          "blender_local_z_degrees": 52.734375
+        },
+        {
+          "index": 40,
+          "column": 1,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -50.625,
+          "blender_local_z_degrees": 50.625
+        },
+        {
+          "index": 41,
+          "column": 2,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -48.515625,
+          "blender_local_z_degrees": 48.515625
+        },
+        {
+          "index": 42,
+          "column": 3,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -46.40625,
+          "blender_local_z_degrees": 46.40625
+        },
+        {
+          "index": 43,
+          "column": 4,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -44.296875,
+          "blender_local_z_degrees": 44.296875
+        },
+        {
+          "index": 44,
+          "column": 5,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -42.1875,
+          "blender_local_z_degrees": 42.1875
+        },
+        {
+          "index": 45,
+          "column": 6,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -40.078125,
+          "blender_local_z_degrees": 40.078125
+        },
+        {
+          "index": 46,
+          "column": 7,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -37.96875,
+          "blender_local_z_degrees": 37.96875
+        },
+        {
+          "index": 47,
+          "column": 8,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -35.859375,
+          "blender_local_z_degrees": 35.859375
+        },
+        {
+          "index": 48,
+          "column": 9,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -33.75,
+          "blender_local_z_degrees": 33.75
+        },
+        {
+          "index": 49,
+          "column": 10,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -31.640625,
+          "blender_local_z_degrees": 31.640625
+        },
+        {
+          "index": 50,
+          "column": 11,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -29.53125,
+          "blender_local_z_degrees": 29.53125
+        },
+        {
+          "index": 51,
+          "column": 12,
+          "row": 3,
+          "clockwise_screen_angle_degrees": -27.421875,
+          "blender_local_z_degrees": 27.421875
+        },
+        {
+          "index": 52,
+          "column": 0,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -25.3125,
+          "blender_local_z_degrees": 25.3125
+        },
+        {
+          "index": 53,
+          "column": 1,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -23.203125,
+          "blender_local_z_degrees": 23.203125
+        },
+        {
+          "index": 54,
+          "column": 2,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -21.09375,
+          "blender_local_z_degrees": 21.09375
+        },
+        {
+          "index": 55,
+          "column": 3,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -18.984375,
+          "blender_local_z_degrees": 18.984375
+        },
+        {
+          "index": 56,
+          "column": 4,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -16.875,
+          "blender_local_z_degrees": 16.875
+        },
+        {
+          "index": 57,
+          "column": 5,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -14.765625,
+          "blender_local_z_degrees": 14.765625
+        },
+        {
+          "index": 58,
+          "column": 6,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -12.65625,
+          "blender_local_z_degrees": 12.65625
+        },
+        {
+          "index": 59,
+          "column": 7,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -10.546875,
+          "blender_local_z_degrees": 10.546875
+        },
+        {
+          "index": 60,
+          "column": 8,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -8.4375,
+          "blender_local_z_degrees": 8.4375
+        },
+        {
+          "index": 61,
+          "column": 9,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -6.328125,
+          "blender_local_z_degrees": 6.328125
+        },
+        {
+          "index": 62,
+          "column": 10,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -4.21875,
+          "blender_local_z_degrees": 4.21875
+        },
+        {
+          "index": 63,
+          "column": 11,
+          "row": 4,
+          "clockwise_screen_angle_degrees": -2.109375,
+          "blender_local_z_degrees": 2.109375
+        },
+        {
+          "index": 64,
+          "column": 12,
+          "row": 4,
+          "clockwise_screen_angle_degrees": 0.0,
+          "blender_local_z_degrees": -0.0
+        },
+        {
+          "index": 65,
+          "column": 0,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 2.109375,
+          "blender_local_z_degrees": -2.109375
+        },
+        {
+          "index": 66,
+          "column": 1,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 4.21875,
+          "blender_local_z_degrees": -4.21875
+        },
+        {
+          "index": 67,
+          "column": 2,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 6.328125,
+          "blender_local_z_degrees": -6.328125
+        },
+        {
+          "index": 68,
+          "column": 3,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 8.4375,
+          "blender_local_z_degrees": -8.4375
+        },
+        {
+          "index": 69,
+          "column": 4,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 10.546875,
+          "blender_local_z_degrees": -10.546875
+        },
+        {
+          "index": 70,
+          "column": 5,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 12.65625,
+          "blender_local_z_degrees": -12.65625
+        },
+        {
+          "index": 71,
+          "column": 6,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 14.765625,
+          "blender_local_z_degrees": -14.765625
+        },
+        {
+          "index": 72,
+          "column": 7,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 16.875,
+          "blender_local_z_degrees": -16.875
+        },
+        {
+          "index": 73,
+          "column": 8,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 18.984375,
+          "blender_local_z_degrees": -18.984375
+        },
+        {
+          "index": 74,
+          "column": 9,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 21.09375,
+          "blender_local_z_degrees": -21.09375
+        },
+        {
+          "index": 75,
+          "column": 10,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 23.203125,
+          "blender_local_z_degrees": -23.203125
+        },
+        {
+          "index": 76,
+          "column": 11,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 25.3125,
+          "blender_local_z_degrees": -25.3125
+        },
+        {
+          "index": 77,
+          "column": 12,
+          "row": 5,
+          "clockwise_screen_angle_degrees": 27.421875,
+          "blender_local_z_degrees": -27.421875
+        },
+        {
+          "index": 78,
+          "column": 0,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 29.53125,
+          "blender_local_z_degrees": -29.53125
+        },
+        {
+          "index": 79,
+          "column": 1,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 31.640625,
+          "blender_local_z_degrees": -31.640625
+        },
+        {
+          "index": 80,
+          "column": 2,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 33.75,
+          "blender_local_z_degrees": -33.75
+        },
+        {
+          "index": 81,
+          "column": 3,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 35.859375,
+          "blender_local_z_degrees": -35.859375
+        },
+        {
+          "index": 82,
+          "column": 4,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 37.96875,
+          "blender_local_z_degrees": -37.96875
+        },
+        {
+          "index": 83,
+          "column": 5,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 40.078125,
+          "blender_local_z_degrees": -40.078125
+        },
+        {
+          "index": 84,
+          "column": 6,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 42.1875,
+          "blender_local_z_degrees": -42.1875
+        },
+        {
+          "index": 85,
+          "column": 7,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 44.296875,
+          "blender_local_z_degrees": -44.296875
+        },
+        {
+          "index": 86,
+          "column": 8,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 46.40625,
+          "blender_local_z_degrees": -46.40625
+        },
+        {
+          "index": 87,
+          "column": 9,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 48.515625,
+          "blender_local_z_degrees": -48.515625
+        },
+        {
+          "index": 88,
+          "column": 10,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 50.625,
+          "blender_local_z_degrees": -50.625
+        },
+        {
+          "index": 89,
+          "column": 11,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 52.734375,
+          "blender_local_z_degrees": -52.734375
+        },
+        {
+          "index": 90,
+          "column": 12,
+          "row": 6,
+          "clockwise_screen_angle_degrees": 54.84375,
+          "blender_local_z_degrees": -54.84375
+        },
+        {
+          "index": 91,
+          "column": 0,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 56.953125,
+          "blender_local_z_degrees": -56.953125
+        },
+        {
+          "index": 92,
+          "column": 1,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 59.0625,
+          "blender_local_z_degrees": -59.0625
+        },
+        {
+          "index": 93,
+          "column": 2,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 61.171875,
+          "blender_local_z_degrees": -61.171875
+        },
+        {
+          "index": 94,
+          "column": 3,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 63.28125,
+          "blender_local_z_degrees": -63.28125
+        },
+        {
+          "index": 95,
+          "column": 4,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 65.390625,
+          "blender_local_z_degrees": -65.390625
+        },
+        {
+          "index": 96,
+          "column": 5,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 67.5,
+          "blender_local_z_degrees": -67.5
+        },
+        {
+          "index": 97,
+          "column": 6,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 69.609375,
+          "blender_local_z_degrees": -69.609375
+        },
+        {
+          "index": 98,
+          "column": 7,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 71.71875,
+          "blender_local_z_degrees": -71.71875
+        },
+        {
+          "index": 99,
+          "column": 8,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 73.828125,
+          "blender_local_z_degrees": -73.828125
+        },
+        {
+          "index": 100,
+          "column": 9,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 75.9375,
+          "blender_local_z_degrees": -75.9375
+        },
+        {
+          "index": 101,
+          "column": 10,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 78.046875,
+          "blender_local_z_degrees": -78.046875
+        },
+        {
+          "index": 102,
+          "column": 11,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 80.15625,
+          "blender_local_z_degrees": -80.15625
+        },
+        {
+          "index": 103,
+          "column": 12,
+          "row": 7,
+          "clockwise_screen_angle_degrees": 82.265625,
+          "blender_local_z_degrees": -82.265625
+        },
+        {
+          "index": 104,
+          "column": 0,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 84.375,
+          "blender_local_z_degrees": -84.375
+        },
+        {
+          "index": 105,
+          "column": 1,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 86.484375,
+          "blender_local_z_degrees": -86.484375
+        },
+        {
+          "index": 106,
+          "column": 2,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 88.59375,
+          "blender_local_z_degrees": -88.59375
+        },
+        {
+          "index": 107,
+          "column": 3,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 90.703125,
+          "blender_local_z_degrees": -90.703125
+        },
+        {
+          "index": 108,
+          "column": 4,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 92.8125,
+          "blender_local_z_degrees": -92.8125
+        },
+        {
+          "index": 109,
+          "column": 5,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 94.921875,
+          "blender_local_z_degrees": -94.921875
+        },
+        {
+          "index": 110,
+          "column": 6,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 97.03125,
+          "blender_local_z_degrees": -97.03125
+        },
+        {
+          "index": 111,
+          "column": 7,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 99.140625,
+          "blender_local_z_degrees": -99.140625
+        },
+        {
+          "index": 112,
+          "column": 8,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 101.25,
+          "blender_local_z_degrees": -101.25
+        },
+        {
+          "index": 113,
+          "column": 9,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 103.359375,
+          "blender_local_z_degrees": -103.359375
+        },
+        {
+          "index": 114,
+          "column": 10,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 105.46875,
+          "blender_local_z_degrees": -105.46875
+        },
+        {
+          "index": 115,
+          "column": 11,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 107.578125,
+          "blender_local_z_degrees": -107.578125
+        },
+        {
+          "index": 116,
+          "column": 12,
+          "row": 8,
+          "clockwise_screen_angle_degrees": 109.6875,
+          "blender_local_z_degrees": -109.6875
+        },
+        {
+          "index": 117,
+          "column": 0,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 111.796875,
+          "blender_local_z_degrees": -111.796875
+        },
+        {
+          "index": 118,
+          "column": 1,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 113.90625,
+          "blender_local_z_degrees": -113.90625
+        },
+        {
+          "index": 119,
+          "column": 2,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 116.015625,
+          "blender_local_z_degrees": -116.015625
+        },
+        {
+          "index": 120,
+          "column": 3,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 118.125,
+          "blender_local_z_degrees": -118.125
+        },
+        {
+          "index": 121,
+          "column": 4,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 120.234375,
+          "blender_local_z_degrees": -120.234375
+        },
+        {
+          "index": 122,
+          "column": 5,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 122.34375,
+          "blender_local_z_degrees": -122.34375
+        },
+        {
+          "index": 123,
+          "column": 6,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 124.453125,
+          "blender_local_z_degrees": -124.453125
+        },
+        {
+          "index": 124,
+          "column": 7,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 126.5625,
+          "blender_local_z_degrees": -126.5625
+        },
+        {
+          "index": 125,
+          "column": 8,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 128.671875,
+          "blender_local_z_degrees": -128.671875
+        },
+        {
+          "index": 126,
+          "column": 9,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 130.78125,
+          "blender_local_z_degrees": -130.78125
+        },
+        {
+          "index": 127,
+          "column": 10,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 132.890625,
+          "blender_local_z_degrees": -132.890625
+        },
+        {
+          "index": 128,
+          "column": 11,
+          "row": 9,
+          "clockwise_screen_angle_degrees": 135.0,
+          "blender_local_z_degrees": -135.0
+        }
+      ],
+      "angle_convention": "Clockwise-positive from up: -135+i*270/128; frame 64 upright",
+      "review_limitations": [
+        "Approved main radial footprint and secondary directional shadow styles deliberately retained; no unification."
+      ]
+    },
+    {
+      "id": "switch_recessed",
+      "density": 2,
+      "control_file": "switch_recessed_2x.png",
+      "shadow_file": "switch_recessed_shadow_2x.png",
+      "cell_size_px": [
+        128,
+        128
+      ],
+      "logical_cell_size_px": [
+        64.0,
+        64.0
+      ],
+      "columns": 3,
+      "rows": 3,
+      "frame_count": 9,
+      "pivot_px": [
+        64.0,
+        64.0
+      ],
+      "shadow_mode": "per_frame",
+      "shadow_cell_size_px": [
+        128,
+        128
+      ],
+      "shadow_atlas_columns": 3,
+      "shadow_atlas_rows": 3,
+      "visible_bounds_px": [
+        39,
+        16,
+        89,
+        112
+      ],
+      "shadow_visible_bounds_px": [
+        20,
+        9,
+        102,
+        125
+      ],
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds": [
+          35,
+          12,
+          93,
+          116
+        ]
+      },
+      "source_scene": "Lumiere-Recessed-Switch-v03.blend",
+      "source_scene_sha256": "4a603455158b97f6c0effa7b1d5cbdc6cd2d61d7b7d61f6bde374d8e0b8c4e7c",
+      "approved_pixel_inputs": [],
+      "blender_version": "5.2.3 LTS",
+      "frame_order": [
+        {
+          "index": 0,
+          "column": 0,
+          "row": 0,
+          "export_pose_degrees": 40,
+          "blender_local_x_degrees": -40,
+          "state": "UP"
+        },
+        {
+          "index": 1,
+          "column": 1,
+          "row": 0,
+          "export_pose_degrees": 30,
+          "blender_local_x_degrees": -30,
+          "state": "intermediate"
+        },
+        {
+          "index": 2,
+          "column": 2,
+          "row": 0,
+          "export_pose_degrees": 20,
+          "blender_local_x_degrees": -20,
+          "state": "intermediate"
+        },
+        {
+          "index": 3,
+          "column": 0,
+          "row": 1,
+          "export_pose_degrees": 10,
+          "blender_local_x_degrees": -10,
+          "state": "intermediate"
+        },
+        {
+          "index": 4,
+          "column": 1,
+          "row": 1,
+          "export_pose_degrees": 0,
+          "blender_local_x_degrees": 0,
+          "state": "transition_centre"
+        },
+        {
+          "index": 5,
+          "column": 2,
+          "row": 1,
+          "export_pose_degrees": -10,
+          "blender_local_x_degrees": 10,
+          "state": "intermediate"
+        },
+        {
+          "index": 6,
+          "column": 0,
+          "row": 2,
+          "export_pose_degrees": -20,
+          "blender_local_x_degrees": 20,
+          "state": "intermediate"
+        },
+        {
+          "index": 7,
+          "column": 1,
+          "row": 2,
+          "export_pose_degrees": -30,
+          "blender_local_x_degrees": 30,
+          "state": "intermediate"
+        },
+        {
+          "index": 8,
+          "column": 2,
+          "row": 2,
+          "export_pose_degrees": -40,
+          "blender_local_x_degrees": 40,
+          "state": "DOWN"
+        }
+      ],
+      "angle_convention": "NEW EXPORT convention: frame 0 UP +40, frame 8 DOWN -40, 10-degree steps; Blender local X has opposite sign. Source scene frame 1=DOWN is not the exported order.",
+      "opening_height_px": 88.0,
+      "orthographic_scale_design_mm": 17.163636363636364,
+      "shadow_method": "Cycles separate linear shadow-catcher transmission; Rec709 scalar transmission encoded as black-alpha; no spatial crop, colour key or rotated shadow",
+      "review_limitations": [
+        "Black-only shadow is a scalar approximation of the coloured/brightening Cycles receiver response; see handoff measurements."
+      ]
+    },
+    {
+      "id": "switch_recessed",
+      "density": 1,
+      "control_file": "switch_recessed_1x.png",
+      "shadow_file": "switch_recessed_shadow_1x.png",
+      "cell_size_px": [
+        64,
+        64
+      ],
+      "logical_cell_size_px": [
+        64.0,
+        64.0
+      ],
+      "columns": 3,
+      "rows": 3,
+      "frame_count": 9,
+      "pivot_px": [
+        32.0,
+        32.0
+      ],
+      "shadow_mode": "per_frame",
+      "shadow_cell_size_px": [
+        64,
+        64
+      ],
+      "shadow_atlas_columns": 3,
+      "shadow_atlas_rows": 3,
+      "visible_bounds_px": [
+        20,
+        8,
+        44,
+        56
+      ],
+      "shadow_visible_bounds_px": [
+        10,
+        5,
+        51,
+        63
+      ],
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds": [
+          18,
+          6,
+          46,
+          58
+        ]
+      },
+      "source_scene": "Lumiere-Recessed-Switch-v03.blend",
+      "source_scene_sha256": "4a603455158b97f6c0effa7b1d5cbdc6cd2d61d7b7d61f6bde374d8e0b8c4e7c",
+      "approved_pixel_inputs": [],
+      "blender_version": "5.2.3 LTS",
+      "frame_order": [
+        {
+          "index": 0,
+          "column": 0,
+          "row": 0,
+          "export_pose_degrees": 40,
+          "blender_local_x_degrees": -40,
+          "state": "UP"
+        },
+        {
+          "index": 1,
+          "column": 1,
+          "row": 0,
+          "export_pose_degrees": 30,
+          "blender_local_x_degrees": -30,
+          "state": "intermediate"
+        },
+        {
+          "index": 2,
+          "column": 2,
+          "row": 0,
+          "export_pose_degrees": 20,
+          "blender_local_x_degrees": -20,
+          "state": "intermediate"
+        },
+        {
+          "index": 3,
+          "column": 0,
+          "row": 1,
+          "export_pose_degrees": 10,
+          "blender_local_x_degrees": -10,
+          "state": "intermediate"
+        },
+        {
+          "index": 4,
+          "column": 1,
+          "row": 1,
+          "export_pose_degrees": 0,
+          "blender_local_x_degrees": 0,
+          "state": "transition_centre"
+        },
+        {
+          "index": 5,
+          "column": 2,
+          "row": 1,
+          "export_pose_degrees": -10,
+          "blender_local_x_degrees": 10,
+          "state": "intermediate"
+        },
+        {
+          "index": 6,
+          "column": 0,
+          "row": 2,
+          "export_pose_degrees": -20,
+          "blender_local_x_degrees": 20,
+          "state": "intermediate"
+        },
+        {
+          "index": 7,
+          "column": 1,
+          "row": 2,
+          "export_pose_degrees": -30,
+          "blender_local_x_degrees": 30,
+          "state": "intermediate"
+        },
+        {
+          "index": 8,
+          "column": 2,
+          "row": 2,
+          "export_pose_degrees": -40,
+          "blender_local_x_degrees": 40,
+          "state": "DOWN"
+        }
+      ],
+      "angle_convention": "NEW EXPORT convention: frame 0 UP +40, frame 8 DOWN -40, 10-degree steps; Blender local X has opposite sign. Source scene frame 1=DOWN is not the exported order.",
+      "opening_height_px": 44.0,
+      "orthographic_scale_design_mm": 17.163636363636364,
+      "shadow_method": "Cycles separate linear shadow-catcher transmission; Rec709 scalar transmission encoded as black-alpha; no spatial crop, colour key or rotated shadow",
+      "review_limitations": [
+        "Black-only shadow is a scalar approximation of the coloured/brightening Cycles receiver response; see handoff measurements."
+      ]
+    }
+  ],
+  "files": {
+    "knob_main_2x.png": {
+      "bytes": 2465648,
+      "sha256": "b2ebb0684f6b6180483a82982fbc9e879d4340c11efe9ec9d2a0bfbadc36ac5c",
+      "optimizer": "Pillow RGBA PNG adaptive filtering + zlib level 9; smaller of optimize false/true; decoded pixels checked identical",
+      "lossless": true
+    },
+    "knob_main_shadow_2x.png": {
+      "bytes": 5635,
+      "sha256": "00b1f35aaea5587dcd724d1203cf143b05b7ee5e42167fdb2d08ab1384b8956b",
+      "optimizer": "Pillow RGBA PNG adaptive filtering + zlib level 9; smaller of optimize false/true; decoded pixels checked identical",
+      "lossless": true
+    },
+    "knob_main_1x.png": {
+      "bytes": 716706,
+      "sha256": "e4b5d6943345389ecae7053bdf0afa95ad344dbc2024fd2906b4a0e4de7812ad",
+      "optimizer": "Pillow RGBA PNG adaptive filtering + zlib level 9; smaller of optimize false/true; decoded pixels checked identical",
+      "lossless": true
+    },
+    "knob_main_shadow_1x.png": {
+      "bytes": 2704,
+      "sha256": "b9512a869e554eaebef6e8dc240ae367277ce75af4eb67f124c18c40cda101db",
+      "optimizer": "Pillow RGBA PNG adaptive filtering + zlib level 9; smaller of optimize false/true; decoded pixels checked identical",
+      "lossless": true
+    },
+    "knob_secondary_2x.png": {
+      "bytes": 2003965,
+      "sha256": "59999b0006043517b8f82b110f50a7f40374642a7756bacf63dac1d2fe497d8d",
+      "optimizer": "Pillow RGBA PNG adaptive filtering + zlib level 9; smaller of optimize false/true; decoded pixels checked identical",
+      "lossless": true
+    },
+    "knob_secondary_shadow_2x.png": {
+      "bytes": 240912,
+      "sha256": "bf63805647f918c9f866379cc609b04253fcf427950afde51dbb28d883289eec",
+      "optimizer": "Pillow RGBA PNG adaptive filtering + zlib level 9; smaller of optimize false/true; decoded pixels checked identical",
+      "lossless": true
+    },
+    "knob_secondary_1x.png": {
+      "bytes": 601330,
+      "sha256": "530a3c280a6b97bcaef9f44791fdb58a8507c9f32989e8c69ea541b701fa29f8",
+      "optimizer": "Pillow RGBA PNG adaptive filtering + zlib level 9; smaller of optimize false/true; decoded pixels checked identical",
+      "lossless": true
+    },
+    "knob_secondary_shadow_1x.png": {
+      "bytes": 96992,
+      "sha256": "48ef66c3f8f1a1ab69312e138e9dce000f8c4f89a627f2a0e939d4395cbc5d3b",
+      "optimizer": "Pillow RGBA PNG adaptive filtering + zlib level 9; smaller of optimize false/true; decoded pixels checked identical",
+      "lossless": true
+    },
+    "switch_recessed_2x.png": {
+      "bytes": 66686,
+      "sha256": "a70c06cbd83bf988aac1fc78a48137aaec7f706edb1534e134c47488bdbc238a",
+      "optimizer": "Pillow RGBA PNG adaptive filtering + zlib level 9; smaller of optimize false/true; decoded pixels checked identical",
+      "lossless": true
+    },
+    "switch_recessed_shadow_2x.png": {
+      "bytes": 13486,
+      "sha256": "b8e31571b7d6aac731ae673d0ca6b3413922867d1ed00832bf45a42fcf1f0dff",
+      "optimizer": "Pillow RGBA PNG adaptive filtering + zlib level 9; smaller of optimize false/true; decoded pixels checked identical",
+      "lossless": true
+    },
+    "switch_recessed_1x.png": {
+      "bytes": 18525,
+      "sha256": "d27805d6313b76a0f617b6fa5d620bf0062dba7167f304542d09c7b230e9032d",
+      "optimizer": "Pillow RGBA PNG adaptive filtering + zlib level 9; smaller of optimize false/true; decoded pixels checked identical",
+      "lossless": true
+    },
+    "switch_recessed_shadow_1x.png": {
+      "bytes": 4874,
+      "sha256": "3273ff05974adfde6cc5c48d27a675b47def470bd80a0db715b51e9267df3902",
+      "optimizer": "Pillow RGBA PNG adaptive filtering + zlib level 9; smaller of optimize false/true; decoded pixels checked identical",
+      "lossless": true
+    }
+  },
+  "production_readiness": "partial - switch shadow fidelity and mixed approved shadow styles require owner review",
+  "partial_items": [
+    {
+      "item": "switch black-only panel shadow",
+      "result": "A usable independently ray-traced per-pose black-alpha matte is delivered, but exact reproduction of the approved receiver appearance has only partly landed. Cycles produces coloured attenuation and some positive reflected light; one pure-black layer can encode neither colour changes nor brightening. Its linear Rec709 scalar transmission also does not exactly reproduce AgX display-referred attenuation.",
+      "measurement": "Against the unchanged opaque receiver reference, the current panel-region display RGB error ranges up to approximately 5.06/255 at the 99th percentile and 14.58/255 maximum over the poses. The report has per-pose values. These include sampling/dither and are not a perceptual threshold.",
+      "action": "Stopped at this exported candidate. Did not retune the art, strength, lighting or scale to conceal the mismatch. Owner must approve this matte approximation or revise the pure-black-layer requirement; a tinted/light contribution would need a revised brief."
+    },
+    {
+      "item": "shadow style cohesion",
+      "result": "The main knob keeps its centred radial footprint; the secondary keeps its directional lower-right alpha shadow; the switch uses a physically posed studio shadow. Side-by-side they have different shadow languages, so a unified light-source impression is not claimed.",
+      "proposal_only": "If the owner wants closer cohesion, approve a later shadow-only pass using a common receiver/light convention. No approved shadows were replaced or redirected here."
+    }
+  ],
+  "runtime_png_total_bytes": 6237463
+}

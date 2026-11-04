@@ -44,7 +44,7 @@ TEST_CASE ("Editor contains fixed-size generic controls and a separate meter", "
     }
     REQUIRE (controls != nullptr);
     REQUIRE (meter != nullptr);
-    CHECK (controls->isVisible());
+    CHECK_FALSE (controls->isVisible()); // Behind All parameters; the front panel shows first.
     CHECK (meter->isVisible());
     CHECK_FALSE (controls->getBounds().intersects (meter->getBounds()));
     CHECK (editor->getLocalBounds().contains (controls->getBounds()));

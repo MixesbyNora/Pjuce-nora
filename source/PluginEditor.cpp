@@ -1,7 +1,7 @@
 #include "PluginEditor.h"
 
 PluginEditor::PluginEditor (PluginProcessor& processorToUse)
-    : AudioProcessorEditor (processorToUse), processorRef (processorToUse), parameterEditor (processorToUse),
+    : AudioProcessorEditor (processorToUse), processorRef (processorToUse), frontPanel (processorToUse), parameterEditor (processorToUse),
       voicingPanel (processorToUse.getTransformerVoicing(), [&processorToUse] { return processorToUse.exportTransformerVoicing(); }),
       inputVoicingPanel (processorToUse.getInputTransformerVoicing(), [&processorToUse] { return processorToUse.exportTransformerVoicing (true); },
           "Input Transformer Voicing", "inputTransformerVoicingPanel", ModuleSpike::vtb9046LineInputC(), "VTB9046 line input"),
@@ -16,7 +16,17 @@ PluginEditor::PluginEditor (PluginProcessor& processorToUse)
           "Air Tube Voicing", "airVoicingPanel", false)
 {
     parameterEditor.setResizable (false, false);
-    addAndMakeVisible (parameterEditor);
+    addAndMakeVisible (frontPanel);
+    addChildComponent (parameterEditor);
+    addAndMakeVisible (allParameters);
+    allParameters.setComponentID ("allParametersToggle");
+    allParameters.onClick = [this]
+    {
+        const auto showAll = ! parameterEditor.isVisible();
+        parameterEditor.setVisible (showAll);
+        frontPanel.setVisible (! showAll);
+        allParameters.setButtonText (showAll ? "Front panel" : "All parameters");
+    };
     addAndMakeVisible (meter);
     addAndMakeVisible (meter2);
     meter.setComponentID ("grMeter1");
@@ -157,6 +167,8 @@ void PluginEditor::resized()
     area.removeFromRight (16);
     area.removeFromTop (32);
     parameterEditor.setBounds (area);
+    frontPanel.setBounds (area);
+    allParameters.setBounds (area.getRight() - 148, 18, 148, 24);
 }
 
 void PluginEditor::timerCallback()
@@ -181,6 +193,7 @@ void PluginEditor::updateMeters()
     const auto midSide = channelMode != nullptr && CompressorParameters::isMidSide (channelMode->getIndex());
     meter.setChannelName (midSide ? "Mid" : "Left");
     meter2.setChannelName (midSide ? "Side" : "Right");
+    frontPanel.setChannelNames (midSide ? "Mid" : "Left", midSide ? "Side" : "Right");
     meter.setGainReductionDb (processorRef.getGainReductionDb (0));
     meter2.setGainReductionDb (processorRef.getGainReductionDb (1));
 }

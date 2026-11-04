@@ -81,7 +81,7 @@ Edit `CMakeLists.txt` to customize:
 - `PRODUCT_NAME` - Display name in DAWs (can have spaces)
 - `COMPANY_NAME` - Used for bundle name
 - `BUNDLE_ID` - macOS bundle identifier
-- `FORMATS` - Plugin formats to build (Standalone AU VST3 AUv3)
+- `FORMATS` - Plugin formats to build (Standalone AU VST3). Keep AUv3 out: it embeds in the Standalone app, and macOS can then open that copy instead of the installed AU, because they share an ID.
 - `PLUGIN_MANUFACTURER_CODE` / `PLUGIN_CODE` - 4-character plugin IDs
 
 Version is read from the `VERSION` file in project root.

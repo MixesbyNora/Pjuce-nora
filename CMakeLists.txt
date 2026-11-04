@@ -38,7 +38,7 @@ set(PLUGIN_CODE NOR1)
 
 # Change me! Set the plugin formats you want built
 # Valid choices: AAX Unity VST VST3 AU AUv3 Standalone
-set(FORMATS Standalone AU VST3 AUv3)
+set(FORMATS Standalone AU VST3)
 
 # Force JUCE to work with sccache
 # instruct MSVC to embed debug info (/Z7) instead of emitting a .pdb
@@ -175,6 +175,12 @@ set(SourceFiles
     source/TransformerVoicingState.h
     source/TransformerVoicingPanel.h
     source/TransformerVoicingPanel.cpp
+    source/AtlasArt.h
+    source/AtlasArt.cpp
+    source/AtlasControls.h
+    source/AtlasControls.cpp
+    source/FrontPanel.h
+    source/FrontPanel.cpp
     source/GainReductionMeter.h
     source/GainReductionMeter.cpp
     source/PluginEditor.h
