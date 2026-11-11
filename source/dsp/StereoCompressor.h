@@ -74,7 +74,7 @@ private:
     juce::SmoothedValue<float> elementFade;
     bool fading = false;
     double rate = 48000.0;
-    juce::SmoothedValue<float> calibrationDb;
+    std::array<juce::SmoothedValue<float>, 2> calibrationDb;
     // Each channel's own controls and detector (docs/ChannelMode.md): channel 2 is
     // Right, or Side in the M/S modes. `link` is how much each follows the louder.
     std::array<SoftKneeGainComputer, 2> gainComputers;
@@ -85,8 +85,8 @@ private:
     bool analog = false;
     std::array<float, 2> reduction {}, blockPeaks {};
     std::array<double, 2> analogGain { 1.0, 1.0 };
-    double calibrationGain = 1.0;
-    std::uint32_t calibrationBits = 0; // The cached gain's Calibration (0 dB).
+    std::array<double, 2> calibrationGain { 1.0, 1.0 };
+    std::array<std::uint32_t, 2> calibrationBits {}; // Each cached gain's Calibration (0 dB).
     std::array<SidechainFilter, 2> sidechainFilters;
     std::array<juce::SmoothedValue<float>, 2> inputDb, makeupDb, feedbackAmount;
     juce::SmoothedValue<double> headroomDriveDb;

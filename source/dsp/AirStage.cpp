@@ -108,7 +108,7 @@ void AirStage::process (juce::AudioBuffer<float>& block, int channels) noexcept
             c.presenceInput = x;
             sidechain[static_cast<std::size_t> (ch)] = c.presenceState;
         }
-        const auto control = detector.process (sidechain.data(), channels, 1.0);
+        const auto control = detector.process (sidechain.data(), channels, { 1.0, 1.0 });
         const auto amount = mix.getNextValue();
         for (int ch = 0; ch < channels; ++ch)
         {

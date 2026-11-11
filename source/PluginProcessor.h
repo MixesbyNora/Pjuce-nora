@@ -118,6 +118,7 @@ private:
     const std::atomic<float>* makeup2 = nullptr;
     const std::atomic<float>* scFilter2 = nullptr;
     const std::atomic<float>* fbff2 = nullptr;
+    const std::atomic<float>* calibration2 = nullptr;
     const std::atomic<float>* channelMode = nullptr;
     const std::atomic<float>* stereoLink = nullptr;
     const std::atomic<float>* controlLinked = nullptr;

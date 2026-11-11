@@ -94,7 +94,8 @@ TEST_CASE ("Channel mode, Stereo Link, Control Link and channel 2's controls are
         auto* b = parameter (processor, second);
         REQUIRE (a != nullptr);
         REQUIRE (b != nullptr);
-        CHECK (b->getVersionHint() == 12);
+        // Calibration became per channel later, with its own version hint.
+        CHECK (b->getVersionHint() == (juce::String (second) == "calibration2" ? 14 : 12));
         CHECK (b->getName (32) == a->getName (32) + " 2");
         CHECK (b->getNormalisableRange().start == Catch::Approx (a->getNormalisableRange().start));
         CHECK (b->getNormalisableRange().end == Catch::Approx (a->getNormalisableRange().end));
@@ -245,6 +246,53 @@ TEST_CASE ("Older sessions get channel 2 from channel 1, and link offsets surviv
     PluginProcessor restored;
     restored.setStateInformation (block.getData(), static_cast<int> (block.getSize()));
     CHECK (restored.readParameters().second.makeupDb == Catch::Approx (4.0f));
+}
+
+TEST_CASE ("Calibration is per channel, appended last", "[channel-mode][controls][calibration]")
+{
+    PluginProcessor processor;
+    auto* second = parameter (processor, "calibration2");
+    REQUIRE (second != nullptr);
+    CHECK (processor.getParameters().indexOf (second) == processor.getParameters().size() - 1);
+    CHECK (second->getCurrentValueAsText() == "0.0");
+
+    // L/R Unlinked, identical signals: more Calibration on channel 2 compresses it more.
+    const auto out = render ([] (PluginProcessor& p)
+    {
+        set (p, "channelMode", 1.0f);
+        set (p, "controlLink", 0.0f);
+        set (p, "calibration2", 12.0f);
+        identicalUnit (p);
+    }, 0.4f, 0.4f);
+    const auto difference = juce::Decibels::gainToDecibels (out.getRMSLevel (0, 48000, 48000) / out.getRMSLevel (1, 48000, 48000));
+    CAPTURE (difference);
+    CHECK (difference > 3.0f);
+}
+
+TEST_CASE ("Sessions before per-channel Calibration give channel 2 channel 1's", "[channel-mode][state][calibration]")
+{
+    PluginProcessor processor;
+    set (processor, "controlLink", 0.0f);
+    set (processor, "calibration", 6.0f);
+    set (processor, "calibration2", -3.0f);
+    juce::MemoryBlock block;
+    processor.getStateInformation (block);
+    auto xml = juce::AudioProcessor::getXmlFromBinary (block.getData(), static_cast<int> (block.getSize()));
+    REQUIRE (xml != nullptr);
+    auto tree = juce::ValueTree::fromXml (*xml);
+    tree.removeChild (tree.getChildWithProperty ("id", "calibration2"), nullptr);
+    auto link = tree.getChildWithName ("CONTROL_LINK");
+    REQUIRE (link.isValid());
+    link.removeProperty ("calibration2", nullptr);
+    juce::AudioProcessor::copyXmlToBinary (*tree.createXml(), block);
+
+    PluginProcessor older;
+    older.setStateInformation (block.getData(), static_cast<int> (block.getSize()));
+    CHECK (parameter (older, "calibration2")->convertFrom0to1 (parameter (older, "calibration2")->getValue()) == Catch::Approx (6.0f));
+    CHECK (older.readParameters().second.calibrationDb == Catch::Approx (6.0f));
+    // Linking afterwards starts level: channel 2 stays at channel 1's value.
+    set (older, "controlLink", 1.0f);
+    CHECK (older.readParameters().second.calibrationDb == Catch::Approx (6.0f));
 }
 
 TEST_CASE ("Switching between L/R and M/S crossfades without a step", "[channel-mode][smoothing]")

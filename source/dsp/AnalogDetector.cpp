@@ -104,13 +104,13 @@ void AnalogDetector::conduct (Network& n, double sidechain, double& current, dou
     conductance = d.d / (1 + n.attackOhms * d.d);
 }
 
-std::array<double, 2> AnalogDetector::process (const double* sidechain, int channels, double calibrationGain) noexcept
+std::array<double, 2> AnalogDetector::process (const double* sidechain, int channels, std::array<double, 2> calibrationGain) noexcept
 {
     // Diode currents at the present control voltages, linearized, so the step is
     // implicit in the diodes too. A mono signal drives channel 1's network alone.
     std::array<double, 2> current {}, conductance {};
     for (int ch = 0; ch < std::min (channels, 2); ++ch)
-        conduct (networks[static_cast<std::size_t> (ch)], sidechain[ch] * calibrationGain, current[static_cast<std::size_t> (ch)], conductance[static_cast<std::size_t> (ch)]);
+        conduct (networks[static_cast<std::size_t> (ch)], sidechain[ch] * calibrationGain[static_cast<std::size_t> (ch)], current[static_cast<std::size_t> (ch)], conductance[static_cast<std::size_t> (ch)]);
     const auto g = channels >= 2 ? linkSiemens : 0.0;
     if (! (g > 0.0))
     {

@@ -52,10 +52,13 @@ inline constexpr Specification release2 { "release2", "Release 2", "ms", 50.0f, 
 inline constexpr Specification makeup2 { "makeup2", "Makeup 2", "dB", 0.0f, 24.0f, 0.0f, 0.01f };
 inline constexpr Specification fbff2 { "fbff2", "FB/FF 2", "", 0.0f, 100.0f, 0.0f, 0.1f };
 inline constexpr const char* scFilter2Id = "scFilter2";
+// Calibration became per channel (owner decision 2026-11-07, the panel's silver
+// trim beside each Input Level); channel 2's is appended with version hint 14.
+inline constexpr Specification calibration2 { "calibration2", "Calibration 2", "dB", -24.0f, 24.0f, 0.0f, 0.1f };
 // Channel 1's control and channel 2's, pair by pair (the control link moves them together).
-inline constexpr std::array<std::pair<const char*, const char*>, 7> channelPairs { {
+inline constexpr std::array<std::pair<const char*, const char*>, 8> channelPairs { {
     { "input", "input2" }, { "threshold", "threshold2" }, { "attack", "attack2" }, { "release", "release2" },
-    { "makeup", "makeup2" }, { "scFilter", "scFilter2" }, { "fbff", "fbff2" } } };
+    { "makeup", "makeup2" }, { "scFilter", "scFilter2" }, { "fbff", "fbff2" }, { "calibration", "calibration2" } } };
 inline constexpr const char* channelModeId = "channelMode";
 inline constexpr std::array channelModes { "L/R Linked", "L/R Unlinked", "L/R Variable", "M/S Linked", "M/S Unlinked", "M/S Variable" };
 inline constexpr Specification stereoLink { "stereoLink", "Stereo Link", "%", 0.0f, 100.0f, 100.0f, 0.1f };
@@ -98,6 +101,7 @@ struct Values
               releaseMs = release.defaultValue, makeupDb = makeup.defaultValue;
         int scFilterMode = 0;
         float fbffPercent = fbff.defaultValue;
+        float calibrationDb = calibration.defaultValue;
     };
     bool secondIndependent = false;
     ChannelControls second {};
@@ -106,7 +110,7 @@ struct Values
     ChannelControls controls (int channel) const noexcept
     {
         if (channel > 0 && secondIndependent) return second;
-        return { inputDb, thresholdDb, attackMs, releaseMs, makeupDb, scFilterMode, fbffPercent };
+        return { inputDb, thresholdDb, attackMs, releaseMs, makeupDb, scFilterMode, fbffPercent, calibrationDb };
     }
 };
 }

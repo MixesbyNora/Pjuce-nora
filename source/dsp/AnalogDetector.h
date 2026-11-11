@@ -43,7 +43,7 @@ public:
     // FB/FF-blended), with the sidechain amplifier's extra gain (Calibration).
     // Returns both channels' control voltages (volts below the gain tubes'
     // quiescent bias); a mono signal uses channel 1 alone.
-    std::array<double, 2> process (const double* sidechain, int channels, double calibrationGain) noexcept;
+    std::array<double, 2> process (const double* sidechain, int channels, std::array<double, 2> calibrationGain) noexcept;
     double controlVolts (int channel = 0) const noexcept { return networks[static_cast<std::size_t> (channel)].fast + networks[static_cast<std::size_t> (channel)].slow; }
     // Sidechain volts per full-scale unit at 0 dB sidechain gain: matched so the
     // 5670's static curve follows the Digital law's 4:1 near the default threshold

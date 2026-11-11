@@ -10,8 +10,6 @@ void StereoCompressor::prepare (double sampleRate, const CompressorParameters::V
     analogGain = { 1.0, 1.0 };
     for (auto& filter : sidechainFilters) filter.prepare (sampleRate);
     headroomDriveDb.reset (sampleRate, 0.02);
-    calibrationDb.reset (sampleRate, 0.02);
-    calibrationDb.setCurrentAndTargetValue (values.calibrationDb);
     elementFade.reset (sampleRate, 0.02);
     // Both tubes' tables are built here, never on the audio thread.
     GainTube::curve (GainTube::Tube::ge5670);
@@ -24,6 +22,8 @@ void StereoCompressor::prepare (double sampleRate, const CompressorParameters::V
         const auto c = values.controls (ch);
         const auto i = static_cast<std::size_t> (ch);
         inputDb[i].reset (sampleRate, 0.02);
+        calibrationDb[i].reset (sampleRate, 0.02);
+        calibrationDb[i].setCurrentAndTargetValue (c.calibrationDb);
         makeupDb[i].reset (sampleRate, 0.02);
         feedbackAmount[i].reset (sampleRate, CompressorParameters::fbffSmoothingSeconds);
         inputDb[i].setCurrentAndTargetValue (c.inputDb);
@@ -35,7 +35,6 @@ void StereoCompressor::prepare (double sampleRate, const CompressorParameters::V
 
 void StereoCompressor::setParameters (const CompressorParameters::Values& values) noexcept
 {
-    calibrationDb.setTargetValue (values.calibrationDb);
     link = CompressorParameters::linkAmount (values.channelMode, values.stereoLinkPercent);
     detector.setLink (link);
     for (int ch = 0; ch < 2; ++ch)
@@ -43,6 +42,7 @@ void StereoCompressor::setParameters (const CompressorParameters::Values& values
         const auto c = values.controls (ch);
         const auto i = static_cast<std::size_t> (ch);
         inputDb[i].setTargetValue (c.inputDb);
+        calibrationDb[i].setTargetValue (c.calibrationDb);
         makeupDb[i].setTargetValue (c.makeupDb);
         feedbackAmount[i].setTargetValue ((100.0f - c.fbffPercent) * 0.01f);
         gainComputers[i].setThresholdDb (c.thresholdDb);
@@ -134,8 +134,8 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
             sidechain[ch] = static_cast<double> (detection[ch]);
         }
 
-        // Calibration moves only the level the detector sees.
-        const auto calibration = calibrationDb.getNextValue();
+        // Calibration moves only the level each channel's detector sees.
+        const std::array calibration { calibrationDb[0].getNextValue(), calibrationDb[1].getNextValue() };
         std::array<float, 2> feedback {};
         for (int channel = 0; channel < numChannels; ++channel)
             feedback[static_cast<std::size_t> (channel)] = feedbackAmount[static_cast<std::size_t> (channel)].getNextValue();
@@ -149,11 +149,12 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
                 const auto ch = static_cast<std::size_t> (channel);
                 sidechain[ch] *= 1.0 - static_cast<double> (feedback[ch]) * (1.0 - analogGain[ch]);
             }
-            if (std::bit_cast<std::uint32_t> (calibration) != calibrationBits)
-            {
-                calibrationBits = std::bit_cast<std::uint32_t> (calibration);
-                calibrationGain = std::pow (10.0, static_cast<double> (calibration) / 20.0);
-            }
+            for (std::size_t ch = 0; ch < 2; ++ch)
+                if (std::bit_cast<std::uint32_t> (calibration[ch]) != calibrationBits[ch])
+                {
+                    calibrationBits[ch] = std::bit_cast<std::uint32_t> (calibration[ch]);
+                    calibrationGain[ch] = std::pow (10.0, static_cast<double> (calibration[ch]) / 20.0);
+                }
             const auto control = detector.process (sidechain.data(), numChannels, calibrationGain);
             const auto& tube = GainTube::curve (requested.settings.tube);
             for (int channel = 0; channel < numChannels; ++channel)
@@ -174,7 +175,7 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
             for (int channel = 0; channel < numChannels; ++channel)
             {
                 const auto ch = static_cast<std::size_t> (channel);
-                const auto levelDb = juce::Decibels::gainToDecibels (std::abs (detection[ch]), detectorFloorDb) + calibration;
+                const auto levelDb = juce::Decibels::gainToDecibels (std::abs (detection[ch]), detectorFloorDb) + calibration[ch];
                 const auto detectDb = juce::jmax (detectorFloorDb, levelDb - feedback[ch] * envelopes[ch].getGainReductionDb());
                 target[ch] = gainComputers[ch].getGainReductionDb (detectDb);
                 loudest = juce::jmax (loudest, target[ch]);

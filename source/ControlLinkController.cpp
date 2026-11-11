@@ -112,9 +112,13 @@ juce::ValueTree ControlLinkController::saveOffsets() const
 void ControlLinkController::restoreOffsets (const juce::ValueTree& tree) noexcept
 {
     if (! tree.isValid()) return;
+    // A pair the session predates (Calibration before it was per channel) starts level.
     for (std::size_t pair = 0; pair < pairs; ++pair)
-        if (const auto* value = tree.getPropertyPointer (CompressorParameters::channelPairs[pair].second); value != nullptr && ! isChoice (pair))
-            offsets[pair].store (static_cast<float> (*value), std::memory_order_relaxed);
+        if (! isChoice (pair))
+        {
+            const auto* value = tree.getPropertyPointer (CompressorParameters::channelPairs[pair].second);
+            offsets[pair].store (value != nullptr ? static_cast<float> (*value) : 0.0f, std::memory_order_relaxed);
+        }
 }
 
 void ControlLinkController::beginStateRestore() noexcept
