@@ -173,9 +173,14 @@ TEST_CASE ("Voicing panel controls real processor state and collapses without di
     REQUIRE (reset != nullptr);
     reset->onClick();
     CHECK (slider->getValue() == Catch::Approx (0.0).margin (1.0e-10));
-    for (auto* child : editor->getChildren())
-        if (child != panel && child->isVisible() && child->getComponentID() != "voicingToggle")
-            CHECK_FALSE (child->getBounds().intersects (panel->getBounds()));
+    // The workbench opens over the front panel's right side, clear of the dev bar.
+    auto* toggle = dynamic_cast<juce::Button*> (editor->findChildWithID ("voicingToggle"));
+    REQUIRE (toggle != nullptr);
+    CHECK_FALSE (panel->isVisible());
+    toggle->onClick();
+    CHECK (panel->isVisible());
+    CHECK_FALSE (toggle->getBounds().intersects (panel->getBounds()));
+    CHECK (editor->getLocalBounds().contains (panel->getBounds()));
     // The stage switch shows the input transformer's own workbench in the same place.
     auto* inputStage = dynamic_cast<juce::Button*> (editor->findChildWithID ("voicingStageInput"));
     auto* inputPanel = editor->findChildWithID ("inputTransformerVoicingPanel");
@@ -188,14 +193,11 @@ TEST_CASE ("Voicing panel controls real processor state and collapses without di
     CHECK (inputPanel->getBounds() == panel->getBounds());
     dynamic_cast<juce::Button*> (editor->findChildWithID ("voicingStageOutput"))->onClick();
     CHECK (panel->isVisible());
-    auto* toggle = dynamic_cast<juce::Button*> (editor->findChildWithID ("voicingToggle"));
-    REQUIRE (toggle != nullptr);
     toggle->onClick();
     CHECK_FALSE (panel->isVisible());
-    CHECK (editor->getWidth() == 816);
     toggle->onClick();
     CHECK (panel->isVisible());
-    CHECK (editor->getWidth() == 1136);
+    CHECK (editor->getWidth() == 1320);
 }
 
 TEST_CASE ("Voicing changes reach the transformer while detection meters and bypass stay intact", "[voicing][audio]")

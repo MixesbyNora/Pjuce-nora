@@ -59,6 +59,11 @@ public:
     // control link is on (docs/ChannelMode.md). Lock-free.
     CompressorParameters::Values readParameters() const noexcept;
 
+    // Front panel positions that have no parameter yet (DC Threshold, the mix knobs,
+    // oversampling, the meter switches), saved with the session. Message thread only.
+    juce::var getPanelSetting (const juce::Identifier& name, const juce::var& fallback) const;
+    void setPanelSetting (const juce::Identifier& name, const juce::var& value);
+
     // Maximum positive attenuation in the most recent block; safe for UI polling.
     // One channel's reduction (Left/Right, or Mid/Side in the M/S modes).
     float getGainReductionDb (int channel) const noexcept

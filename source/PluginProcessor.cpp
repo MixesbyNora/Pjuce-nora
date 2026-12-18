@@ -457,6 +457,17 @@ juce::String PluginProcessor::exportWorkbench (juce::String text, const char* fi
 }
 
 //==============================================================================
+juce::var PluginProcessor::getPanelSetting (const juce::Identifier& name, const juce::var& fallback) const
+{
+    const auto settings = parameters.state.getChildWithName ("PANEL_SETTINGS");
+    return settings.hasProperty (name) ? settings.getProperty (name) : fallback;
+}
+
+void PluginProcessor::setPanelSetting (const juce::Identifier& name, const juce::var& value)
+{
+    parameters.state.getOrCreateChildWithName ("PANEL_SETTINGS", nullptr).setProperty (name, value, nullptr);
+}
+
 void PluginProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = parameters.copyState();

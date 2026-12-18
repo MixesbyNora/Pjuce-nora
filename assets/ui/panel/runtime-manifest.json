@@ -1,0 +1,6707 @@
+{
+  "schema_version": 1,
+  "format": "8-bit RGBA PNG, display-referred sRGB, straight alpha",
+  "density_method": "1x = exact 2x2 premultiplied sRGB area mean of 2x, then unassociate and round once; no sharpening",
+  "atlas_order": "left to right, then top to bottom, no gutters, unused cells transparent",
+  "pivot_coordinates": "pixel edges",
+  "sources": [
+    {
+      "scene": "Small-Knob-Framing-v01.blend",
+      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Small-Knob-Framing-v01.blend",
+      "sha256": "b8482a8db330468297261bae2ff9ae5588c7b5abb1d7f4ec0c44f8d7c47b6f4d"
+    },
+    {
+      "scene": "Lumiere-Panel-Details-v01.blend",
+      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Lumiere-Panel-Details-v01.blend",
+      "sha256": "ae191f00bfb53ba955ac3bc0f5456a6a8cfbdd57d5110d5412740dfbede8c43f"
+    },
+    {
+      "scene": "Mini-Toggle-Framing-v02.blend",
+      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Mini-Toggle-Framing-v02.blend",
+      "sha256": "cd874d1788766d2326e33ddd82a1d00aa0c385fa74bc38c9a0c24c4884820f29"
+    },
+    {
+      "scene": "Lumiere-Panel-Details-v02.blend",
+      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Lumiere-Panel-Details-v02.blend",
+      "sha256": "a5c3b69f00a6c00658b6fdb07d03b26b82aeac26198b286a5e07a83689bb26ab"
+    },
+    {
+      "scene": "Lumiere-Faceplate-v02.blend",
+      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Lumiere-Faceplate-v02.blend",
+      "sha256": "6de3ba52c46214050be5341aaa79614e25407fb13467d0fea17e8368fe37a812"
+    },
+    {
+      "scene": "Lumiere-VU-Meter-v01.blend",
+      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Lumiere-VU-Meter-v01.blend",
+      "sha256": "05d0ab5031b5f04a3df0956982aeb115d38ba74ee67a6b51c1baff273f662192"
+    },
+    {
+      "scene": "Reused-Meter-Layer-Study-v01.blend",
+      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Reused-Meter-Layer-Study-v01.blend",
+      "sha256": "eeb83b062133c8d1b08503181e8dffa1ee9c6a38da1d9cce276901655b0141ab"
+    },
+    {
+      "scene": "Lumiere-Knob-v03.blend",
+      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Lumiere-Knob-v03.blend",
+      "sha256": "b9ba5118a6fda7b5f6a15f19120a86de6d2ff75004e08acbb6add85779a4e719"
+    },
+    {
+      "scene": "Lumiere-Secondary-Knob-v03.blend",
+      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Lumiere-Secondary-Knob-v03.blend",
+      "sha256": "1f18268848e16998e481422cdf58f05a69c2ed67c3d2f0e9ad277a13754589b9"
+    },
+    {
+      "scene": "Lumiere-Recessed-Switch-v03.blend",
+      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Lumiere-Recessed-Switch-v03.blend",
+      "sha256": "4a603455158b97f6c0effa7b1d5cbdc6cd2d61d7b7d61f6bde374d8e0b8c4e7c"
+    }
+  ],
+  "resources": {
+    "knob_small": {
+      "id": "knob_small",
+      "frame_count": 129,
+      "grid": [
+        13,
+        10
+      ],
+      "logical_cell": [
+        96.0,
+        96.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "none",
+      "registered_group": null,
+      "source": "Small-Knob-Framing-v01.blend",
+      "suggested_hit_area": {
+        "shape": "circle",
+        "centre_logical": [
+          48.0,
+          48.0
+        ],
+        "radius_logical": 34
+      },
+      "densities": {
+        "2": "knob_small_2x.png",
+        "1": "knob_small_1x.png"
+      },
+      "frame_order": [
+        {
+          "index": 0,
+          "angle_clockwise_deg": -135.0
+        },
+        {
+          "index": 1,
+          "angle_clockwise_deg": -132.890625
+        },
+        {
+          "index": 2,
+          "angle_clockwise_deg": -130.78125
+        },
+        {
+          "index": 3,
+          "angle_clockwise_deg": -128.671875
+        },
+        {
+          "index": 4,
+          "angle_clockwise_deg": -126.5625
+        },
+        {
+          "index": 5,
+          "angle_clockwise_deg": -124.453125
+        },
+        {
+          "index": 6,
+          "angle_clockwise_deg": -122.34375
+        },
+        {
+          "index": 7,
+          "angle_clockwise_deg": -120.234375
+        },
+        {
+          "index": 8,
+          "angle_clockwise_deg": -118.125
+        },
+        {
+          "index": 9,
+          "angle_clockwise_deg": -116.015625
+        },
+        {
+          "index": 10,
+          "angle_clockwise_deg": -113.90625
+        },
+        {
+          "index": 11,
+          "angle_clockwise_deg": -111.796875
+        },
+        {
+          "index": 12,
+          "angle_clockwise_deg": -109.6875
+        },
+        {
+          "index": 13,
+          "angle_clockwise_deg": -107.578125
+        },
+        {
+          "index": 14,
+          "angle_clockwise_deg": -105.46875
+        },
+        {
+          "index": 15,
+          "angle_clockwise_deg": -103.359375
+        },
+        {
+          "index": 16,
+          "angle_clockwise_deg": -101.25
+        },
+        {
+          "index": 17,
+          "angle_clockwise_deg": -99.140625
+        },
+        {
+          "index": 18,
+          "angle_clockwise_deg": -97.03125
+        },
+        {
+          "index": 19,
+          "angle_clockwise_deg": -94.921875
+        },
+        {
+          "index": 20,
+          "angle_clockwise_deg": -92.8125
+        },
+        {
+          "index": 21,
+          "angle_clockwise_deg": -90.703125
+        },
+        {
+          "index": 22,
+          "angle_clockwise_deg": -88.59375
+        },
+        {
+          "index": 23,
+          "angle_clockwise_deg": -86.484375
+        },
+        {
+          "index": 24,
+          "angle_clockwise_deg": -84.375
+        },
+        {
+          "index": 25,
+          "angle_clockwise_deg": -82.265625
+        },
+        {
+          "index": 26,
+          "angle_clockwise_deg": -80.15625
+        },
+        {
+          "index": 27,
+          "angle_clockwise_deg": -78.046875
+        },
+        {
+          "index": 28,
+          "angle_clockwise_deg": -75.9375
+        },
+        {
+          "index": 29,
+          "angle_clockwise_deg": -73.828125
+        },
+        {
+          "index": 30,
+          "angle_clockwise_deg": -71.71875
+        },
+        {
+          "index": 31,
+          "angle_clockwise_deg": -69.609375
+        },
+        {
+          "index": 32,
+          "angle_clockwise_deg": -67.5
+        },
+        {
+          "index": 33,
+          "angle_clockwise_deg": -65.390625
+        },
+        {
+          "index": 34,
+          "angle_clockwise_deg": -63.28125
+        },
+        {
+          "index": 35,
+          "angle_clockwise_deg": -61.171875
+        },
+        {
+          "index": 36,
+          "angle_clockwise_deg": -59.0625
+        },
+        {
+          "index": 37,
+          "angle_clockwise_deg": -56.953125
+        },
+        {
+          "index": 38,
+          "angle_clockwise_deg": -54.84375
+        },
+        {
+          "index": 39,
+          "angle_clockwise_deg": -52.734375
+        },
+        {
+          "index": 40,
+          "angle_clockwise_deg": -50.625
+        },
+        {
+          "index": 41,
+          "angle_clockwise_deg": -48.515625
+        },
+        {
+          "index": 42,
+          "angle_clockwise_deg": -46.40625
+        },
+        {
+          "index": 43,
+          "angle_clockwise_deg": -44.296875
+        },
+        {
+          "index": 44,
+          "angle_clockwise_deg": -42.1875
+        },
+        {
+          "index": 45,
+          "angle_clockwise_deg": -40.078125
+        },
+        {
+          "index": 46,
+          "angle_clockwise_deg": -37.96875
+        },
+        {
+          "index": 47,
+          "angle_clockwise_deg": -35.859375
+        },
+        {
+          "index": 48,
+          "angle_clockwise_deg": -33.75
+        },
+        {
+          "index": 49,
+          "angle_clockwise_deg": -31.640625
+        },
+        {
+          "index": 50,
+          "angle_clockwise_deg": -29.53125
+        },
+        {
+          "index": 51,
+          "angle_clockwise_deg": -27.421875
+        },
+        {
+          "index": 52,
+          "angle_clockwise_deg": -25.3125
+        },
+        {
+          "index": 53,
+          "angle_clockwise_deg": -23.203125
+        },
+        {
+          "index": 54,
+          "angle_clockwise_deg": -21.09375
+        },
+        {
+          "index": 55,
+          "angle_clockwise_deg": -18.984375
+        },
+        {
+          "index": 56,
+          "angle_clockwise_deg": -16.875
+        },
+        {
+          "index": 57,
+          "angle_clockwise_deg": -14.765625
+        },
+        {
+          "index": 58,
+          "angle_clockwise_deg": -12.65625
+        },
+        {
+          "index": 59,
+          "angle_clockwise_deg": -10.546875
+        },
+        {
+          "index": 60,
+          "angle_clockwise_deg": -8.4375
+        },
+        {
+          "index": 61,
+          "angle_clockwise_deg": -6.328125
+        },
+        {
+          "index": 62,
+          "angle_clockwise_deg": -4.21875
+        },
+        {
+          "index": 63,
+          "angle_clockwise_deg": -2.109375
+        },
+        {
+          "index": 64,
+          "angle_clockwise_deg": 0.0
+        },
+        {
+          "index": 65,
+          "angle_clockwise_deg": 2.109375
+        },
+        {
+          "index": 66,
+          "angle_clockwise_deg": 4.21875
+        },
+        {
+          "index": 67,
+          "angle_clockwise_deg": 6.328125
+        },
+        {
+          "index": 68,
+          "angle_clockwise_deg": 8.4375
+        },
+        {
+          "index": 69,
+          "angle_clockwise_deg": 10.546875
+        },
+        {
+          "index": 70,
+          "angle_clockwise_deg": 12.65625
+        },
+        {
+          "index": 71,
+          "angle_clockwise_deg": 14.765625
+        },
+        {
+          "index": 72,
+          "angle_clockwise_deg": 16.875
+        },
+        {
+          "index": 73,
+          "angle_clockwise_deg": 18.984375
+        },
+        {
+          "index": 74,
+          "angle_clockwise_deg": 21.09375
+        },
+        {
+          "index": 75,
+          "angle_clockwise_deg": 23.203125
+        },
+        {
+          "index": 76,
+          "angle_clockwise_deg": 25.3125
+        },
+        {
+          "index": 77,
+          "angle_clockwise_deg": 27.421875
+        },
+        {
+          "index": 78,
+          "angle_clockwise_deg": 29.53125
+        },
+        {
+          "index": 79,
+          "angle_clockwise_deg": 31.640625
+        },
+        {
+          "index": 80,
+          "angle_clockwise_deg": 33.75
+        },
+        {
+          "index": 81,
+          "angle_clockwise_deg": 35.859375
+        },
+        {
+          "index": 82,
+          "angle_clockwise_deg": 37.96875
+        },
+        {
+          "index": 83,
+          "angle_clockwise_deg": 40.078125
+        },
+        {
+          "index": 84,
+          "angle_clockwise_deg": 42.1875
+        },
+        {
+          "index": 85,
+          "angle_clockwise_deg": 44.296875
+        },
+        {
+          "index": 86,
+          "angle_clockwise_deg": 46.40625
+        },
+        {
+          "index": 87,
+          "angle_clockwise_deg": 48.515625
+        },
+        {
+          "index": 88,
+          "angle_clockwise_deg": 50.625
+        },
+        {
+          "index": 89,
+          "angle_clockwise_deg": 52.734375
+        },
+        {
+          "index": 90,
+          "angle_clockwise_deg": 54.84375
+        },
+        {
+          "index": 91,
+          "angle_clockwise_deg": 56.953125
+        },
+        {
+          "index": 92,
+          "angle_clockwise_deg": 59.0625
+        },
+        {
+          "index": 93,
+          "angle_clockwise_deg": 61.171875
+        },
+        {
+          "index": 94,
+          "angle_clockwise_deg": 63.28125
+        },
+        {
+          "index": 95,
+          "angle_clockwise_deg": 65.390625
+        },
+        {
+          "index": 96,
+          "angle_clockwise_deg": 67.5
+        },
+        {
+          "index": 97,
+          "angle_clockwise_deg": 69.609375
+        },
+        {
+          "index": 98,
+          "angle_clockwise_deg": 71.71875
+        },
+        {
+          "index": 99,
+          "angle_clockwise_deg": 73.828125
+        },
+        {
+          "index": 100,
+          "angle_clockwise_deg": 75.9375
+        },
+        {
+          "index": 101,
+          "angle_clockwise_deg": 78.046875
+        },
+        {
+          "index": 102,
+          "angle_clockwise_deg": 80.15625
+        },
+        {
+          "index": 103,
+          "angle_clockwise_deg": 82.265625
+        },
+        {
+          "index": 104,
+          "angle_clockwise_deg": 84.375
+        },
+        {
+          "index": 105,
+          "angle_clockwise_deg": 86.484375
+        },
+        {
+          "index": 106,
+          "angle_clockwise_deg": 88.59375
+        },
+        {
+          "index": 107,
+          "angle_clockwise_deg": 90.703125
+        },
+        {
+          "index": 108,
+          "angle_clockwise_deg": 92.8125
+        },
+        {
+          "index": 109,
+          "angle_clockwise_deg": 94.921875
+        },
+        {
+          "index": 110,
+          "angle_clockwise_deg": 97.03125
+        },
+        {
+          "index": 111,
+          "angle_clockwise_deg": 99.140625
+        },
+        {
+          "index": 112,
+          "angle_clockwise_deg": 101.25
+        },
+        {
+          "index": 113,
+          "angle_clockwise_deg": 103.359375
+        },
+        {
+          "index": 114,
+          "angle_clockwise_deg": 105.46875
+        },
+        {
+          "index": 115,
+          "angle_clockwise_deg": 107.578125
+        },
+        {
+          "index": 116,
+          "angle_clockwise_deg": 109.6875
+        },
+        {
+          "index": 117,
+          "angle_clockwise_deg": 111.796875
+        },
+        {
+          "index": 118,
+          "angle_clockwise_deg": 113.90625
+        },
+        {
+          "index": 119,
+          "angle_clockwise_deg": 116.015625
+        },
+        {
+          "index": 120,
+          "angle_clockwise_deg": 118.125
+        },
+        {
+          "index": 121,
+          "angle_clockwise_deg": 120.234375
+        },
+        {
+          "index": 122,
+          "angle_clockwise_deg": 122.34375
+        },
+        {
+          "index": 123,
+          "angle_clockwise_deg": 124.453125
+        },
+        {
+          "index": 124,
+          "angle_clockwise_deg": 126.5625
+        },
+        {
+          "index": 125,
+          "angle_clockwise_deg": 128.671875
+        },
+        {
+          "index": 126,
+          "angle_clockwise_deg": 130.78125
+        },
+        {
+          "index": 127,
+          "angle_clockwise_deg": 132.890625
+        },
+        {
+          "index": 128,
+          "angle_clockwise_deg": 135.0
+        }
+      ]
+    },
+    "knob_small_shadow": {
+      "id": "knob_small_shadow",
+      "frame_count": 129,
+      "grid": [
+        13,
+        10
+      ],
+      "logical_cell": [
+        96.0,
+        96.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "per_frame",
+      "registered_group": null,
+      "source": "Small-Knob-Framing-v01.blend",
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "knob_small_shadow_2x.png",
+        "1": "knob_small_shadow_1x.png"
+      },
+      "method": "real Cycles separate linear shadow catcher; Rec709 transmission -> pure-black alpha; no silhouette blur, rotation or spatial crop",
+      "frame_order": [
+        {
+          "index": 0,
+          "angle_clockwise_deg": -135.0
+        },
+        {
+          "index": 1,
+          "angle_clockwise_deg": -132.890625
+        },
+        {
+          "index": 2,
+          "angle_clockwise_deg": -130.78125
+        },
+        {
+          "index": 3,
+          "angle_clockwise_deg": -128.671875
+        },
+        {
+          "index": 4,
+          "angle_clockwise_deg": -126.5625
+        },
+        {
+          "index": 5,
+          "angle_clockwise_deg": -124.453125
+        },
+        {
+          "index": 6,
+          "angle_clockwise_deg": -122.34375
+        },
+        {
+          "index": 7,
+          "angle_clockwise_deg": -120.234375
+        },
+        {
+          "index": 8,
+          "angle_clockwise_deg": -118.125
+        },
+        {
+          "index": 9,
+          "angle_clockwise_deg": -116.015625
+        },
+        {
+          "index": 10,
+          "angle_clockwise_deg": -113.90625
+        },
+        {
+          "index": 11,
+          "angle_clockwise_deg": -111.796875
+        },
+        {
+          "index": 12,
+          "angle_clockwise_deg": -109.6875
+        },
+        {
+          "index": 13,
+          "angle_clockwise_deg": -107.578125
+        },
+        {
+          "index": 14,
+          "angle_clockwise_deg": -105.46875
+        },
+        {
+          "index": 15,
+          "angle_clockwise_deg": -103.359375
+        },
+        {
+          "index": 16,
+          "angle_clockwise_deg": -101.25
+        },
+        {
+          "index": 17,
+          "angle_clockwise_deg": -99.140625
+        },
+        {
+          "index": 18,
+          "angle_clockwise_deg": -97.03125
+        },
+        {
+          "index": 19,
+          "angle_clockwise_deg": -94.921875
+        },
+        {
+          "index": 20,
+          "angle_clockwise_deg": -92.8125
+        },
+        {
+          "index": 21,
+          "angle_clockwise_deg": -90.703125
+        },
+        {
+          "index": 22,
+          "angle_clockwise_deg": -88.59375
+        },
+        {
+          "index": 23,
+          "angle_clockwise_deg": -86.484375
+        },
+        {
+          "index": 24,
+          "angle_clockwise_deg": -84.375
+        },
+        {
+          "index": 25,
+          "angle_clockwise_deg": -82.265625
+        },
+        {
+          "index": 26,
+          "angle_clockwise_deg": -80.15625
+        },
+        {
+          "index": 27,
+          "angle_clockwise_deg": -78.046875
+        },
+        {
+          "index": 28,
+          "angle_clockwise_deg": -75.9375
+        },
+        {
+          "index": 29,
+          "angle_clockwise_deg": -73.828125
+        },
+        {
+          "index": 30,
+          "angle_clockwise_deg": -71.71875
+        },
+        {
+          "index": 31,
+          "angle_clockwise_deg": -69.609375
+        },
+        {
+          "index": 32,
+          "angle_clockwise_deg": -67.5
+        },
+        {
+          "index": 33,
+          "angle_clockwise_deg": -65.390625
+        },
+        {
+          "index": 34,
+          "angle_clockwise_deg": -63.28125
+        },
+        {
+          "index": 35,
+          "angle_clockwise_deg": -61.171875
+        },
+        {
+          "index": 36,
+          "angle_clockwise_deg": -59.0625
+        },
+        {
+          "index": 37,
+          "angle_clockwise_deg": -56.953125
+        },
+        {
+          "index": 38,
+          "angle_clockwise_deg": -54.84375
+        },
+        {
+          "index": 39,
+          "angle_clockwise_deg": -52.734375
+        },
+        {
+          "index": 40,
+          "angle_clockwise_deg": -50.625
+        },
+        {
+          "index": 41,
+          "angle_clockwise_deg": -48.515625
+        },
+        {
+          "index": 42,
+          "angle_clockwise_deg": -46.40625
+        },
+        {
+          "index": 43,
+          "angle_clockwise_deg": -44.296875
+        },
+        {
+          "index": 44,
+          "angle_clockwise_deg": -42.1875
+        },
+        {
+          "index": 45,
+          "angle_clockwise_deg": -40.078125
+        },
+        {
+          "index": 46,
+          "angle_clockwise_deg": -37.96875
+        },
+        {
+          "index": 47,
+          "angle_clockwise_deg": -35.859375
+        },
+        {
+          "index": 48,
+          "angle_clockwise_deg": -33.75
+        },
+        {
+          "index": 49,
+          "angle_clockwise_deg": -31.640625
+        },
+        {
+          "index": 50,
+          "angle_clockwise_deg": -29.53125
+        },
+        {
+          "index": 51,
+          "angle_clockwise_deg": -27.421875
+        },
+        {
+          "index": 52,
+          "angle_clockwise_deg": -25.3125
+        },
+        {
+          "index": 53,
+          "angle_clockwise_deg": -23.203125
+        },
+        {
+          "index": 54,
+          "angle_clockwise_deg": -21.09375
+        },
+        {
+          "index": 55,
+          "angle_clockwise_deg": -18.984375
+        },
+        {
+          "index": 56,
+          "angle_clockwise_deg": -16.875
+        },
+        {
+          "index": 57,
+          "angle_clockwise_deg": -14.765625
+        },
+        {
+          "index": 58,
+          "angle_clockwise_deg": -12.65625
+        },
+        {
+          "index": 59,
+          "angle_clockwise_deg": -10.546875
+        },
+        {
+          "index": 60,
+          "angle_clockwise_deg": -8.4375
+        },
+        {
+          "index": 61,
+          "angle_clockwise_deg": -6.328125
+        },
+        {
+          "index": 62,
+          "angle_clockwise_deg": -4.21875
+        },
+        {
+          "index": 63,
+          "angle_clockwise_deg": -2.109375
+        },
+        {
+          "index": 64,
+          "angle_clockwise_deg": 0.0
+        },
+        {
+          "index": 65,
+          "angle_clockwise_deg": 2.109375
+        },
+        {
+          "index": 66,
+          "angle_clockwise_deg": 4.21875
+        },
+        {
+          "index": 67,
+          "angle_clockwise_deg": 6.328125
+        },
+        {
+          "index": 68,
+          "angle_clockwise_deg": 8.4375
+        },
+        {
+          "index": 69,
+          "angle_clockwise_deg": 10.546875
+        },
+        {
+          "index": 70,
+          "angle_clockwise_deg": 12.65625
+        },
+        {
+          "index": 71,
+          "angle_clockwise_deg": 14.765625
+        },
+        {
+          "index": 72,
+          "angle_clockwise_deg": 16.875
+        },
+        {
+          "index": 73,
+          "angle_clockwise_deg": 18.984375
+        },
+        {
+          "index": 74,
+          "angle_clockwise_deg": 21.09375
+        },
+        {
+          "index": 75,
+          "angle_clockwise_deg": 23.203125
+        },
+        {
+          "index": 76,
+          "angle_clockwise_deg": 25.3125
+        },
+        {
+          "index": 77,
+          "angle_clockwise_deg": 27.421875
+        },
+        {
+          "index": 78,
+          "angle_clockwise_deg": 29.53125
+        },
+        {
+          "index": 79,
+          "angle_clockwise_deg": 31.640625
+        },
+        {
+          "index": 80,
+          "angle_clockwise_deg": 33.75
+        },
+        {
+          "index": 81,
+          "angle_clockwise_deg": 35.859375
+        },
+        {
+          "index": 82,
+          "angle_clockwise_deg": 37.96875
+        },
+        {
+          "index": 83,
+          "angle_clockwise_deg": 40.078125
+        },
+        {
+          "index": 84,
+          "angle_clockwise_deg": 42.1875
+        },
+        {
+          "index": 85,
+          "angle_clockwise_deg": 44.296875
+        },
+        {
+          "index": 86,
+          "angle_clockwise_deg": 46.40625
+        },
+        {
+          "index": 87,
+          "angle_clockwise_deg": 48.515625
+        },
+        {
+          "index": 88,
+          "angle_clockwise_deg": 50.625
+        },
+        {
+          "index": 89,
+          "angle_clockwise_deg": 52.734375
+        },
+        {
+          "index": 90,
+          "angle_clockwise_deg": 54.84375
+        },
+        {
+          "index": 91,
+          "angle_clockwise_deg": 56.953125
+        },
+        {
+          "index": 92,
+          "angle_clockwise_deg": 59.0625
+        },
+        {
+          "index": 93,
+          "angle_clockwise_deg": 61.171875
+        },
+        {
+          "index": 94,
+          "angle_clockwise_deg": 63.28125
+        },
+        {
+          "index": 95,
+          "angle_clockwise_deg": 65.390625
+        },
+        {
+          "index": 96,
+          "angle_clockwise_deg": 67.5
+        },
+        {
+          "index": 97,
+          "angle_clockwise_deg": 69.609375
+        },
+        {
+          "index": 98,
+          "angle_clockwise_deg": 71.71875
+        },
+        {
+          "index": 99,
+          "angle_clockwise_deg": 73.828125
+        },
+        {
+          "index": 100,
+          "angle_clockwise_deg": 75.9375
+        },
+        {
+          "index": 101,
+          "angle_clockwise_deg": 78.046875
+        },
+        {
+          "index": 102,
+          "angle_clockwise_deg": 80.15625
+        },
+        {
+          "index": 103,
+          "angle_clockwise_deg": 82.265625
+        },
+        {
+          "index": 104,
+          "angle_clockwise_deg": 84.375
+        },
+        {
+          "index": 105,
+          "angle_clockwise_deg": 86.484375
+        },
+        {
+          "index": 106,
+          "angle_clockwise_deg": 88.59375
+        },
+        {
+          "index": 107,
+          "angle_clockwise_deg": 90.703125
+        },
+        {
+          "index": 108,
+          "angle_clockwise_deg": 92.8125
+        },
+        {
+          "index": 109,
+          "angle_clockwise_deg": 94.921875
+        },
+        {
+          "index": 110,
+          "angle_clockwise_deg": 97.03125
+        },
+        {
+          "index": 111,
+          "angle_clockwise_deg": 99.140625
+        },
+        {
+          "index": 112,
+          "angle_clockwise_deg": 101.25
+        },
+        {
+          "index": 113,
+          "angle_clockwise_deg": 103.359375
+        },
+        {
+          "index": 114,
+          "angle_clockwise_deg": 105.46875
+        },
+        {
+          "index": 115,
+          "angle_clockwise_deg": 107.578125
+        },
+        {
+          "index": 116,
+          "angle_clockwise_deg": 109.6875
+        },
+        {
+          "index": 117,
+          "angle_clockwise_deg": 111.796875
+        },
+        {
+          "index": 118,
+          "angle_clockwise_deg": 113.90625
+        },
+        {
+          "index": 119,
+          "angle_clockwise_deg": 116.015625
+        },
+        {
+          "index": 120,
+          "angle_clockwise_deg": 118.125
+        },
+        {
+          "index": 121,
+          "angle_clockwise_deg": 120.234375
+        },
+        {
+          "index": 122,
+          "angle_clockwise_deg": 122.34375
+        },
+        {
+          "index": 123,
+          "angle_clockwise_deg": 124.453125
+        },
+        {
+          "index": 124,
+          "angle_clockwise_deg": 126.5625
+        },
+        {
+          "index": 125,
+          "angle_clockwise_deg": 128.671875
+        },
+        {
+          "index": 126,
+          "angle_clockwise_deg": 130.78125
+        },
+        {
+          "index": 127,
+          "angle_clockwise_deg": 132.890625
+        },
+        {
+          "index": 128,
+          "angle_clockwise_deg": 135.0
+        }
+      ],
+      "interactive": false
+    },
+    "trim_pot": {
+      "id": "trim_pot",
+      "frame_count": 129,
+      "grid": [
+        13,
+        10
+      ],
+      "logical_cell": [
+        32.0,
+        32.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "none",
+      "registered_group": null,
+      "source": "Lumiere-Panel-Details-v01.blend",
+      "suggested_hit_area": {
+        "shape": "circle",
+        "centre_logical": [
+          16.0,
+          16.0
+        ],
+        "radius_logical": 11
+      },
+      "densities": {
+        "2": "trim_pot_2x.png",
+        "1": "trim_pot_1x.png"
+      },
+      "frame_order": [
+        {
+          "index": 0,
+          "angle_clockwise_deg": -135.0
+        },
+        {
+          "index": 1,
+          "angle_clockwise_deg": -132.890625
+        },
+        {
+          "index": 2,
+          "angle_clockwise_deg": -130.78125
+        },
+        {
+          "index": 3,
+          "angle_clockwise_deg": -128.671875
+        },
+        {
+          "index": 4,
+          "angle_clockwise_deg": -126.5625
+        },
+        {
+          "index": 5,
+          "angle_clockwise_deg": -124.453125
+        },
+        {
+          "index": 6,
+          "angle_clockwise_deg": -122.34375
+        },
+        {
+          "index": 7,
+          "angle_clockwise_deg": -120.234375
+        },
+        {
+          "index": 8,
+          "angle_clockwise_deg": -118.125
+        },
+        {
+          "index": 9,
+          "angle_clockwise_deg": -116.015625
+        },
+        {
+          "index": 10,
+          "angle_clockwise_deg": -113.90625
+        },
+        {
+          "index": 11,
+          "angle_clockwise_deg": -111.796875
+        },
+        {
+          "index": 12,
+          "angle_clockwise_deg": -109.6875
+        },
+        {
+          "index": 13,
+          "angle_clockwise_deg": -107.578125
+        },
+        {
+          "index": 14,
+          "angle_clockwise_deg": -105.46875
+        },
+        {
+          "index": 15,
+          "angle_clockwise_deg": -103.359375
+        },
+        {
+          "index": 16,
+          "angle_clockwise_deg": -101.25
+        },
+        {
+          "index": 17,
+          "angle_clockwise_deg": -99.140625
+        },
+        {
+          "index": 18,
+          "angle_clockwise_deg": -97.03125
+        },
+        {
+          "index": 19,
+          "angle_clockwise_deg": -94.921875
+        },
+        {
+          "index": 20,
+          "angle_clockwise_deg": -92.8125
+        },
+        {
+          "index": 21,
+          "angle_clockwise_deg": -90.703125
+        },
+        {
+          "index": 22,
+          "angle_clockwise_deg": -88.59375
+        },
+        {
+          "index": 23,
+          "angle_clockwise_deg": -86.484375
+        },
+        {
+          "index": 24,
+          "angle_clockwise_deg": -84.375
+        },
+        {
+          "index": 25,
+          "angle_clockwise_deg": -82.265625
+        },
+        {
+          "index": 26,
+          "angle_clockwise_deg": -80.15625
+        },
+        {
+          "index": 27,
+          "angle_clockwise_deg": -78.046875
+        },
+        {
+          "index": 28,
+          "angle_clockwise_deg": -75.9375
+        },
+        {
+          "index": 29,
+          "angle_clockwise_deg": -73.828125
+        },
+        {
+          "index": 30,
+          "angle_clockwise_deg": -71.71875
+        },
+        {
+          "index": 31,
+          "angle_clockwise_deg": -69.609375
+        },
+        {
+          "index": 32,
+          "angle_clockwise_deg": -67.5
+        },
+        {
+          "index": 33,
+          "angle_clockwise_deg": -65.390625
+        },
+        {
+          "index": 34,
+          "angle_clockwise_deg": -63.28125
+        },
+        {
+          "index": 35,
+          "angle_clockwise_deg": -61.171875
+        },
+        {
+          "index": 36,
+          "angle_clockwise_deg": -59.0625
+        },
+        {
+          "index": 37,
+          "angle_clockwise_deg": -56.953125
+        },
+        {
+          "index": 38,
+          "angle_clockwise_deg": -54.84375
+        },
+        {
+          "index": 39,
+          "angle_clockwise_deg": -52.734375
+        },
+        {
+          "index": 40,
+          "angle_clockwise_deg": -50.625
+        },
+        {
+          "index": 41,
+          "angle_clockwise_deg": -48.515625
+        },
+        {
+          "index": 42,
+          "angle_clockwise_deg": -46.40625
+        },
+        {
+          "index": 43,
+          "angle_clockwise_deg": -44.296875
+        },
+        {
+          "index": 44,
+          "angle_clockwise_deg": -42.1875
+        },
+        {
+          "index": 45,
+          "angle_clockwise_deg": -40.078125
+        },
+        {
+          "index": 46,
+          "angle_clockwise_deg": -37.96875
+        },
+        {
+          "index": 47,
+          "angle_clockwise_deg": -35.859375
+        },
+        {
+          "index": 48,
+          "angle_clockwise_deg": -33.75
+        },
+        {
+          "index": 49,
+          "angle_clockwise_deg": -31.640625
+        },
+        {
+          "index": 50,
+          "angle_clockwise_deg": -29.53125
+        },
+        {
+          "index": 51,
+          "angle_clockwise_deg": -27.421875
+        },
+        {
+          "index": 52,
+          "angle_clockwise_deg": -25.3125
+        },
+        {
+          "index": 53,
+          "angle_clockwise_deg": -23.203125
+        },
+        {
+          "index": 54,
+          "angle_clockwise_deg": -21.09375
+        },
+        {
+          "index": 55,
+          "angle_clockwise_deg": -18.984375
+        },
+        {
+          "index": 56,
+          "angle_clockwise_deg": -16.875
+        },
+        {
+          "index": 57,
+          "angle_clockwise_deg": -14.765625
+        },
+        {
+          "index": 58,
+          "angle_clockwise_deg": -12.65625
+        },
+        {
+          "index": 59,
+          "angle_clockwise_deg": -10.546875
+        },
+        {
+          "index": 60,
+          "angle_clockwise_deg": -8.4375
+        },
+        {
+          "index": 61,
+          "angle_clockwise_deg": -6.328125
+        },
+        {
+          "index": 62,
+          "angle_clockwise_deg": -4.21875
+        },
+        {
+          "index": 63,
+          "angle_clockwise_deg": -2.109375
+        },
+        {
+          "index": 64,
+          "angle_clockwise_deg": 0.0
+        },
+        {
+          "index": 65,
+          "angle_clockwise_deg": 2.109375
+        },
+        {
+          "index": 66,
+          "angle_clockwise_deg": 4.21875
+        },
+        {
+          "index": 67,
+          "angle_clockwise_deg": 6.328125
+        },
+        {
+          "index": 68,
+          "angle_clockwise_deg": 8.4375
+        },
+        {
+          "index": 69,
+          "angle_clockwise_deg": 10.546875
+        },
+        {
+          "index": 70,
+          "angle_clockwise_deg": 12.65625
+        },
+        {
+          "index": 71,
+          "angle_clockwise_deg": 14.765625
+        },
+        {
+          "index": 72,
+          "angle_clockwise_deg": 16.875
+        },
+        {
+          "index": 73,
+          "angle_clockwise_deg": 18.984375
+        },
+        {
+          "index": 74,
+          "angle_clockwise_deg": 21.09375
+        },
+        {
+          "index": 75,
+          "angle_clockwise_deg": 23.203125
+        },
+        {
+          "index": 76,
+          "angle_clockwise_deg": 25.3125
+        },
+        {
+          "index": 77,
+          "angle_clockwise_deg": 27.421875
+        },
+        {
+          "index": 78,
+          "angle_clockwise_deg": 29.53125
+        },
+        {
+          "index": 79,
+          "angle_clockwise_deg": 31.640625
+        },
+        {
+          "index": 80,
+          "angle_clockwise_deg": 33.75
+        },
+        {
+          "index": 81,
+          "angle_clockwise_deg": 35.859375
+        },
+        {
+          "index": 82,
+          "angle_clockwise_deg": 37.96875
+        },
+        {
+          "index": 83,
+          "angle_clockwise_deg": 40.078125
+        },
+        {
+          "index": 84,
+          "angle_clockwise_deg": 42.1875
+        },
+        {
+          "index": 85,
+          "angle_clockwise_deg": 44.296875
+        },
+        {
+          "index": 86,
+          "angle_clockwise_deg": 46.40625
+        },
+        {
+          "index": 87,
+          "angle_clockwise_deg": 48.515625
+        },
+        {
+          "index": 88,
+          "angle_clockwise_deg": 50.625
+        },
+        {
+          "index": 89,
+          "angle_clockwise_deg": 52.734375
+        },
+        {
+          "index": 90,
+          "angle_clockwise_deg": 54.84375
+        },
+        {
+          "index": 91,
+          "angle_clockwise_deg": 56.953125
+        },
+        {
+          "index": 92,
+          "angle_clockwise_deg": 59.0625
+        },
+        {
+          "index": 93,
+          "angle_clockwise_deg": 61.171875
+        },
+        {
+          "index": 94,
+          "angle_clockwise_deg": 63.28125
+        },
+        {
+          "index": 95,
+          "angle_clockwise_deg": 65.390625
+        },
+        {
+          "index": 96,
+          "angle_clockwise_deg": 67.5
+        },
+        {
+          "index": 97,
+          "angle_clockwise_deg": 69.609375
+        },
+        {
+          "index": 98,
+          "angle_clockwise_deg": 71.71875
+        },
+        {
+          "index": 99,
+          "angle_clockwise_deg": 73.828125
+        },
+        {
+          "index": 100,
+          "angle_clockwise_deg": 75.9375
+        },
+        {
+          "index": 101,
+          "angle_clockwise_deg": 78.046875
+        },
+        {
+          "index": 102,
+          "angle_clockwise_deg": 80.15625
+        },
+        {
+          "index": 103,
+          "angle_clockwise_deg": 82.265625
+        },
+        {
+          "index": 104,
+          "angle_clockwise_deg": 84.375
+        },
+        {
+          "index": 105,
+          "angle_clockwise_deg": 86.484375
+        },
+        {
+          "index": 106,
+          "angle_clockwise_deg": 88.59375
+        },
+        {
+          "index": 107,
+          "angle_clockwise_deg": 90.703125
+        },
+        {
+          "index": 108,
+          "angle_clockwise_deg": 92.8125
+        },
+        {
+          "index": 109,
+          "angle_clockwise_deg": 94.921875
+        },
+        {
+          "index": 110,
+          "angle_clockwise_deg": 97.03125
+        },
+        {
+          "index": 111,
+          "angle_clockwise_deg": 99.140625
+        },
+        {
+          "index": 112,
+          "angle_clockwise_deg": 101.25
+        },
+        {
+          "index": 113,
+          "angle_clockwise_deg": 103.359375
+        },
+        {
+          "index": 114,
+          "angle_clockwise_deg": 105.46875
+        },
+        {
+          "index": 115,
+          "angle_clockwise_deg": 107.578125
+        },
+        {
+          "index": 116,
+          "angle_clockwise_deg": 109.6875
+        },
+        {
+          "index": 117,
+          "angle_clockwise_deg": 111.796875
+        },
+        {
+          "index": 118,
+          "angle_clockwise_deg": 113.90625
+        },
+        {
+          "index": 119,
+          "angle_clockwise_deg": 116.015625
+        },
+        {
+          "index": 120,
+          "angle_clockwise_deg": 118.125
+        },
+        {
+          "index": 121,
+          "angle_clockwise_deg": 120.234375
+        },
+        {
+          "index": 122,
+          "angle_clockwise_deg": 122.34375
+        },
+        {
+          "index": 123,
+          "angle_clockwise_deg": 124.453125
+        },
+        {
+          "index": 124,
+          "angle_clockwise_deg": 126.5625
+        },
+        {
+          "index": 125,
+          "angle_clockwise_deg": 128.671875
+        },
+        {
+          "index": 126,
+          "angle_clockwise_deg": 130.78125
+        },
+        {
+          "index": 127,
+          "angle_clockwise_deg": 132.890625
+        },
+        {
+          "index": 128,
+          "angle_clockwise_deg": 135.0
+        }
+      ]
+    },
+    "trim_pot_shadow": {
+      "id": "trim_pot_shadow",
+      "frame_count": 129,
+      "grid": [
+        13,
+        10
+      ],
+      "logical_cell": [
+        32.0,
+        32.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "per_frame",
+      "registered_group": null,
+      "source": "Lumiere-Panel-Details-v01.blend",
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "trim_pot_shadow_2x.png",
+        "1": "trim_pot_shadow_1x.png"
+      },
+      "method": "real Cycles separate linear shadow catcher; Rec709 transmission -> pure-black alpha; no silhouette blur, rotation or spatial crop",
+      "frame_order": [
+        {
+          "index": 0,
+          "angle_clockwise_deg": -135.0
+        },
+        {
+          "index": 1,
+          "angle_clockwise_deg": -132.890625
+        },
+        {
+          "index": 2,
+          "angle_clockwise_deg": -130.78125
+        },
+        {
+          "index": 3,
+          "angle_clockwise_deg": -128.671875
+        },
+        {
+          "index": 4,
+          "angle_clockwise_deg": -126.5625
+        },
+        {
+          "index": 5,
+          "angle_clockwise_deg": -124.453125
+        },
+        {
+          "index": 6,
+          "angle_clockwise_deg": -122.34375
+        },
+        {
+          "index": 7,
+          "angle_clockwise_deg": -120.234375
+        },
+        {
+          "index": 8,
+          "angle_clockwise_deg": -118.125
+        },
+        {
+          "index": 9,
+          "angle_clockwise_deg": -116.015625
+        },
+        {
+          "index": 10,
+          "angle_clockwise_deg": -113.90625
+        },
+        {
+          "index": 11,
+          "angle_clockwise_deg": -111.796875
+        },
+        {
+          "index": 12,
+          "angle_clockwise_deg": -109.6875
+        },
+        {
+          "index": 13,
+          "angle_clockwise_deg": -107.578125
+        },
+        {
+          "index": 14,
+          "angle_clockwise_deg": -105.46875
+        },
+        {
+          "index": 15,
+          "angle_clockwise_deg": -103.359375
+        },
+        {
+          "index": 16,
+          "angle_clockwise_deg": -101.25
+        },
+        {
+          "index": 17,
+          "angle_clockwise_deg": -99.140625
+        },
+        {
+          "index": 18,
+          "angle_clockwise_deg": -97.03125
+        },
+        {
+          "index": 19,
+          "angle_clockwise_deg": -94.921875
+        },
+        {
+          "index": 20,
+          "angle_clockwise_deg": -92.8125
+        },
+        {
+          "index": 21,
+          "angle_clockwise_deg": -90.703125
+        },
+        {
+          "index": 22,
+          "angle_clockwise_deg": -88.59375
+        },
+        {
+          "index": 23,
+          "angle_clockwise_deg": -86.484375
+        },
+        {
+          "index": 24,
+          "angle_clockwise_deg": -84.375
+        },
+        {
+          "index": 25,
+          "angle_clockwise_deg": -82.265625
+        },
+        {
+          "index": 26,
+          "angle_clockwise_deg": -80.15625
+        },
+        {
+          "index": 27,
+          "angle_clockwise_deg": -78.046875
+        },
+        {
+          "index": 28,
+          "angle_clockwise_deg": -75.9375
+        },
+        {
+          "index": 29,
+          "angle_clockwise_deg": -73.828125
+        },
+        {
+          "index": 30,
+          "angle_clockwise_deg": -71.71875
+        },
+        {
+          "index": 31,
+          "angle_clockwise_deg": -69.609375
+        },
+        {
+          "index": 32,
+          "angle_clockwise_deg": -67.5
+        },
+        {
+          "index": 33,
+          "angle_clockwise_deg": -65.390625
+        },
+        {
+          "index": 34,
+          "angle_clockwise_deg": -63.28125
+        },
+        {
+          "index": 35,
+          "angle_clockwise_deg": -61.171875
+        },
+        {
+          "index": 36,
+          "angle_clockwise_deg": -59.0625
+        },
+        {
+          "index": 37,
+          "angle_clockwise_deg": -56.953125
+        },
+        {
+          "index": 38,
+          "angle_clockwise_deg": -54.84375
+        },
+        {
+          "index": 39,
+          "angle_clockwise_deg": -52.734375
+        },
+        {
+          "index": 40,
+          "angle_clockwise_deg": -50.625
+        },
+        {
+          "index": 41,
+          "angle_clockwise_deg": -48.515625
+        },
+        {
+          "index": 42,
+          "angle_clockwise_deg": -46.40625
+        },
+        {
+          "index": 43,
+          "angle_clockwise_deg": -44.296875
+        },
+        {
+          "index": 44,
+          "angle_clockwise_deg": -42.1875
+        },
+        {
+          "index": 45,
+          "angle_clockwise_deg": -40.078125
+        },
+        {
+          "index": 46,
+          "angle_clockwise_deg": -37.96875
+        },
+        {
+          "index": 47,
+          "angle_clockwise_deg": -35.859375
+        },
+        {
+          "index": 48,
+          "angle_clockwise_deg": -33.75
+        },
+        {
+          "index": 49,
+          "angle_clockwise_deg": -31.640625
+        },
+        {
+          "index": 50,
+          "angle_clockwise_deg": -29.53125
+        },
+        {
+          "index": 51,
+          "angle_clockwise_deg": -27.421875
+        },
+        {
+          "index": 52,
+          "angle_clockwise_deg": -25.3125
+        },
+        {
+          "index": 53,
+          "angle_clockwise_deg": -23.203125
+        },
+        {
+          "index": 54,
+          "angle_clockwise_deg": -21.09375
+        },
+        {
+          "index": 55,
+          "angle_clockwise_deg": -18.984375
+        },
+        {
+          "index": 56,
+          "angle_clockwise_deg": -16.875
+        },
+        {
+          "index": 57,
+          "angle_clockwise_deg": -14.765625
+        },
+        {
+          "index": 58,
+          "angle_clockwise_deg": -12.65625
+        },
+        {
+          "index": 59,
+          "angle_clockwise_deg": -10.546875
+        },
+        {
+          "index": 60,
+          "angle_clockwise_deg": -8.4375
+        },
+        {
+          "index": 61,
+          "angle_clockwise_deg": -6.328125
+        },
+        {
+          "index": 62,
+          "angle_clockwise_deg": -4.21875
+        },
+        {
+          "index": 63,
+          "angle_clockwise_deg": -2.109375
+        },
+        {
+          "index": 64,
+          "angle_clockwise_deg": 0.0
+        },
+        {
+          "index": 65,
+          "angle_clockwise_deg": 2.109375
+        },
+        {
+          "index": 66,
+          "angle_clockwise_deg": 4.21875
+        },
+        {
+          "index": 67,
+          "angle_clockwise_deg": 6.328125
+        },
+        {
+          "index": 68,
+          "angle_clockwise_deg": 8.4375
+        },
+        {
+          "index": 69,
+          "angle_clockwise_deg": 10.546875
+        },
+        {
+          "index": 70,
+          "angle_clockwise_deg": 12.65625
+        },
+        {
+          "index": 71,
+          "angle_clockwise_deg": 14.765625
+        },
+        {
+          "index": 72,
+          "angle_clockwise_deg": 16.875
+        },
+        {
+          "index": 73,
+          "angle_clockwise_deg": 18.984375
+        },
+        {
+          "index": 74,
+          "angle_clockwise_deg": 21.09375
+        },
+        {
+          "index": 75,
+          "angle_clockwise_deg": 23.203125
+        },
+        {
+          "index": 76,
+          "angle_clockwise_deg": 25.3125
+        },
+        {
+          "index": 77,
+          "angle_clockwise_deg": 27.421875
+        },
+        {
+          "index": 78,
+          "angle_clockwise_deg": 29.53125
+        },
+        {
+          "index": 79,
+          "angle_clockwise_deg": 31.640625
+        },
+        {
+          "index": 80,
+          "angle_clockwise_deg": 33.75
+        },
+        {
+          "index": 81,
+          "angle_clockwise_deg": 35.859375
+        },
+        {
+          "index": 82,
+          "angle_clockwise_deg": 37.96875
+        },
+        {
+          "index": 83,
+          "angle_clockwise_deg": 40.078125
+        },
+        {
+          "index": 84,
+          "angle_clockwise_deg": 42.1875
+        },
+        {
+          "index": 85,
+          "angle_clockwise_deg": 44.296875
+        },
+        {
+          "index": 86,
+          "angle_clockwise_deg": 46.40625
+        },
+        {
+          "index": 87,
+          "angle_clockwise_deg": 48.515625
+        },
+        {
+          "index": 88,
+          "angle_clockwise_deg": 50.625
+        },
+        {
+          "index": 89,
+          "angle_clockwise_deg": 52.734375
+        },
+        {
+          "index": 90,
+          "angle_clockwise_deg": 54.84375
+        },
+        {
+          "index": 91,
+          "angle_clockwise_deg": 56.953125
+        },
+        {
+          "index": 92,
+          "angle_clockwise_deg": 59.0625
+        },
+        {
+          "index": 93,
+          "angle_clockwise_deg": 61.171875
+        },
+        {
+          "index": 94,
+          "angle_clockwise_deg": 63.28125
+        },
+        {
+          "index": 95,
+          "angle_clockwise_deg": 65.390625
+        },
+        {
+          "index": 96,
+          "angle_clockwise_deg": 67.5
+        },
+        {
+          "index": 97,
+          "angle_clockwise_deg": 69.609375
+        },
+        {
+          "index": 98,
+          "angle_clockwise_deg": 71.71875
+        },
+        {
+          "index": 99,
+          "angle_clockwise_deg": 73.828125
+        },
+        {
+          "index": 100,
+          "angle_clockwise_deg": 75.9375
+        },
+        {
+          "index": 101,
+          "angle_clockwise_deg": 78.046875
+        },
+        {
+          "index": 102,
+          "angle_clockwise_deg": 80.15625
+        },
+        {
+          "index": 103,
+          "angle_clockwise_deg": 82.265625
+        },
+        {
+          "index": 104,
+          "angle_clockwise_deg": 84.375
+        },
+        {
+          "index": 105,
+          "angle_clockwise_deg": 86.484375
+        },
+        {
+          "index": 106,
+          "angle_clockwise_deg": 88.59375
+        },
+        {
+          "index": 107,
+          "angle_clockwise_deg": 90.703125
+        },
+        {
+          "index": 108,
+          "angle_clockwise_deg": 92.8125
+        },
+        {
+          "index": 109,
+          "angle_clockwise_deg": 94.921875
+        },
+        {
+          "index": 110,
+          "angle_clockwise_deg": 97.03125
+        },
+        {
+          "index": 111,
+          "angle_clockwise_deg": 99.140625
+        },
+        {
+          "index": 112,
+          "angle_clockwise_deg": 101.25
+        },
+        {
+          "index": 113,
+          "angle_clockwise_deg": 103.359375
+        },
+        {
+          "index": 114,
+          "angle_clockwise_deg": 105.46875
+        },
+        {
+          "index": 115,
+          "angle_clockwise_deg": 107.578125
+        },
+        {
+          "index": 116,
+          "angle_clockwise_deg": 109.6875
+        },
+        {
+          "index": 117,
+          "angle_clockwise_deg": 111.796875
+        },
+        {
+          "index": 118,
+          "angle_clockwise_deg": 113.90625
+        },
+        {
+          "index": 119,
+          "angle_clockwise_deg": 116.015625
+        },
+        {
+          "index": 120,
+          "angle_clockwise_deg": 118.125
+        },
+        {
+          "index": 121,
+          "angle_clockwise_deg": 120.234375
+        },
+        {
+          "index": 122,
+          "angle_clockwise_deg": 122.34375
+        },
+        {
+          "index": 123,
+          "angle_clockwise_deg": 124.453125
+        },
+        {
+          "index": 124,
+          "angle_clockwise_deg": 126.5625
+        },
+        {
+          "index": 125,
+          "angle_clockwise_deg": 128.671875
+        },
+        {
+          "index": 126,
+          "angle_clockwise_deg": 130.78125
+        },
+        {
+          "index": 127,
+          "angle_clockwise_deg": 132.890625
+        },
+        {
+          "index": 128,
+          "angle_clockwise_deg": 135.0
+        }
+      ],
+      "interactive": false
+    },
+    "toggle_mini": {
+      "id": "toggle_mini",
+      "frame_count": 9,
+      "grid": [
+        3,
+        3
+      ],
+      "logical_cell": [
+        48.0,
+        48.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "none",
+      "registered_group": null,
+      "source": "Mini-Toggle-Framing-v02.blend",
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          48.0,
+          48.0
+        ]
+      },
+      "densities": {
+        "2": "toggle_mini_2x.png",
+        "1": "toggle_mini_1x.png"
+      },
+      "frame_order": [
+        {
+          "index": 0,
+          "angle_clockwise_deg": 40
+        },
+        {
+          "index": 1,
+          "angle_clockwise_deg": 30
+        },
+        {
+          "index": 2,
+          "angle_clockwise_deg": 20
+        },
+        {
+          "index": 3,
+          "angle_clockwise_deg": 10
+        },
+        {
+          "index": 4,
+          "angle_clockwise_deg": 0
+        },
+        {
+          "index": 5,
+          "angle_clockwise_deg": -10
+        },
+        {
+          "index": 6,
+          "angle_clockwise_deg": -20
+        },
+        {
+          "index": 7,
+          "angle_clockwise_deg": -30
+        },
+        {
+          "index": 8,
+          "angle_clockwise_deg": -40
+        }
+      ]
+    },
+    "toggle_mini_shadow": {
+      "id": "toggle_mini_shadow",
+      "frame_count": 9,
+      "grid": [
+        3,
+        3
+      ],
+      "logical_cell": [
+        48.0,
+        48.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "per_frame",
+      "registered_group": null,
+      "source": "Mini-Toggle-Framing-v02.blend",
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "toggle_mini_shadow_2x.png",
+        "1": "toggle_mini_shadow_1x.png"
+      },
+      "method": "real Cycles separate linear shadow catcher; Rec709 transmission -> pure-black alpha; no silhouette blur, rotation or spatial crop",
+      "frame_order": [
+        {
+          "index": 0,
+          "angle_clockwise_deg": 40
+        },
+        {
+          "index": 1,
+          "angle_clockwise_deg": 30
+        },
+        {
+          "index": 2,
+          "angle_clockwise_deg": 20
+        },
+        {
+          "index": 3,
+          "angle_clockwise_deg": 10
+        },
+        {
+          "index": 4,
+          "angle_clockwise_deg": 0
+        },
+        {
+          "index": 5,
+          "angle_clockwise_deg": -10
+        },
+        {
+          "index": 6,
+          "angle_clockwise_deg": -20
+        },
+        {
+          "index": 7,
+          "angle_clockwise_deg": -30
+        },
+        {
+          "index": 8,
+          "angle_clockwise_deg": -40
+        }
+      ],
+      "interactive": false
+    },
+    "panel_base": {
+      "id": "panel_base",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        1320.0,
+        672.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "none",
+      "registered_group": null,
+      "source": "approved v02 panel, exact static surround split; no control legends",
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "panel_base_2x.png",
+        "1": "panel_base_1x.png"
+      },
+      "interactive": false
+    },
+    "tube_base": {
+      "id": "tube_base",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        68.0,
+        122.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "tube",
+      "source": "Lumiere-Panel-Details-v02.blend",
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "tube_base_2x.png",
+        "1": "tube_base_1x.png"
+      },
+      "interactive": false
+    },
+    "tube_glow": {
+      "id": "tube_glow",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        68.0,
+        122.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "tube",
+      "source": "Lumiere-Panel-Details-v02.blend + approved bloom layer",
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "tube_glow_2x.png",
+        "1": "tube_glow_1x.png"
+      },
+      "interactive": false
+    },
+    "vu_housing_on": {
+      "id": "vu_housing_on",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        224.0,
+        200.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "none",
+      "registered_group": "vu",
+      "source": "original v01 meter layers, frozen in v02",
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "vu_housing_on_2x.png",
+        "1": "vu_housing_on_1x.png"
+      },
+      "interactive": false
+    },
+    "vu_housing_off": {
+      "id": "vu_housing_off",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        224.0,
+        200.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "none",
+      "registered_group": "vu",
+      "source": "original v01 meter layers, frozen in v02",
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "vu_housing_off_2x.png",
+        "1": "vu_housing_off_1x.png"
+      },
+      "interactive": false
+    },
+    "vu_print": {
+      "id": "vu_print",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        224.0,
+        200.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "none",
+      "registered_group": "vu",
+      "source": "original v01 meter layers, frozen in v02",
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "vu_print_2x.png",
+        "1": "vu_print_1x.png"
+      },
+      "interactive": false
+    },
+    "vu_needle": {
+      "id": "vu_needle",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        224.0,
+        200.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "none",
+      "registered_group": "vu",
+      "source": "original v01 meter layers, frozen in v02",
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "vu_needle_2x.png",
+        "1": "vu_needle_1x.png"
+      },
+      "interactive": false
+    },
+    "vu_glass": {
+      "id": "vu_glass",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        224.0,
+        200.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "none",
+      "registered_group": "vu",
+      "source": "original v01 meter layers, frozen in v02",
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "vu_glass_2x.png",
+        "1": "vu_glass_1x.png"
+      },
+      "interactive": false
+    },
+    "vu_window_mask": {
+      "id": "vu_window_mask",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        224.0,
+        200.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "none",
+      "registered_group": "vu",
+      "source": "original v01 window mask; visibility stored in alpha",
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "vu_window_mask_2x.png",
+        "1": "vu_window_mask_1x.png"
+      },
+      "interactive": false
+    },
+    "saturation_led_unlit": {
+      "id": "saturation_led_unlit",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        12.0,
+        12.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "none",
+      "registered_group": "saturation_led",
+      "source": null,
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "saturation_led_unlit_2x.png",
+        "1": "saturation_led_unlit_1x.png"
+      },
+      "interactive": false
+    },
+    "saturation_led_green": {
+      "id": "saturation_led_green",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        12.0,
+        12.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "none",
+      "registered_group": "saturation_led",
+      "source": null,
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "saturation_led_green_2x.png",
+        "1": "saturation_led_green_1x.png"
+      },
+      "interactive": false
+    },
+    "saturation_led_orange": {
+      "id": "saturation_led_orange",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        12.0,
+        12.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "none",
+      "registered_group": "saturation_led",
+      "source": null,
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "saturation_led_orange_2x.png",
+        "1": "saturation_led_orange_1x.png"
+      },
+      "interactive": false
+    },
+    "saturation_led_red": {
+      "id": "saturation_led_red",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        12.0,
+        12.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "none",
+      "registered_group": "saturation_led",
+      "source": null,
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "saturation_led_red_2x.png",
+        "1": "saturation_led_red_1x.png"
+      },
+      "interactive": false
+    },
+    "meter_segment_unlit": {
+      "id": "meter_segment_unlit",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        15.0,
+        7.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "meter_segment",
+      "source": null,
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "meter_segment_unlit_2x.png",
+        "1": "meter_segment_unlit_1x.png"
+      },
+      "interactive": false
+    },
+    "meter_segment_green": {
+      "id": "meter_segment_green",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        15.0,
+        7.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "meter_segment",
+      "source": null,
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "meter_segment_green_2x.png",
+        "1": "meter_segment_green_1x.png"
+      },
+      "interactive": false
+    },
+    "meter_segment_yellow": {
+      "id": "meter_segment_yellow",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        15.0,
+        7.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "meter_segment",
+      "source": null,
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "meter_segment_yellow_2x.png",
+        "1": "meter_segment_yellow_1x.png"
+      },
+      "interactive": false
+    },
+    "meter_segment_red": {
+      "id": "meter_segment_red",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        15.0,
+        7.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "meter_segment",
+      "source": null,
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "meter_segment_red_2x.png",
+        "1": "meter_segment_red_1x.png"
+      },
+      "interactive": false
+    },
+    "button_pill_off": {
+      "id": "button_pill_off",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        48.0,
+        28.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_pill",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          48.0,
+          28.0
+        ]
+      },
+      "densities": {
+        "2": "button_pill_off_2x.png",
+        "1": "button_pill_off_1x.png"
+      }
+    },
+    "button_pill_on": {
+      "id": "button_pill_on",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        48.0,
+        28.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_pill",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          48.0,
+          28.0
+        ]
+      },
+      "densities": {
+        "2": "button_pill_on_2x.png",
+        "1": "button_pill_on_1x.png"
+      }
+    },
+    "button_pill_hover": {
+      "id": "button_pill_hover",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        48.0,
+        28.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_pill",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          48.0,
+          28.0
+        ]
+      },
+      "densities": {
+        "2": "button_pill_hover_2x.png",
+        "1": "button_pill_hover_1x.png"
+      }
+    },
+    "button_pill_wide_off": {
+      "id": "button_pill_wide_off",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        60.0,
+        28.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_pill_wide",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          60.0,
+          28.0
+        ]
+      },
+      "densities": {
+        "2": "button_pill_wide_off_2x.png",
+        "1": "button_pill_wide_off_1x.png"
+      }
+    },
+    "button_pill_wide_on": {
+      "id": "button_pill_wide_on",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        60.0,
+        28.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_pill_wide",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          60.0,
+          28.0
+        ]
+      },
+      "densities": {
+        "2": "button_pill_wide_on_2x.png",
+        "1": "button_pill_wide_on_1x.png"
+      }
+    },
+    "button_pill_wide_hover": {
+      "id": "button_pill_wide_hover",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        60.0,
+        28.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_pill_wide",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          60.0,
+          28.0
+        ]
+      },
+      "densities": {
+        "2": "button_pill_wide_hover_2x.png",
+        "1": "button_pill_wide_hover_1x.png"
+      }
+    },
+    "button_segment_off": {
+      "id": "button_segment_off",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        49.0,
+        28.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_segment",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          49.0,
+          28.0
+        ]
+      },
+      "densities": {
+        "2": "button_segment_off_2x.png",
+        "1": "button_segment_off_1x.png"
+      }
+    },
+    "button_segment_on": {
+      "id": "button_segment_on",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        49.0,
+        28.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_segment",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          49.0,
+          28.0
+        ]
+      },
+      "densities": {
+        "2": "button_segment_on_2x.png",
+        "1": "button_segment_on_1x.png"
+      }
+    },
+    "button_segment_hover": {
+      "id": "button_segment_hover",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        49.0,
+        28.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_segment",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          49.0,
+          28.0
+        ]
+      },
+      "densities": {
+        "2": "button_segment_hover_2x.png",
+        "1": "button_segment_hover_1x.png"
+      }
+    },
+    "button_link_off": {
+      "id": "button_link_off",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        36.0,
+        28.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_link",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          36.0,
+          28.0
+        ]
+      },
+      "densities": {
+        "2": "button_link_off_2x.png",
+        "1": "button_link_off_1x.png"
+      }
+    },
+    "button_link_on": {
+      "id": "button_link_on",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        36.0,
+        28.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_link",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          36.0,
+          28.0
+        ]
+      },
+      "densities": {
+        "2": "button_link_on_2x.png",
+        "1": "button_link_on_1x.png"
+      }
+    },
+    "button_link_hover": {
+      "id": "button_link_hover",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        36.0,
+        28.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_link",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          36.0,
+          28.0
+        ]
+      },
+      "densities": {
+        "2": "button_link_hover_2x.png",
+        "1": "button_link_hover_1x.png"
+      }
+    },
+    "button_power_off": {
+      "id": "button_power_off",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        36.0,
+        36.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_power",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          36.0,
+          36.0
+        ]
+      },
+      "densities": {
+        "2": "button_power_off_2x.png",
+        "1": "button_power_off_1x.png"
+      }
+    },
+    "button_power_on": {
+      "id": "button_power_on",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        36.0,
+        36.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_power",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          36.0,
+          36.0
+        ]
+      },
+      "densities": {
+        "2": "button_power_on_2x.png",
+        "1": "button_power_on_1x.png"
+      }
+    },
+    "button_power_hover": {
+      "id": "button_power_hover",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        36.0,
+        36.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_power",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          36.0,
+          36.0
+        ]
+      },
+      "densities": {
+        "2": "button_power_hover_2x.png",
+        "1": "button_power_hover_1x.png"
+      }
+    },
+    "button_dropdown_off": {
+      "id": "button_dropdown_off",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        92.0,
+        28.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_dropdown",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          92.0,
+          28.0
+        ]
+      },
+      "densities": {
+        "2": "button_dropdown_off_2x.png",
+        "1": "button_dropdown_off_1x.png"
+      }
+    },
+    "button_dropdown_on": {
+      "id": "button_dropdown_on",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        92.0,
+        28.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_dropdown",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          92.0,
+          28.0
+        ]
+      },
+      "densities": {
+        "2": "button_dropdown_on_2x.png",
+        "1": "button_dropdown_on_1x.png"
+      }
+    },
+    "button_dropdown_hover": {
+      "id": "button_dropdown_hover",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        92.0,
+        28.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_dropdown",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          92.0,
+          28.0
+        ]
+      },
+      "densities": {
+        "2": "button_dropdown_hover_2x.png",
+        "1": "button_dropdown_hover_1x.png"
+      }
+    },
+    "button_ctrl_link_off": {
+      "id": "button_ctrl_link_off",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        32.0,
+        24.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_ctrl_link",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          32.0,
+          24.0
+        ]
+      },
+      "densities": {
+        "2": "button_ctrl_link_off_2x.png",
+        "1": "button_ctrl_link_off_1x.png"
+      }
+    },
+    "button_ctrl_link_on": {
+      "id": "button_ctrl_link_on",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        32.0,
+        24.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_ctrl_link",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          32.0,
+          24.0
+        ]
+      },
+      "densities": {
+        "2": "button_ctrl_link_on_2x.png",
+        "1": "button_ctrl_link_on_1x.png"
+      }
+    },
+    "button_ctrl_link_hover": {
+      "id": "button_ctrl_link_hover",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        32.0,
+        24.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": "button_ctrl_link",
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          32.0,
+          24.0
+        ]
+      },
+      "densities": {
+        "2": "button_ctrl_link_hover_2x.png",
+        "1": "button_ctrl_link_hover_1x.png"
+      }
+    },
+    "lamp_off": {
+      "id": "lamp_off",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        8.0,
+        8.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "none",
+      "registered_group": "lamp",
+      "source": null,
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "lamp_off_2x.png",
+        "1": "lamp_off_1x.png"
+      },
+      "interactive": false
+    },
+    "lamp_on": {
+      "id": "lamp_on",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        8.0,
+        8.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "none",
+      "registered_group": "lamp",
+      "source": null,
+      "suggested_hit_area": null,
+      "densities": {
+        "2": "lamp_on_2x.png",
+        "1": "lamp_on_1x.png"
+      },
+      "interactive": false
+    },
+    "popover_bg": {
+      "id": "popover_bg",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        140.0,
+        172.0
+      ],
+      "padding_2x_px": 0,
+      "shadow_mode": "none",
+      "registered_group": null,
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          140.0,
+          172.0
+        ]
+      },
+      "densities": {
+        "2": "popover_bg_2x.png",
+        "1": "popover_bg_1x.png"
+      },
+      "centre_offset_logical": [
+        0,
+        -3.5
+      ]
+    },
+    "menu_bg": {
+      "id": "menu_bg",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        122.0,
+        198.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": null,
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          122.0,
+          198.0
+        ]
+      },
+      "densities": {
+        "2": "menu_bg_2x.png",
+        "1": "menu_bg_1x.png"
+      }
+    },
+    "menu_item_hover": {
+      "id": "menu_item_hover",
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "logical_cell": [
+        114.0,
+        28.0
+      ],
+      "padding_2x_px": 2,
+      "shadow_mode": "none",
+      "registered_group": null,
+      "source": null,
+      "suggested_hit_area": {
+        "shape": "rectangle",
+        "bounds_logical": [
+          0,
+          0,
+          114.0,
+          28.0
+        ]
+      },
+      "densities": {
+        "2": "menu_item_hover_2x.png",
+        "1": "menu_item_hover_1x.png"
+      }
+    }
+  },
+  "files": {
+    "knob_small_2x.png": {
+      "bytes": 1300597,
+      "sha256": "3b9aad13c021f7519afaf73b7f6d379d263226a0bf2e317e572ccc85e0d6fb31",
+      "size_px": [
+        2496,
+        1920
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        192,
+        192
+      ],
+      "grid": [
+        13,
+        10
+      ],
+      "frame_count": 129,
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "visible_bounds_px": [
+        34,
+        34,
+        158,
+        147
+      ],
+      "shadow_mode": "none"
+    },
+    "knob_small_1x.png": {
+      "bytes": 385032,
+      "sha256": "77ac819679f038bbded28ac7495e9ae957d2cae83a9489a800536c5b2d405740",
+      "size_px": [
+        1248,
+        960
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        96,
+        96
+      ],
+      "grid": [
+        13,
+        10
+      ],
+      "frame_count": 129,
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "visible_bounds_px": [
+        17,
+        17,
+        79,
+        74
+      ],
+      "shadow_mode": "none"
+    },
+    "knob_small_shadow_2x.png": {
+      "bytes": 900724,
+      "sha256": "6ff7c9c2af084571dbb37285165b3cec4edf45cc99e2bc1c92ba2f97d1aa2388",
+      "size_px": [
+        2496,
+        1920
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        192,
+        192
+      ],
+      "grid": [
+        13,
+        10
+      ],
+      "frame_count": 129,
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "visible_bounds_px": [
+        8,
+        17,
+        181,
+        188
+      ],
+      "shadow_mode": "per_frame"
+    },
+    "knob_small_shadow_1x.png": {
+      "bytes": 243592,
+      "sha256": "ba7497948b7320bfccd03831200273571df5d5b9aa0a857c4a5b7be764842437",
+      "size_px": [
+        1248,
+        960
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        96,
+        96
+      ],
+      "grid": [
+        13,
+        10
+      ],
+      "frame_count": 129,
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "visible_bounds_px": [
+        5,
+        10,
+        89,
+        92
+      ],
+      "shadow_mode": "per_frame"
+    },
+    "trim_pot_2x.png": {
+      "bytes": 331023,
+      "sha256": "ef37c111a5dbe8f8bf73870a9522bd9e1c094db6a1e65657fa9bb19b6aa714c3",
+      "size_px": [
+        832,
+        640
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        64,
+        64
+      ],
+      "grid": [
+        13,
+        10
+      ],
+      "frame_count": 129,
+      "pivot_px": [
+        32.0,
+        32.0
+      ],
+      "visible_bounds_px": [
+        9,
+        9,
+        55,
+        55
+      ],
+      "shadow_mode": "none"
+    },
+    "trim_pot_1x.png": {
+      "bytes": 103202,
+      "sha256": "7141ea192afbb22803b501fe4b21d18baf5962d62480a0046b82854e3eea3881",
+      "size_px": [
+        416,
+        320
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        32,
+        32
+      ],
+      "grid": [
+        13,
+        10
+      ],
+      "frame_count": 129,
+      "pivot_px": [
+        16.0,
+        16.0
+      ],
+      "visible_bounds_px": [
+        4,
+        4,
+        28,
+        28
+      ],
+      "shadow_mode": "none"
+    },
+    "trim_pot_shadow_2x.png": {
+      "bytes": 47606,
+      "sha256": "efba0b562ce48194f74657485908baa82d90eec536da60c6dfa95e18178d2cf3",
+      "size_px": [
+        832,
+        640
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        64,
+        64
+      ],
+      "grid": [
+        13,
+        10
+      ],
+      "frame_count": 129,
+      "pivot_px": [
+        32.0,
+        32.0
+      ],
+      "visible_bounds_px": [
+        5,
+        9,
+        57,
+        61
+      ],
+      "shadow_mode": "per_frame"
+    },
+    "trim_pot_shadow_1x.png": {
+      "bytes": 13066,
+      "sha256": "c9a1c0d42f182609bb789ad99836694549c1e6362f4f74e80eb4ce89bc6ff2fd",
+      "size_px": [
+        416,
+        320
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        32,
+        32
+      ],
+      "grid": [
+        13,
+        10
+      ],
+      "frame_count": 129,
+      "pivot_px": [
+        16.0,
+        16.0
+      ],
+      "visible_bounds_px": [
+        3,
+        4,
+        29,
+        31
+      ],
+      "shadow_mode": "per_frame"
+    },
+    "toggle_mini_2x.png": {
+      "bytes": 41951,
+      "sha256": "8d839839e586f7dedfadbc86171f609fb5d1b4415f485bce43db0956fe20192f",
+      "size_px": [
+        288,
+        288
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        96,
+        96
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "frame_count": 9,
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "visible_bounds_px": [
+        29,
+        12,
+        67,
+        84
+      ],
+      "shadow_mode": "none"
+    },
+    "toggle_mini_1x.png": {
+      "bytes": 11669,
+      "sha256": "450601e37b6372186baa411aeaa1af5f08f7d59ed2ff30c0828ebe9c96c0cbce",
+      "size_px": [
+        144,
+        144
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        48,
+        48
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "frame_count": 9,
+      "pivot_px": [
+        24.0,
+        24.0
+      ],
+      "visible_bounds_px": [
+        14,
+        6,
+        34,
+        42
+      ],
+      "shadow_mode": "none"
+    },
+    "toggle_mini_shadow_2x.png": {
+      "bytes": 9098,
+      "sha256": "fe6ff96b8ae60853a97cd3a7eaa8a62c2e999a003fd85bf52b945aa80e7b6f28",
+      "size_px": [
+        288,
+        288
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        96,
+        96
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "frame_count": 9,
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "visible_bounds_px": [
+        15,
+        6,
+        76,
+        94
+      ],
+      "shadow_mode": "per_frame"
+    },
+    "toggle_mini_shadow_1x.png": {
+      "bytes": 3386,
+      "sha256": "55084d6efa0f79684437f51c57cca4251502ea348b10669caad940e3a92489a4",
+      "size_px": [
+        144,
+        144
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        48,
+        48
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "frame_count": 9,
+      "pivot_px": [
+        24.0,
+        24.0
+      ],
+      "visible_bounds_px": [
+        8,
+        4,
+        38,
+        47
+      ],
+      "shadow_mode": "per_frame"
+    },
+    "panel_base_2x.png": {
+      "bytes": 1480564,
+      "sha256": "09035ef5b38ec06cd9d9c867fd768abf49f957e677795c31610110a6193e4409",
+      "size_px": [
+        2640,
+        1344
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        2640,
+        1344
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        1320.0,
+        672.0
+      ],
+      "visible_bounds_px": [
+        0,
+        0,
+        2640,
+        1344
+      ],
+      "shadow_mode": "none",
+      "edited": "BA badge and wordmark moved 24 px right"
+    },
+    "panel_base_1x.png": {
+      "bytes": 309490,
+      "sha256": "0e19e22eef8d4844d0e4f53511e01589d035237502468be71debb3d719a31e59",
+      "size_px": [
+        1320,
+        672
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        1320,
+        672
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        660.0,
+        336.0
+      ],
+      "visible_bounds_px": [
+        0,
+        0,
+        1320,
+        672
+      ],
+      "shadow_mode": "none",
+      "edited": "BA badge and wordmark moved 24 px right"
+    },
+    "tube_base_2x.png": {
+      "bytes": 24948,
+      "sha256": "6a2cc448e63d70af42636dbf45f8eff6a4660e41d82113631009c8ffff71155f",
+      "size_px": [
+        136,
+        244
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        136,
+        244
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        68.0,
+        122.0
+      ],
+      "visible_bounds_px": [
+        18,
+        16,
+        118,
+        228
+      ],
+      "shadow_mode": "none"
+    },
+    "tube_base_1x.png": {
+      "bytes": 7534,
+      "sha256": "83d85824e13c93dfb72b859ea6c75eadd2cb549764aa50874ea049be906bd0bd",
+      "size_px": [
+        68,
+        122
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        68,
+        122
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        34.0,
+        61.0
+      ],
+      "visible_bounds_px": [
+        9,
+        8,
+        59,
+        114
+      ],
+      "shadow_mode": "none"
+    },
+    "tube_glow_2x.png": {
+      "bytes": 52349,
+      "sha256": "1434777421d31f08fd98ec0355b7771ba12c8e0b216c2c1c2d4aea6f0ab51366",
+      "size_px": [
+        136,
+        244
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        136,
+        244
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        68.0,
+        122.0
+      ],
+      "visible_bounds_px": [
+        4,
+        4,
+        132,
+        239
+      ],
+      "shadow_mode": "none"
+    },
+    "tube_glow_1x.png": {
+      "bytes": 15889,
+      "sha256": "706e0ef5f6b33ad43817205c0b42005e5954d301abc60ff4088458496bb92aea",
+      "size_px": [
+        68,
+        122
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        68,
+        122
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        34.0,
+        61.0
+      ],
+      "visible_bounds_px": [
+        2,
+        2,
+        66,
+        120
+      ],
+      "shadow_mode": "none"
+    },
+    "vu_housing_on_2x.png": {
+      "bytes": 117439,
+      "sha256": "4b80e344509eeba04cf02d1d6c78648df5e6ca0358cc762c75a04f42bde96aee",
+      "size_px": [
+        448,
+        400
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        448,
+        400
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        224.0,
+        200.0
+      ],
+      "visible_bounds_px": [
+        13,
+        11,
+        435,
+        389
+      ],
+      "shadow_mode": "none"
+    },
+    "vu_housing_on_1x.png": {
+      "bytes": 27382,
+      "sha256": "3bc817d4fda1e21500fb3f4b7726933c39a94b08b6672ba28dfe1bedf2f83cac",
+      "size_px": [
+        224,
+        200
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        224,
+        200
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        112.0,
+        100.0
+      ],
+      "visible_bounds_px": [
+        6,
+        5,
+        218,
+        195
+      ],
+      "shadow_mode": "none"
+    },
+    "vu_housing_off_2x.png": {
+      "bytes": 112395,
+      "sha256": "923a7f65f1706600b0a6d06d9f35bb5303d3cc02e2f1342ccabecceacd4bd597",
+      "size_px": [
+        448,
+        400
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        448,
+        400
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        224.0,
+        200.0
+      ],
+      "visible_bounds_px": [
+        13,
+        11,
+        435,
+        389
+      ],
+      "shadow_mode": "none"
+    },
+    "vu_housing_off_1x.png": {
+      "bytes": 25833,
+      "sha256": "92fc0f897ec50eadb7cd2fec4b553586506a09d02fcffc0118fe0cb3820cd322",
+      "size_px": [
+        224,
+        200
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        224,
+        200
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        112.0,
+        100.0
+      ],
+      "visible_bounds_px": [
+        6,
+        5,
+        218,
+        195
+      ],
+      "shadow_mode": "none"
+    },
+    "vu_print_2x.png": {
+      "bytes": 3383,
+      "sha256": "4c1d437cab9bfc27c5046604c55c152134e0691d9977db81dfeaefb97a3d2c7c",
+      "size_px": [
+        448,
+        400
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        448,
+        400
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        224.0,
+        200.0
+      ],
+      "visible_bounds_px": [
+        54,
+        46,
+        391,
+        190
+      ],
+      "shadow_mode": "none"
+    },
+    "vu_print_1x.png": {
+      "bytes": 1856,
+      "sha256": "f285bc696379c0a74c3a64bfff50623a2da652e0776d2a3cc404eead3820e93b",
+      "size_px": [
+        224,
+        200
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        224,
+        200
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        112.0,
+        100.0
+      ],
+      "visible_bounds_px": [
+        27,
+        23,
+        196,
+        95
+      ],
+      "shadow_mode": "none"
+    },
+    "vu_needle_2x.png": {
+      "bytes": 1456,
+      "sha256": "f3524242d827df0f62a7cd4628c5dce9cea77d42061dbb71f5bb55834615d3bc",
+      "size_px": [
+        448,
+        400
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        448,
+        400
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        224.0,
+        244.25
+      ],
+      "visible_bounds_px": [
+        78,
+        149,
+        225,
+        245
+      ],
+      "shadow_mode": "none"
+    },
+    "vu_needle_1x.png": {
+      "bytes": 838,
+      "sha256": "b4ae703551ccf59b9154a43e5f76fff20749cae7de7e2d4efcdf2b086781ba05",
+      "size_px": [
+        224,
+        200
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        224,
+        200
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        112.0,
+        122.125
+      ],
+      "visible_bounds_px": [
+        39,
+        74,
+        113,
+        123
+      ],
+      "shadow_mode": "none"
+    },
+    "vu_glass_2x.png": {
+      "bytes": 1534,
+      "sha256": "0b86a37d0747aeeae646b08b3883b1055fe77c9c3be609e2edb0b7a372c9337d",
+      "size_px": [
+        448,
+        400
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        448,
+        400
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        224.0,
+        200.0
+      ],
+      "visible_bounds_px": [
+        21,
+        26,
+        428,
+        240
+      ],
+      "shadow_mode": "none"
+    },
+    "vu_glass_1x.png": {
+      "bytes": 875,
+      "sha256": "090fadfe755214b644a145ac730d208c4b1de646729e851f87c6b7a8375fe492",
+      "size_px": [
+        224,
+        200
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        224,
+        200
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        112.0,
+        100.0
+      ],
+      "visible_bounds_px": [
+        10,
+        13,
+        214,
+        120
+      ],
+      "shadow_mode": "none"
+    },
+    "vu_window_mask_2x.png": {
+      "bytes": 1484,
+      "sha256": "bbdca3b95b7724f2d5d49ff1dbb85cc22ecb7411c265aa18ad7278e62acfdf4a",
+      "size_px": [
+        448,
+        400
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        448,
+        400
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        224.0,
+        200.0
+      ],
+      "visible_bounds_px": [
+        21,
+        26,
+        428,
+        240
+      ],
+      "shadow_mode": "none"
+    },
+    "vu_window_mask_1x.png": {
+      "bytes": 821,
+      "sha256": "e8100322063f406d5824d742125713955adb9d994804844d617f714291088201",
+      "size_px": [
+        224,
+        200
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        224,
+        200
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        112.0,
+        100.0
+      ],
+      "visible_bounds_px": [
+        10,
+        13,
+        214,
+        120
+      ],
+      "shadow_mode": "none"
+    },
+    "saturation_led_unlit_2x.png": {
+      "bytes": 1030,
+      "sha256": "e9a035341ca1ba11de1d3f87a97432ae121e35a145c7fbf242ad2aba31ce3ff8",
+      "size_px": [
+        24,
+        24
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        24,
+        24
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        12.0,
+        12.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        21,
+        21
+      ],
+      "shadow_mode": "none"
+    },
+    "saturation_led_unlit_1x.png": {
+      "bytes": 682,
+      "sha256": "b5075917cb34c5b729212b5e8470790ce40cdbdb5d5eb365d54ed281be008644",
+      "size_px": [
+        12,
+        12
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        12,
+        12
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        6.0,
+        6.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        11,
+        11
+      ],
+      "shadow_mode": "none"
+    },
+    "saturation_led_green_2x.png": {
+      "bytes": 1294,
+      "sha256": "824767b7670c8953036cb0668a726ce3c155ff93766b57c7dd0a0ad028ba19aa",
+      "size_px": [
+        24,
+        24
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        24,
+        24
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        12.0,
+        12.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        21,
+        21
+      ],
+      "shadow_mode": "none"
+    },
+    "saturation_led_green_1x.png": {
+      "bytes": 714,
+      "sha256": "74c26c5d82a9696fc30ebc010f61aca8194367d0c2a18bc77001788ed0d2ae8f",
+      "size_px": [
+        12,
+        12
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        12,
+        12
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        6.0,
+        6.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        11,
+        11
+      ],
+      "shadow_mode": "none"
+    },
+    "saturation_led_orange_2x.png": {
+      "bytes": 1361,
+      "sha256": "204e9ecb1f30fc0b4ae7cbde0b44002cafcbe00189019499239b10ea7ad6c0f6",
+      "size_px": [
+        24,
+        24
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        24,
+        24
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        12.0,
+        12.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        21,
+        21
+      ],
+      "shadow_mode": "none"
+    },
+    "saturation_led_orange_1x.png": {
+      "bytes": 712,
+      "sha256": "c01caf37553988a55b4e2aff1cbd7f02c1ef81dd84c55cad494f2e86b58a605c",
+      "size_px": [
+        12,
+        12
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        12,
+        12
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        6.0,
+        6.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        11,
+        11
+      ],
+      "shadow_mode": "none"
+    },
+    "saturation_led_red_2x.png": {
+      "bytes": 1266,
+      "sha256": "795a008486d60a3177e5df919ca8ec24b506e0fa6c16d9fa33ebbdea8bf7273c",
+      "size_px": [
+        24,
+        24
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        24,
+        24
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        12.0,
+        12.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        21,
+        21
+      ],
+      "shadow_mode": "none"
+    },
+    "saturation_led_red_1x.png": {
+      "bytes": 698,
+      "sha256": "4e9caee0c9ee347a06018b763140d9ef035cc8959a3bba0350edbe90071d24a3",
+      "size_px": [
+        12,
+        12
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        12,
+        12
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        6.0,
+        6.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        11,
+        11
+      ],
+      "shadow_mode": "none"
+    },
+    "meter_segment_unlit_2x.png": {
+      "bytes": 508,
+      "sha256": "4a0cafae92133a54a6ca9909351c700087ebeb1f2cac384912009546d76df18e",
+      "size_px": [
+        30,
+        14
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        30,
+        14
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        15.0,
+        7.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        28,
+        12
+      ],
+      "shadow_mode": "none"
+    },
+    "meter_segment_unlit_1x.png": {
+      "bytes": 517,
+      "sha256": "7bbf3d8f6c9ef67696f8a4991c37741dd956cf1e9f3c2c8d3db8d2c9600b06a6",
+      "size_px": [
+        15,
+        7
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        15,
+        7
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        7.5,
+        3.5
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        14,
+        6
+      ],
+      "shadow_mode": "none"
+    },
+    "meter_segment_green_2x.png": {
+      "bytes": 508,
+      "sha256": "a07281ac6c753ba2f80e34c326df908636ffa952f71bbf59619a637f2a57da39",
+      "size_px": [
+        30,
+        14
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        30,
+        14
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        15.0,
+        7.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        28,
+        12
+      ],
+      "shadow_mode": "none"
+    },
+    "meter_segment_green_1x.png": {
+      "bytes": 516,
+      "sha256": "0ac0ab096c573e062fbe067789f9c4a498db985c78aae7a453abaeceeb720e9b",
+      "size_px": [
+        15,
+        7
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        15,
+        7
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        7.5,
+        3.5
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        14,
+        6
+      ],
+      "shadow_mode": "none"
+    },
+    "meter_segment_yellow_2x.png": {
+      "bytes": 508,
+      "sha256": "72ef440cd5e0906b17334a70b56770caf0c76c12f648c74c15b57db62b58eb5b",
+      "size_px": [
+        30,
+        14
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        30,
+        14
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        15.0,
+        7.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        28,
+        12
+      ],
+      "shadow_mode": "none"
+    },
+    "meter_segment_yellow_1x.png": {
+      "bytes": 517,
+      "sha256": "7e91b8387d5343356e9a07e55ed166011dbc03c630308b3c736119ce6130c4c9",
+      "size_px": [
+        15,
+        7
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        15,
+        7
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        7.5,
+        3.5
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        14,
+        6
+      ],
+      "shadow_mode": "none"
+    },
+    "meter_segment_red_2x.png": {
+      "bytes": 508,
+      "sha256": "13f2d52642427095df43aa7e947008dc8accf21a848d23d2abf3589268ef6a5a",
+      "size_px": [
+        30,
+        14
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        30,
+        14
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        15.0,
+        7.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        28,
+        12
+      ],
+      "shadow_mode": "none"
+    },
+    "meter_segment_red_1x.png": {
+      "bytes": 517,
+      "sha256": "2d7b1a495d546850cfadc687582b6a0dd8fb8b2a06eed91f4118a368c1ed3171",
+      "size_px": [
+        15,
+        7
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        15,
+        7
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        7.5,
+        3.5
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        14,
+        6
+      ],
+      "shadow_mode": "none"
+    },
+    "button_pill_off_2x.png": {
+      "bytes": 1008,
+      "sha256": "be41ee4064ea42f28f0633d524211731ab2a4f1e992359b287e10c2ebebaf760",
+      "size_px": [
+        96,
+        56
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        96,
+        56
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        48.0,
+        28.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        93,
+        53
+      ],
+      "shadow_mode": "none"
+    },
+    "button_pill_off_1x.png": {
+      "bytes": 1006,
+      "sha256": "a3a2a3ab8ac717f1b57549766d548ce2e641d6d64dd14acf7cf515511e4596ea",
+      "size_px": [
+        48,
+        28
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        48,
+        28
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        24.0,
+        14.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        47,
+        27
+      ],
+      "shadow_mode": "none"
+    },
+    "button_pill_on_2x.png": {
+      "bytes": 1040,
+      "sha256": "38989814c3d44104576ba9041724eef4e6fc1d7b923ad7efc0617702de645b3b",
+      "size_px": [
+        96,
+        56
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        96,
+        56
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        48.0,
+        28.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        93,
+        53
+      ],
+      "shadow_mode": "none"
+    },
+    "button_pill_on_1x.png": {
+      "bytes": 1021,
+      "sha256": "e51074c75cb37c176db85d38faea907f6cfb0604e74df71c721cfd4aad5dab77",
+      "size_px": [
+        48,
+        28
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        48,
+        28
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        24.0,
+        14.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        47,
+        27
+      ],
+      "shadow_mode": "none"
+    },
+    "button_pill_hover_2x.png": {
+      "bytes": 1022,
+      "sha256": "cc2aea1e20c7e3285931fd39c37889d09cfd7f9df928f49d5713db6df75f4c7a",
+      "size_px": [
+        96,
+        56
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        96,
+        56
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        48.0,
+        28.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        93,
+        53
+      ],
+      "shadow_mode": "none"
+    },
+    "button_pill_hover_1x.png": {
+      "bytes": 1023,
+      "sha256": "b61339301dfba4dcd43cf4e1f36579c53dea12cccb46eba6aaf0c90b9b16e306",
+      "size_px": [
+        48,
+        28
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        48,
+        28
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        24.0,
+        14.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        47,
+        27
+      ],
+      "shadow_mode": "none"
+    },
+    "button_pill_wide_off_2x.png": {
+      "bytes": 1021,
+      "sha256": "a5e21f013b42034ade11d24950fe9073606a374868995a256fcbb19eea885e63",
+      "size_px": [
+        120,
+        56
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        120,
+        56
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        60.0,
+        28.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        117,
+        53
+      ],
+      "shadow_mode": "none"
+    },
+    "button_pill_wide_off_1x.png": {
+      "bytes": 1003,
+      "sha256": "93ee086a4bcfaf9a12b817ef6f0f633193ad04756fd1507ddf4adf32be71bb04",
+      "size_px": [
+        60,
+        28
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        60,
+        28
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        30.0,
+        14.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        59,
+        27
+      ],
+      "shadow_mode": "none"
+    },
+    "button_pill_wide_on_2x.png": {
+      "bytes": 1053,
+      "sha256": "f14d91f880aae578aff1349bfd6345e0889a03c96393650165660f9a17de89ac",
+      "size_px": [
+        120,
+        56
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        120,
+        56
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        60.0,
+        28.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        117,
+        53
+      ],
+      "shadow_mode": "none"
+    },
+    "button_pill_wide_on_1x.png": {
+      "bytes": 1024,
+      "sha256": "0fc74465ee7efeaf91c334fa8d9a668b6bf73a4049505cf90221b88376a4b87b",
+      "size_px": [
+        60,
+        28
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        60,
+        28
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        30.0,
+        14.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        59,
+        27
+      ],
+      "shadow_mode": "none"
+    },
+    "button_pill_wide_hover_2x.png": {
+      "bytes": 1035,
+      "sha256": "379c8c43cc6042b4863b808c1c70e384e716cd17620b84508cfaf4e3c8f16743",
+      "size_px": [
+        120,
+        56
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        120,
+        56
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        60.0,
+        28.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        117,
+        53
+      ],
+      "shadow_mode": "none"
+    },
+    "button_pill_wide_hover_1x.png": {
+      "bytes": 1030,
+      "sha256": "a5019157ad03ec61e1fed92f41e8e583ca6570c5605046a50682ea989820c608",
+      "size_px": [
+        60,
+        28
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        60,
+        28
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        30.0,
+        14.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        59,
+        27
+      ],
+      "shadow_mode": "none"
+    },
+    "button_segment_off_2x.png": {
+      "bytes": 700,
+      "sha256": "9f5bf527eab289a8c974442aa7323658dbc970fffeb49cc3fdebaf4a7e3e692d",
+      "size_px": [
+        98,
+        56
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        98,
+        56
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        49.0,
+        28.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        95,
+        53
+      ],
+      "shadow_mode": "none"
+    },
+    "button_segment_off_1x.png": {
+      "bytes": 692,
+      "sha256": "6760f75f3d23ddd4c54a975003378bd3cc8f46c2dd21df1dae0b75aad937be7f",
+      "size_px": [
+        49,
+        28
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        49,
+        28
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        24.5,
+        14.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        48,
+        27
+      ],
+      "shadow_mode": "none"
+    },
+    "button_segment_on_2x.png": {
+      "bytes": 708,
+      "sha256": "e51a006eab1f6bd790439386e4c6561b9d3b09b445ec92fbd89eed86ff91b3c0",
+      "size_px": [
+        98,
+        56
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        98,
+        56
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        49.0,
+        28.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        95,
+        53
+      ],
+      "shadow_mode": "none"
+    },
+    "button_segment_on_1x.png": {
+      "bytes": 680,
+      "sha256": "7fbf25d6febfe8c0a393e2967791a4080a760cf52c108276625db5f76ca29fca",
+      "size_px": [
+        49,
+        28
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        49,
+        28
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        24.5,
+        14.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        48,
+        27
+      ],
+      "shadow_mode": "none"
+    },
+    "button_segment_hover_2x.png": {
+      "bytes": 700,
+      "sha256": "ba1eaaf4d77a4748519de79773b7a3d48d98796d77a87cb634cffa0366e828f9",
+      "size_px": [
+        98,
+        56
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        98,
+        56
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        49.0,
+        28.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        95,
+        53
+      ],
+      "shadow_mode": "none"
+    },
+    "button_segment_hover_1x.png": {
+      "bytes": 683,
+      "sha256": "fc4a4962bc509c6068b4eaf98d0244de4188f1b251b432f8c66146df735441d6",
+      "size_px": [
+        49,
+        28
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        49,
+        28
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        24.5,
+        14.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        48,
+        27
+      ],
+      "shadow_mode": "none"
+    },
+    "button_link_off_2x.png": {
+      "bytes": 1116,
+      "sha256": "0a2cf8b2cc3c9116c18152ac3eb5fb9619a3d0b3e9e4a33c29f9fbf95f002e6d",
+      "size_px": [
+        72,
+        56
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        72,
+        56
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        36.0,
+        28.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        69,
+        53
+      ],
+      "shadow_mode": "none"
+    },
+    "button_link_off_1x.png": {
+      "bytes": 1077,
+      "sha256": "3d22f9ef8a5e6be3b79aa4ecc837d51fe1fdb66cef733bcb9573f313a179d6fd",
+      "size_px": [
+        36,
+        28
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        36,
+        28
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        18.0,
+        14.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        35,
+        27
+      ],
+      "shadow_mode": "none"
+    },
+    "button_link_on_2x.png": {
+      "bytes": 1110,
+      "sha256": "b77f79a786b0cc6acfb53d1358eeeef1b8735af2f9bdb3afa47353593b754762",
+      "size_px": [
+        72,
+        56
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        72,
+        56
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        36.0,
+        28.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        69,
+        53
+      ],
+      "shadow_mode": "none"
+    },
+    "button_link_on_1x.png": {
+      "bytes": 1063,
+      "sha256": "09b615ce87f76d6d75fd6a764f813188458369ea54f027fe91762da333be1928",
+      "size_px": [
+        36,
+        28
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        36,
+        28
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        18.0,
+        14.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        35,
+        27
+      ],
+      "shadow_mode": "none"
+    },
+    "button_link_hover_2x.png": {
+      "bytes": 1079,
+      "sha256": "a1013f30119f288c9167053058d0dc147d31b709319e72f1c29ea5682c360e32",
+      "size_px": [
+        72,
+        56
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        72,
+        56
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        36.0,
+        28.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        69,
+        53
+      ],
+      "shadow_mode": "none"
+    },
+    "button_link_hover_1x.png": {
+      "bytes": 1065,
+      "sha256": "0a0f7d124ecea66ca7f95e3a7543fee6dd9fd025b056289bcdf65e89f830bbf4",
+      "size_px": [
+        36,
+        28
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        36,
+        28
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        18.0,
+        14.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        35,
+        27
+      ],
+      "shadow_mode": "none"
+    },
+    "button_power_off_2x.png": {
+      "bytes": 1520,
+      "sha256": "6b5e21b2b673a7122f0cb3f5db66a947289996bf1ee1bda66dfc54bb9350deab",
+      "size_px": [
+        72,
+        72
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        72,
+        72
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        36.0,
+        36.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        69,
+        69
+      ],
+      "shadow_mode": "none"
+    },
+    "button_power_off_1x.png": {
+      "bytes": 1444,
+      "sha256": "276f12919aea468b14fe92ab803e467597df86f4ad9a7930010c9e1a74be4127",
+      "size_px": [
+        36,
+        36
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        36,
+        36
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        18.0,
+        18.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        35,
+        35
+      ],
+      "shadow_mode": "none"
+    },
+    "button_power_on_2x.png": {
+      "bytes": 3050,
+      "sha256": "7ac04ecfba51129ae98b982b0a03ec5e82224aa0806890780a0770f22ebd1e4a",
+      "size_px": [
+        72,
+        72
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        72,
+        72
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        36.0,
+        36.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        69,
+        69
+      ],
+      "shadow_mode": "none"
+    },
+    "button_power_on_1x.png": {
+      "bytes": 1959,
+      "sha256": "8fda2cae46fe365ddbc33d4608423cb86b4f4a14d2abe5103698f2d9d2ba26d6",
+      "size_px": [
+        36,
+        36
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        36,
+        36
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        18.0,
+        18.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        35,
+        35
+      ],
+      "shadow_mode": "none"
+    },
+    "button_power_hover_2x.png": {
+      "bytes": 1517,
+      "sha256": "3e2912ee431cd6292a3cfd440bc227d520209b481a215b5f8603d51fa1a6a52f",
+      "size_px": [
+        72,
+        72
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        72,
+        72
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        36.0,
+        36.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        69,
+        69
+      ],
+      "shadow_mode": "none"
+    },
+    "button_power_hover_1x.png": {
+      "bytes": 1490,
+      "sha256": "2caf7232243bff86ffb74f12779a46c0a6b4dc4b7af0eb5de260194ad6d80be0",
+      "size_px": [
+        36,
+        36
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        36,
+        36
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        18.0,
+        18.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        35,
+        35
+      ],
+      "shadow_mode": "none"
+    },
+    "button_dropdown_off_2x.png": {
+      "bytes": 850,
+      "sha256": "1b7fbc8815e468912c806113a25cf4d72a6df54b92843b44c5f78f4c4964c9b1",
+      "size_px": [
+        184,
+        56
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        184,
+        56
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        92.0,
+        28.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        181,
+        53
+      ],
+      "shadow_mode": "none"
+    },
+    "button_dropdown_off_1x.png": {
+      "bytes": 828,
+      "sha256": "124d78d9fe8cdf1c803d0f9f9ac4097586a43da923066a59eb303ed7bcba1fcb",
+      "size_px": [
+        92,
+        28
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        92,
+        28
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        46.0,
+        14.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        91,
+        27
+      ],
+      "shadow_mode": "none"
+    },
+    "button_dropdown_on_2x.png": {
+      "bytes": 872,
+      "sha256": "2ab28b9db280a19f3130e08fdd1f1b6f011912cbe4746ed23c11a095c5bea16f",
+      "size_px": [
+        184,
+        56
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        184,
+        56
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        92.0,
+        28.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        181,
+        53
+      ],
+      "shadow_mode": "none"
+    },
+    "button_dropdown_on_1x.png": {
+      "bytes": 838,
+      "sha256": "b3745b662aa1c6de18144c315f6ddc5c94d399c48107d6283318c4c61b90f24c",
+      "size_px": [
+        92,
+        28
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        92,
+        28
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        46.0,
+        14.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        91,
+        27
+      ],
+      "shadow_mode": "none"
+    },
+    "button_dropdown_hover_2x.png": {
+      "bytes": 843,
+      "sha256": "2e61cbd85a63e71148bab286660bca3a6d44e45ba1a043ae4e99c749ea7f21af",
+      "size_px": [
+        184,
+        56
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        184,
+        56
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        92.0,
+        28.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        181,
+        53
+      ],
+      "shadow_mode": "none"
+    },
+    "button_dropdown_hover_1x.png": {
+      "bytes": 839,
+      "sha256": "de32c3dac38cb7a44885ebe624226ad585b3f909ffc6fb247ddfdaafc7774507",
+      "size_px": [
+        92,
+        28
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        92,
+        28
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        46.0,
+        14.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        91,
+        27
+      ],
+      "shadow_mode": "none"
+    },
+    "button_ctrl_link_off_2x.png": {
+      "bytes": 628,
+      "sha256": "3c57f97bb7b9b1bb060f87340cf96d3f380433eadab096f594cfdb824b5854e0",
+      "size_px": [
+        64,
+        48
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        64,
+        48
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        32.0,
+        24.0
+      ],
+      "visible_bounds_px": [
+        16,
+        16,
+        49,
+        33
+      ],
+      "shadow_mode": "none"
+    },
+    "button_ctrl_link_off_1x.png": {
+      "bytes": 619,
+      "sha256": "bb136ca9803e67933fe93ffa2471b363775c58ec0696c55bfb0546b5f524f667",
+      "size_px": [
+        32,
+        24
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        32,
+        24
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        16.0,
+        12.0
+      ],
+      "visible_bounds_px": [
+        8,
+        8,
+        25,
+        17
+      ],
+      "shadow_mode": "none"
+    },
+    "button_ctrl_link_on_2x.png": {
+      "bytes": 632,
+      "sha256": "68899fc07e05211879488b5d9d6eefc49a3fb0cda9c22dce9a4b2e22c365a5cb",
+      "size_px": [
+        64,
+        48
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        64,
+        48
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        32.0,
+        24.0
+      ],
+      "visible_bounds_px": [
+        16,
+        16,
+        49,
+        33
+      ],
+      "shadow_mode": "none"
+    },
+    "button_ctrl_link_on_1x.png": {
+      "bytes": 623,
+      "sha256": "5c68cc4106a64451296f6e12a44d30f27d7fbd99182a7ed8867cb28745d9d929",
+      "size_px": [
+        32,
+        24
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        32,
+        24
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        16.0,
+        12.0
+      ],
+      "visible_bounds_px": [
+        8,
+        8,
+        25,
+        17
+      ],
+      "shadow_mode": "none"
+    },
+    "button_ctrl_link_hover_2x.png": {
+      "bytes": 632,
+      "sha256": "68899fc07e05211879488b5d9d6eefc49a3fb0cda9c22dce9a4b2e22c365a5cb",
+      "size_px": [
+        64,
+        48
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        64,
+        48
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        32.0,
+        24.0
+      ],
+      "visible_bounds_px": [
+        16,
+        16,
+        49,
+        33
+      ],
+      "shadow_mode": "none"
+    },
+    "button_ctrl_link_hover_1x.png": {
+      "bytes": 623,
+      "sha256": "5c68cc4106a64451296f6e12a44d30f27d7fbd99182a7ed8867cb28745d9d929",
+      "size_px": [
+        32,
+        24
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        32,
+        24
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        16.0,
+        12.0
+      ],
+      "visible_bounds_px": [
+        8,
+        8,
+        25,
+        17
+      ],
+      "shadow_mode": "none"
+    },
+    "lamp_off_2x.png": {
+      "bytes": 513,
+      "sha256": "2a219c393f774bc9c750699d3eef38cbc6a2394a417ef535b4b322bf20719717",
+      "size_px": [
+        16,
+        16
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        16,
+        16
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        8.0,
+        8.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        14,
+        14
+      ],
+      "shadow_mode": "none"
+    },
+    "lamp_off_1x.png": {
+      "bytes": 522,
+      "sha256": "0c3f663ee1e4916c088b27852eb6c211695df8e5774511690df33653ca344e7a",
+      "size_px": [
+        8,
+        8
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        8,
+        8
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        4.0,
+        4.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        7,
+        7
+      ],
+      "shadow_mode": "none"
+    },
+    "lamp_on_2x.png": {
+      "bytes": 513,
+      "sha256": "3b3dffecbbf8485ddd7d735b95deeee61da0fce6577411e213e85dc11a31216d",
+      "size_px": [
+        16,
+        16
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        16,
+        16
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        8.0,
+        8.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        14,
+        14
+      ],
+      "shadow_mode": "none"
+    },
+    "lamp_on_1x.png": {
+      "bytes": 522,
+      "sha256": "34c5ee0e614ecad8792c9bd22f0e37cb67b87b35017e33311a94c8c73c0cbef7",
+      "size_px": [
+        8,
+        8
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        8,
+        8
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        4.0,
+        4.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        7,
+        7
+      ],
+      "shadow_mode": "none"
+    },
+    "popover_bg_2x.png": {
+      "bytes": 1713,
+      "sha256": "9435e50f1e2356c824d813ba58c729e2220161a011023af692d6d4fe368f3be4",
+      "size_px": [
+        280,
+        344
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        280,
+        344
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        140.0,
+        172.0
+      ],
+      "visible_bounds_px": [
+        3,
+        2,
+        277,
+        341
+      ],
+      "shadow_mode": "none"
+    },
+    "popover_bg_1x.png": {
+      "bytes": 1372,
+      "sha256": "89c5ade686935ca461fe023a84a3b94917980d52526015016a42607005e106c4",
+      "size_px": [
+        140,
+        172
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        140,
+        172
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        70.0,
+        86.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        139,
+        171
+      ],
+      "shadow_mode": "none"
+    },
+    "menu_bg_2x.png": {
+      "bytes": 1653,
+      "sha256": "4c90836b582634985c988b2d2b464a1b2a81dba8f385d2b9dea30e2f6f3b6457",
+      "size_px": [
+        244,
+        396
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        244,
+        396
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        122.0,
+        198.0
+      ],
+      "visible_bounds_px": [
+        3,
+        3,
+        241,
+        393
+      ],
+      "shadow_mode": "none"
+    },
+    "menu_bg_1x.png": {
+      "bytes": 1246,
+      "sha256": "2090f293d0dba2f9c46813ec817ba6e4c48e719dcdbd46e05ace84f22c274510",
+      "size_px": [
+        122,
+        198
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        122,
+        198
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        61.0,
+        99.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        121,
+        197
+      ],
+      "shadow_mode": "none"
+    },
+    "menu_item_hover_2x.png": {
+      "bytes": 640,
+      "sha256": "ccbacc709640d8da179f1029a3fe2ffa2bbba574fea1fd6bc0ca872dd98fa6dc",
+      "size_px": [
+        228,
+        56
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 2,
+      "cell_px": [
+        228,
+        56
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        114.0,
+        28.0
+      ],
+      "visible_bounds_px": [
+        2,
+        2,
+        226,
+        54
+      ],
+      "shadow_mode": "none"
+    },
+    "menu_item_hover_1x.png": {
+      "bytes": 562,
+      "sha256": "5bba7cab59268f617773384aa5dc7cc4993e49a63df8a5543cace6cc0a18e1b8",
+      "size_px": [
+        114,
+        28
+      ],
+      "lossless_optimizer": "Pillow PNG adaptive filters and zlib9; minimum of optimise on/off, decoded RGBA compared",
+      "density": 1,
+      "cell_px": [
+        114,
+        28
+      ],
+      "grid": [
+        1,
+        1
+      ],
+      "frame_count": 1,
+      "pivot_px": [
+        57.0,
+        14.0
+      ],
+      "visible_bounds_px": [
+        1,
+        1,
+        113,
+        27
+      ],
+      "shadow_mode": "none"
+    },
+    "filter_tilt_wide.svg": {
+      "type": "svg",
+      "bytes": 210,
+      "sha256": "eb193a28b60ce475e89e3a80ac16d14a54f3b4f246e715a1a8b86870742c76bc",
+      "view_box": [
+        0,
+        0,
+        28,
+        18
+      ]
+    },
+    "filter_tilt_focused.svg": {
+      "type": "svg",
+      "bytes": 206,
+      "sha256": "3746b2accd904a9effe7530b79eba4612177115a56bb3fde6e00fc3c3d7770d0",
+      "view_box": [
+        0,
+        0,
+        28,
+        18
+      ]
+    },
+    "filter_band_730.svg": {
+      "type": "svg",
+      "bytes": 225,
+      "sha256": "bf22f5c14cf58fee528d26af985206370c05a31b1e8e4bdfc41dd38c5ff6ba93",
+      "view_box": [
+        0,
+        0,
+        28,
+        18
+      ]
+    },
+    "filter_custom.svg": {
+      "type": "svg",
+      "bytes": 233,
+      "sha256": "450589028dab5550b7b3da1b7f561225081ba6bceddcdc0e0ee09f4031be6009",
+      "view_box": [
+        0,
+        0,
+        28,
+        18
+      ]
+    },
+    "BarlowCondensed-Regular.ttf": {
+      "type": "font",
+      "bytes": 102480,
+      "sha256": "583cec5da3b84bc4dc7c9c72e2a565c94d34e431518b19d7e250b7830ad5f996"
+    },
+    "BarlowCondensed-Medium.ttf": {
+      "type": "font",
+      "bytes": 103360,
+      "sha256": "262bd143292ce479ee0cd09a42b47ab173fca8e9c6eb5ed0b5c8a845bc371d17"
+    },
+    "OFL.txt": {
+      "type": "licence",
+      "bytes": 4377,
+      "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f"
+    }
+  },
+  "external_resources": {
+    "knob_main": {
+      "id": "knob_main",
+      "external": true,
+      "proof_inputs": "../proof-inputs/",
+      "densities": {
+        "2": "knob_main_2x.png",
+        "1": "knob_main_1x.png"
+      },
+      "frame_count": 129,
+      "grid": [
+        13,
+        10
+      ],
+      "cell_px": {
+        "2": [
+          192,
+          192
+        ],
+        "1": [
+          96,
+          96
+        ]
+      },
+      "file_checksums": {
+        "knob_main_2x.png": "b2ebb0684f6b6180483a82982fbc9e879d4340c11efe9ec9d2a0bfbadc36ac5c",
+        "knob_main_1x.png": "e4b5d6943345389ecae7053bdf0afa95ad344dbc2024fd2906b4a0e4de7812ad"
+      }
+    },
+    "knob_main_shadow": {
+      "id": "knob_main_shadow",
+      "external": true,
+      "proof_inputs": "../proof-inputs/",
+      "densities": {
+        "2": "knob_main_shadow_2x.png",
+        "1": "knob_main_shadow_1x.png"
+      },
+      "frame_count": 1,
+      "grid": [
+        1,
+        1
+      ],
+      "cell_px": {
+        "2": [
+          192,
+          192
+        ],
+        "1": [
+          96,
+          96
+        ]
+      },
+      "file_checksums": {
+        "knob_main_shadow_2x.png": "00b1f35aaea5587dcd724d1203cf143b05b7ee5e42167fdb2d08ab1384b8956b",
+        "knob_main_shadow_1x.png": "b9512a869e554eaebef6e8dc240ae367277ce75af4eb67f124c18c40cda101db"
+      }
+    },
+    "knob_secondary": {
+      "id": "knob_secondary",
+      "external": true,
+      "proof_inputs": "../proof-inputs/",
+      "densities": {
+        "2": "knob_secondary_2x.png",
+        "1": "knob_secondary_1x.png"
+      },
+      "frame_count": 129,
+      "grid": [
+        13,
+        10
+      ],
+      "cell_px": {
+        "2": [
+          192,
+          192
+        ],
+        "1": [
+          96,
+          96
+        ]
+      },
+      "file_checksums": {
+        "knob_secondary_2x.png": "59999b0006043517b8f82b110f50a7f40374642a7756bacf63dac1d2fe497d8d",
+        "knob_secondary_1x.png": "530a3c280a6b97bcaef9f44791fdb58a8507c9f32989e8c69ea541b701fa29f8"
+      }
+    },
+    "knob_secondary_shadow": {
+      "id": "knob_secondary_shadow",
+      "external": true,
+      "proof_inputs": "../proof-inputs/",
+      "densities": {
+        "2": "knob_secondary_shadow_2x.png",
+        "1": "knob_secondary_shadow_1x.png"
+      },
+      "frame_count": 129,
+      "grid": [
+        13,
+        10
+      ],
+      "cell_px": {
+        "2": [
+          192,
+          192
+        ],
+        "1": [
+          96,
+          96
+        ]
+      },
+      "file_checksums": {
+        "knob_secondary_shadow_2x.png": "bf63805647f918c9f866379cc609b04253fcf427950afde51dbb28d883289eec",
+        "knob_secondary_shadow_1x.png": "48ef66c3f8f1a1ab69312e138e9dce000f8c4f89a627f2a0e939d4395cbc5d3b"
+      }
+    },
+    "switch_recessed": {
+      "id": "switch_recessed",
+      "external": true,
+      "proof_inputs": "../proof-inputs/",
+      "densities": {
+        "2": "switch_recessed_2x.png",
+        "1": "switch_recessed_1x.png"
+      },
+      "frame_count": 9,
+      "grid": [
+        3,
+        3
+      ],
+      "cell_px": {
+        "2": [
+          128,
+          128
+        ],
+        "1": [
+          64,
+          64
+        ]
+      },
+      "file_checksums": {
+        "switch_recessed_2x.png": "a70c06cbd83bf988aac1fc78a48137aaec7f706edb1534e134c47488bdbc238a",
+        "switch_recessed_1x.png": "d27805d6313b76a0f617b6fa5d620bf0062dba7167f304542d09c7b230e9032d"
+      }
+    },
+    "switch_recessed_shadow": {
+      "id": "switch_recessed_shadow",
+      "external": true,
+      "proof_inputs": "../proof-inputs/",
+      "densities": {
+        "2": "switch_recessed_shadow_2x.png",
+        "1": "switch_recessed_shadow_1x.png"
+      },
+      "frame_count": 9,
+      "grid": [
+        3,
+        3
+      ],
+      "cell_px": {
+        "2": [
+          128,
+          128
+        ],
+        "1": [
+          64,
+          64
+        ]
+      },
+      "file_checksums": {
+        "switch_recessed_shadow_2x.png": "b8e31571b7d6aac731ae673d0ca6b3413922867d1ed00832bf45a42fcf1f0dff",
+        "switch_recessed_shadow_1x.png": "3273ff05974adfde6cc5c48d27a675b47def470bd80a0db715b51e9267df3902"
+      }
+    }
+  },
+  "exceptions": [
+    "Full-window panel_base has opaque canvas edges; transparent cell borders apply to sprites, not this background.",
+    "VU needle uses the explicit approved off-centre pivot; other sprite pivots are centred.",
+    "Required font filenames and OFL.txt retain their prescribed case.",
+    "Previously installed controls are unchanged proof-input copies, not new runtime files."
+  ],
+  "blend_order": "Panel base, then layout.scenes ordered operations: real shadow before control, registered display groups, live legends/captions; popover is an explicit top overlay.",
+  "registered_groups": {
+    "tube": [
+      "tube_base",
+      "tube_glow"
+    ],
+    "vu": [
+      "vu_housing_on",
+      "vu_housing_off",
+      "vu_print",
+      "vu_needle",
+      "vu_glass",
+      "vu_window_mask"
+    ],
+    "saturation_led": [
+      "saturation_led_unlit",
+      "saturation_led_green",
+      "saturation_led_orange",
+      "saturation_led_red"
+    ],
+    "meter_segment": [
+      "meter_segment_unlit",
+      "meter_segment_green",
+      "meter_segment_yellow",
+      "meter_segment_red"
+    ]
+  },
+  "vu_needle": {
+    "pivot_logical": [
+      112,
+      122.125
+    ],
+    "rest_angle_clockwise_from_up": -57,
+    "rest_label": "-20",
+    "clip_alpha_resource": "vu_window_mask"
+  },
+  "blender_version": "5.2.3 LTS",
+  "blender_build_hash": "e13b728c6880",
+  "colour_pipeline": {
+    "view": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure": 0.15000000596046448,
+    "gamma": 1.0
+  },
+  "new_runtime_bytes_excluding_json": 5805074,
+  "new_runtime_budget_bytes": 25000000,
+  "proof_inputs_excluded_from_runtime_budget": true
+}

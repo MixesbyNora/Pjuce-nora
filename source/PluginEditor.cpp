@@ -1,7 +1,7 @@
 #include "PluginEditor.h"
 
 PluginEditor::PluginEditor (PluginProcessor& processorToUse, Edition edition)
-    : AudioProcessorEditor (processorToUse), processorRef (processorToUse), devTools (edition == Edition::dev), frontPanel (processorToUse), parameterEditor (processorToUse),
+    : AudioProcessorEditor (processorToUse), devTools (edition == Edition::dev), frontPanel (processorToUse), parameterEditor (processorToUse),
       voicingPanel (processorToUse.getTransformerVoicing(), [&processorToUse] { return processorToUse.exportTransformerVoicing(); }),
       inputVoicingPanel (processorToUse.getInputTransformerVoicing(), [&processorToUse] { return processorToUse.exportTransformerVoicing (true); },
           "Input Transformer Voicing", "inputTransformerVoicingPanel", ModuleSpike::vtb9046LineInputC(), "VTB9046 line input"),
@@ -16,20 +16,10 @@ PluginEditor::PluginEditor (PluginProcessor& processorToUse, Edition edition)
           "Air Tube Voicing", "airVoicingPanel", false)
 {
     addAndMakeVisible (frontPanel);
-    addAndMakeVisible (meter);
-    addAndMakeVisible (meter2);
-    meter.setComponentID ("grMeter1");
-    meter2.setComponentID ("grMeter2");
-    for (auto* p : processorToUse.getParameters())
-        if (auto* choice = dynamic_cast<juce::AudioParameterChoice*> (p); choice != nullptr && choice->paramID == CompressorParameters::channelModeId)
-            channelMode = choice;
-    addAndMakeVisible (inputMeter);
-    addAndMakeVisible (outputMeter);
     if (devTools)
         addDevTools();
     setResizable (false, false);
-    setSize (devTools ? 1136 : 816, 936);
-    updateMeters();
+    setSize (frontPanel.getWidth(), frontPanel.getHeight() + (devTools ? devBarHeight : 0));
     startTimerHz (30);
 }
 
@@ -46,7 +36,8 @@ void PluginEditor::addDevTools()
         frontPanel.setVisible (! showAll);
         allParameters.setButtonText (showAll ? "Front panel" : "All parameters");
     };
-    addAndMakeVisible (voicingPanel);
+    addChildComponent (workbenchBackdrop);
+    addChildComponent (voicingPanel);
     addChildComponent (inputVoicingPanel);
     addChildComponent (tubeVoicingPanel);
     addChildComponent (gainTubeVoicingPanel);
@@ -54,13 +45,8 @@ void PluginEditor::addDevTools()
     addChildComponent (unitVoicingPanel);
     addChildComponent (airVoicingPanel);
     addAndMakeVisible (voicingToggle);
-    addAndMakeVisible (inputStage);
-    addAndMakeVisible (outputStage);
-    addAndMakeVisible (tubeStage);
-    addAndMakeVisible (gainTubeStage);
-    addAndMakeVisible (detectorStage);
-    addAndMakeVisible (unitStage);
-    addAndMakeVisible (airStage);
+    for (auto* button : { &inputStage, &outputStage, &tubeStage, &gainTubeStage, &detectorStage, &unitStage, &airStage })
+        addChildComponent (button);
     inputStage.setComponentID ("voicingStageInput");
     outputStage.setComponentID ("voicingStageOutput");
     tubeStage.setComponentID ("voicingStageTube");
@@ -82,15 +68,7 @@ void PluginEditor::addDevTools()
     airStage.onClick = [this] { showStage (Stage::air); };
     outputStage.setToggleState (true, juce::dontSendNotification);
     voicingToggle.setComponentID ("voicingToggle");
-    voicingToggle.onClick = [this]
-    {
-        const auto show = ! voicingVisible();
-        updateStageVisibility (show);
-        for (auto* button : { &inputStage, &outputStage, &tubeStage, &gainTubeStage, &detectorStage, &unitStage, &airStage })
-            button->setVisible (show);
-        voicingToggle.setButtonText (show ? "Hide voicing" : "Show voicing");
-        setSize (show ? 1136 : 816, 936);
-    };
+    voicingToggle.onClick = [this] { showWorkbench (! voicingVisible()); };
 }
 
 PluginEditor::~PluginEditor()
@@ -109,6 +87,16 @@ void PluginEditor::updateStageVisibility (bool show)
     airVoicingPanel.setVisible (show && shownStage == Stage::air);
 }
 
+void PluginEditor::showWorkbench (bool show)
+{
+    updateStageVisibility (show);
+    for (auto* button : { &inputStage, &outputStage, &tubeStage, &gainTubeStage, &detectorStage, &unitStage, &airStage })
+        button->setVisible (show);
+    voicingToggle.setButtonText (show ? "Hide voicing" : "Show voicing");
+    workbenchBackdrop.setVisible (show);
+    resized();
+}
+
 void PluginEditor::showStage (Stage stage)
 {
     shownStage = stage;
@@ -119,67 +107,44 @@ void PluginEditor::showStage (Stage stage)
     detectorStage.setToggleState (stage == Stage::detector, juce::dontSendNotification);
     unitStage.setToggleState (stage == Stage::unit, juce::dontSendNotification);
     airStage.setToggleState (stage == Stage::air, juce::dontSendNotification);
-    if (voicingVisible())
-    {
-        updateStageVisibility (true);
-        resized();
-    }
+    showWorkbench (true);
 }
 
 void PluginEditor::paint (juce::Graphics& graphics)
 {
-    graphics.fillAll (getLookAndFeel().findColour (juce::ResizableWindow::backgroundColourId));
-    graphics.setColour (juce::Colours::white);
-    graphics.setFont (juce::FontOptions (18.0f));
-    graphics.drawText ("Lumiere", 16, 12, 432, 28, juce::Justification::centredLeft);
+    graphics.fillAll (juce::Colour (0xff141312));
 }
 
 void PluginEditor::resized()
 {
-    auto area = getLocalBounds().reduced (16);
-    auto bottom = area.removeFromBottom (160);
-    inputMeter.setBounds (bottom.removeFromTop (78));
-    bottom.removeFromTop (4);
-    outputMeter.setBounds (bottom);
-    area.removeFromBottom (16);
-    if (voicingVisible())
+    frontPanel.setTopLeftPosition (0, 0);
+    parameterEditor.setBounds (frontPanel.getBounds());
+    if (! devTools)
+        return;
+
+    auto bar = getLocalBounds().removeFromBottom (devBarHeight).reduced (8, 6);
+    allParameters.setComponentID ("allParametersToggle");
+    allParameters.setBounds (bar.removeFromLeft (140));
+    bar.removeFromLeft (8);
+    voicingToggle.setBounds (bar.removeFromLeft (120));
+    bar.removeFromLeft (16);
+    // Signal-path parts in order, then the control side and the unit.
+    for (auto* button : { &inputStage, &gainTubeStage, &airStage, &tubeStage, &outputStage, &detectorStage, &unitStage })
     {
-        auto panel = area.removeFromRight (300);
-        panel.removeFromTop (32);
-        // Signal-path parts in order, then the control side and the unit, in rows of three.
-        const std::array<juce::Button*, 7> order { &inputStage, &gainTubeStage, &airStage, &tubeStage, &outputStage, &detectorStage, &unitStage };
-        for (std::size_t i = 0; i < order.size(); i += 3)
-        {
-            auto stages = panel.removeFromTop (24);
-            const auto third = stages.getWidth() / 3;
-            for (std::size_t k = i; k < std::min (i + 3, order.size()); ++k)
-                order[k]->setBounds (stages.removeFromLeft (third).reduced (2, 0));
-            panel.removeFromTop (4);
-        }
-        panel.removeFromTop (6);
-        voicingPanel.setBounds (panel);
-        inputVoicingPanel.setBounds (panel);
-        tubeVoicingPanel.setBounds (panel);
-        gainTubeVoicingPanel.setBounds (panel);
-        detectorVoicingPanel.setBounds (panel);
-        unitVoicingPanel.setBounds (panel);
-        airVoicingPanel.setBounds (panel);
-        area.removeFromRight (20);
+        button->setBounds (bar.removeFromLeft (104));
+        bar.removeFromLeft (4);
     }
-    voicingToggle.setBounds (getWidth() - 316, 18, voicingVisible() ? 300 : 148, 24);
-    meter2.setBounds (area.removeFromRight (160));
-    area.removeFromRight (16);
-    meter.setBounds (area.removeFromRight (160));
-    area.removeFromRight (16);
-    area.removeFromTop (32);
-    parameterEditor.setBounds (area);
-    frontPanel.setBounds (area);
-    allParameters.setBounds (area.getRight() - 148, 18, 148, 24);
+
+    const auto workbench = frontPanel.getBounds().removeFromRight (workbenchWidth);
+    workbenchBackdrop.setBounds (workbench);
+    for (auto* panel : std::initializer_list<juce::Component*> { &voicingPanel, &inputVoicingPanel, &tubeVoicingPanel, &gainTubeVoicingPanel,
+             &detectorVoicingPanel, &unitVoicingPanel, &airVoicingPanel })
+        panel->setBounds (workbench.reduced (10));
 }
 
 void PluginEditor::timerCallback()
 {
-    if (devTools)
+    if (devTools && voicingVisible())
     {
         voicingPanel.refresh();
         inputVoicingPanel.refresh();
@@ -189,20 +154,4 @@ void PluginEditor::timerCallback()
         unitVoicingPanel.refresh();
         airVoicingPanel.refresh();
     }
-    updateMeters();
-    const auto peaks = processorRef.readLevelPeaks();
-    inputMeter.setLevelsDb (juce::Decibels::gainToDecibels (peaks.inL, -60.0f),
-        juce::Decibels::gainToDecibels (peaks.inR, -60.0f));
-    outputMeter.setLevelsDb (juce::Decibels::gainToDecibels (peaks.outL, -60.0f),
-        juce::Decibels::gainToDecibels (peaks.outR, -60.0f));
-}
-
-void PluginEditor::updateMeters()
-{
-    const auto midSide = channelMode != nullptr && CompressorParameters::isMidSide (channelMode->getIndex());
-    meter.setChannelName (midSide ? "Mid" : "Left");
-    meter2.setChannelName (midSide ? "Side" : "Right");
-    frontPanel.setChannelNames (midSide ? "Mid" : "Left", midSide ? "Side" : "Right");
-    meter.setGainReductionDb (processorRef.getGainReductionDb (0));
-    meter2.setGainReductionDb (processorRef.getGainReductionDb (1));
 }

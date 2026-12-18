@@ -1,5 +1,5 @@
 #include <PluginProcessor.h>
-#include <GainReductionMeter.h>
+#include <FrontPanel.h>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <functional>
@@ -338,20 +338,16 @@ TEST_CASE ("Each channel has its own gain reduction meter, named by the mode", "
     CHECK (processor.getGainReductionDb (0) > 4.0f);
     CHECK (processor.getGainReductionDb (1) < 0.01f);
     CHECK (processor.getGainReductionDb() == Catch::Approx (processor.getGainReductionDb (0)));
-    // The editor shows both, titled Left/Right, or Mid/Side in an M/S mode.
-    std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
-    auto* first = dynamic_cast<GainReductionMeter*> (editor->findChildWithID ("grMeter1"));
-    auto* second = dynamic_cast<GainReductionMeter*> (editor->findChildWithID ("grMeter2"));
-    REQUIRE (first != nullptr);
-    REQUIRE (second != nullptr);
-    CHECK (first->isVisible());
-    CHECK (second->isVisible());
-    CHECK (editor->getLocalBounds().contains (second->getBounds()));
-    CHECK_FALSE (first->getBounds().intersects (second->getBounds()));
-    CHECK (first->getChannelName() == "Left");
-    CHECK (second->getChannelName() == "Right");
+    // The front panel shows each channel's own: its tube glows with its gain
+    // reduction, and the channels are named L/R, or M/S in an M/S mode.
+    FrontPanel panel (processor);
+    panel.updateDisplays();
+    CHECK (panel.tube (0).getGlow() > 0.3f);
+    CHECK (panel.tube (1).getGlow() == Catch::Approx (0.0f));
+    CHECK (panel.channelName (0) == "L");
+    CHECK (panel.channelName (1) == "R");
     set (processor, "channelMode", 4.0f);
-    juce::MessageManager::getInstance()->runDispatchLoopUntil (200);
-    CHECK (first->getChannelName() == "Mid");
-    CHECK (second->getChannelName() == "Side");
+    panel.updateDisplays();
+    CHECK (panel.channelName (0) == "M");
+    CHECK (panel.channelName (1) == "S");
 }

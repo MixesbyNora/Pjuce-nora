@@ -184,10 +184,10 @@ set(SourceFiles
     source/TransformerVoicingState.h
     source/TransformerVoicingPanel.h
     source/TransformerVoicingPanel.cpp
-    source/AtlasArt.h
-    source/AtlasArt.cpp
-    source/AtlasControls.h
-    source/AtlasControls.cpp
+    source/PanelArt.h
+    source/PanelArt.cpp
+    source/PanelControls.h
+    source/PanelControls.cpp
     source/FrontPanel.h
     source/FrontPanel.cpp
     source/GainReductionMeter.h

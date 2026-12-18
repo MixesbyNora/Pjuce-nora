@@ -1,8 +1,6 @@
 #pragma once
 
 #include "FrontPanel.h"
-#include "GainReductionMeter.h"
-#include "StereoLevelMeter.h"
 #include "PluginProcessor.h"
 #include "TransformerVoicingPanel.h"
 
@@ -19,24 +17,27 @@ public:
     void paint (juce::Graphics& graphics) override;
     void resized() override;
 
+    // Dev's strip under the panel, holding All parameters and the workbench buttons.
+    static constexpr int devBarHeight = 36, workbenchWidth = 340;
+
 private:
     void timerCallback() override;
     void addDevTools();
 
-    PluginProcessor& processorRef;
     const bool devTools;
     FrontPanel frontPanel;
     // Every parameter, including those with no front-panel art yet.
     juce::GenericAudioProcessorEditor parameterEditor;
     juce::TextButton allParameters { "All parameters" };
-    // One gain-reduction meter per channel: Left/Right, or Mid/Side in M/S.
-    GainReductionMeter meter, meter2;
-    juce::AudioParameterChoice* channelMode = nullptr;
-    void updateMeters();
-    StereoLevelMeter inputMeter { "IN" }, outputMeter { "OUT" };
+    // An opaque backing for the workbench, which opens over the panel's right side.
+    struct Backdrop : juce::Component
+    {
+        void paint (juce::Graphics& g) override { g.fillAll (juce::Colour (0xff1d1b19)); }
+    } workbenchBackdrop;
     // Which stage the workbench shows: VTB9046 input, VTB1148 output or the 12BH7 output tube.
     enum class Stage { input, output, tube, gainTube, detector, unit, air };
     void showStage (Stage);
+    void showWorkbench (bool);
     void updateStageVisibility (bool show);
     bool voicingVisible() const noexcept
     {
@@ -49,7 +50,7 @@ private:
     DetectorVoicingPanel detectorVoicingPanel;
     UnitVoicingPanel unitVoicingPanel;
     AirVoicingPanel airVoicingPanel;
-    juce::TextButton voicingToggle { "Hide voicing" };
+    juce::TextButton voicingToggle { "Show voicing" };
     juce::TextButton inputStage { "Input xfmr" }, outputStage { "Output xfmr" }, tubeStage { "Output tube" }, gainTubeStage { "Gain tube" },
         detectorStage { "Detector" }, unitStage { "Unit" }, airStage { "Air tube" };
     Stage shownStage = Stage::output;

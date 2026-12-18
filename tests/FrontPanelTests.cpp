@@ -1,50 +1,69 @@
 #include "helpers/test_helpers.h"
-#include <AtlasArt.h>
 #include <BaParameters.h>
+#include <CompressorParameters.h>
 #include <FrontPanel.h>
-#include <PluginProcessor.h>
+#include <PanelArt.h>
 #include <PluginEditor.h>
+#include <PluginProcessor.h>
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-using AtlasArt::Control;
-
-TEST_CASE ("Atlas frames map onto the rendered cells", "[frontpanel]")
+namespace
 {
-    CHECK (AtlasArt::frameForProportion (0.0, 129) == 0);
-    CHECK (AtlasArt::frameForProportion (0.5, 129) == 64);
-    CHECK (AtlasArt::frameForProportion (1.0, 129) == 128);
-    CHECK (AtlasArt::frameForProportion (-1.0, 129) == 0);
-    CHECK (AtlasArt::frameForProportion (2.0, 129) == 128);
-
-    CHECK (AtlasArt::knobLayout.rows() == 10);
-    CHECK (AtlasArt::switchLayout.rows() == 3);
-    CHECK (AtlasArt::cellBounds (AtlasArt::knobLayout, 0, 2) == juce::Rectangle<int> (0, 0, 192, 192));
-    CHECK (AtlasArt::cellBounds (AtlasArt::knobLayout, 14, 2) == juce::Rectangle<int> (192, 192, 192, 192));
-    CHECK (AtlasArt::cellBounds (AtlasArt::knobLayout, 128, 1) == juce::Rectangle<int> (1056, 864, 96, 96));
-    CHECK (AtlasArt::cellBounds (AtlasArt::switchLayout, 8, 2) == juce::Rectangle<int> (256, 256, 128, 128));
+juce::RangedAudioParameter* parameter (PluginProcessor& processor, const juce::String& id)
+{
+    for (auto* p : processor.getParameters())
+        if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (p); ranged != nullptr && ranged->paramID == id)
+            return ranged;
+    return nullptr;
 }
 
-TEST_CASE ("Every embedded atlas matches its layout", "[frontpanel]")
+void set (PluginProcessor& processor, const juce::String& id, float value)
+{
+    auto* p = parameter (processor, id);
+    REQUIRE (p != nullptr);
+    p->setValueNotifyingHost (p->convertTo0to1 (value));
+}
+
+float get (PluginProcessor& processor, const juce::String& id)
+{
+    auto* p = parameter (processor, id);
+    REQUIRE (p != nullptr);
+    return p->convertFrom0to1 (p->getValue());
+}
+
+FrontPanel* findPanel (juce::Component& editor)
+{
+    for (auto* child : editor.getChildren())
+        if (auto* panel = dynamic_cast<FrontPanel*> (child))
+            return panel;
+    return nullptr;
+}
+}
+
+TEST_CASE ("The panel art and layout load, and every image the layout draws exists", "[frontpanel]")
 {
     juce::ScopedJuceInitialiser_GUI gui;
-    juce::SharedResourcePointer<AtlasArt::Library> art;
-    for (const auto density : { 1, 2 })
-    {
-        for (const auto control : { Control::mainKnob, Control::secondaryKnob })
+    juce::SharedResourcePointer<PanelArt::Library> art;
+    CHECK (art->canvas() == juce::Point<int> (1320, 672));
+    REQUIRE (art->scene().size() > 600);
+    for (const auto& op : art->scene())
+        if (op.kind == PanelArt::Op::Kind::image)
         {
-            const auto image = art->control (control, density);
-            CHECK (image.getWidth() == 13 * 96 * density);
-            CHECK (image.getHeight() == 10 * 96 * density);
+            const auto* resource = art->resource (op.resource);
+            REQUIRE (resource != nullptr);
+            CHECK (op.frame < resource->frameCount);
+            for (int density = 1; density <= 2; ++density)
+            {
+                const auto& image = art->image (*resource, density);
+                const auto cell = resource->cellPixels[static_cast<std::size_t> (density - 1)];
+                CHECK (image.getWidth() >= cell.x * std::min (resource->columns, resource->frameCount));
+                CHECK (cell.x == juce::roundToInt (resource->logicalCell.x) * density);
+            }
         }
-        CHECK (art->shadow (Control::mainKnob, density).getWidth() == 96 * density);
-        CHECK (art->shadow (Control::mainKnob, density).getHeight() == 96 * density);
-        CHECK (art->shadow (Control::secondaryKnob, density).getWidth() == 13 * 96 * density);
-        for (const auto& image : { art->control (Control::recessedSwitch, density), art->shadow (Control::recessedSwitch, density) })
-        {
-            CHECK (image.getWidth() == 3 * 64 * density);
-            CHECK (image.getHeight() == 3 * 64 * density);
-        }
-    }
+    CHECK (PanelArt::Library::frameForDegrees (-135.0f) == 0);
+    CHECK (PanelArt::Library::frameForDegrees (0.0f) == 64);
+    CHECK (PanelArt::Library::frameForDegrees (135.0f) == 128);
 }
 
 TEST_CASE ("The panel keeps the decoded art between paints", "[frontpanel]")
@@ -54,98 +73,234 @@ TEST_CASE ("The panel keeps the decoded art between paints", "[frontpanel]")
     FrontPanel panel (processor);
     const auto decoded = []
     {
-        juce::SharedResourcePointer<AtlasArt::Library> art;
-        return art->control (Control::mainKnob, 1);
+        juce::SharedResourcePointer<PanelArt::Library> art;
+        return art->image (*art->resource ("knob_main"), 1);
     };
     const auto first = decoded();
     CHECK (decoded().getPixelData() == first.getPixelData());
 }
 
-TEST_CASE ("Front panel controls drive the parameters", "[frontpanel]")
+TEST_CASE ("At the plugin's defaults every control shows its approved default frame", "[frontpanel]")
 {
     juce::ScopedJuceInitialiser_GUI gui;
     PluginProcessor processor;
     FrontPanel panel (processor);
-    panel.setBounds (0, 0, 432, 696);
-
-    const auto parameter = [&processor] (const juce::String& id) -> juce::RangedAudioParameter*
-    {
-        for (auto* p : processor.getParameters())
-            if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (p); ranged != nullptr && ranged->paramID == id)
-                return ranged;
-        return nullptr;
-    };
-
-    SECTION ("everything fits, without overlapping its neighbours")
-    {
-        REQUIRE (panel.getKnobs().size() == 16);
-        REQUIRE (panel.getSwitches().size() == 8);
-        for (auto* knob : panel.getKnobs())
+    CHECK (panel.getWidth() == 1320);
+    CHECK (panel.getHeight() == 672);
+    juce::SharedResourcePointer<PanelArt::Library> art;
+    int checked = 0;
+    if (const auto* fixture = art->layout()["default_fixture"].getArray())
+        for (const auto& entry : *fixture)
         {
-            CHECK (panel.getLocalBounds().contains (knob->getBounds()));
-            for (auto* other : panel.getKnobs())
-                CHECK ((knob == other || ! knob->getBounds().intersects (other->getBounds())));
-        }
-        for (auto* lever : panel.getSwitches())
-        {
-            CHECK (panel.getLocalBounds().contains (lever->getBounds()));
-            for (auto* other : panel.getSwitches())
-                CHECK ((lever == other || ! lever->getBounds().intersects (other->getBounds())));
-        }
-    }
-
-    SECTION ("a knob follows its parameter across the whole travel")
-    {
-        auto* threshold = parameter ("threshold");
-        REQUIRE (threshold != nullptr);
-        AtlasKnob* knob = nullptr;
-        for (auto* candidate : panel.getKnobs())
-            if (candidate->getTitle() == "Threshold")
+            const auto id = entry["id"].toString();
+            if (entry.hasProperty ("frame"))
             {
-                knob = candidate;
-                break;
+                auto* knob = panel.findKnob (id);
+                REQUIRE (knob != nullptr);
+                CAPTURE (id);
+                CHECK (knob->currentFrame() == static_cast<int> (entry["frame"]));
+                ++checked;
             }
+            else
+                CHECK (panel.findToggle (id) != nullptr);
+        }
+    CHECK (checked == 24);
+    // Stage switches are down in circuit, GR is the meter's first view.
+    CHECK (panel.findToggle ("xfrmOut")->currentFrame() == 8);
+    CHECK (panel.findToggle ("meterGr1")->currentFrame() == 0);
+    CHECK (panel.findToggle ("meterIn1")->currentFrame() == 8);
+    CHECK (panel.channelName (0) == "L");
+    CHECK_FALSE (panel.stereoLinkActive());
+}
+
+TEST_CASE ("Knobs read the printed scales and drive their parameters", "[frontpanel]")
+{
+    juce::ScopedJuceInitialiser_GUI gui;
+    PluginProcessor processor;
+    FrontPanel panel (processor);
+
+    SECTION ("Threshold's 0 to 10 face, clockwise compressing more")
+    {
+        auto* knob = panel.findKnob ("threshold");
         REQUIRE (knob != nullptr);
-        threshold->setValueNotifyingHost (0.0f);
-        juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
-        CHECK (knob->currentFrame() == 0);
-        threshold->setValueNotifyingHost (0.5f);
-        juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
-        CHECK (knob->currentFrame() == 64);
-        CHECK (knob->getTextFromValue (knob->getValue()) == "-20.00 dB");
-        threshold->setValueNotifyingHost (1.0f);
-        juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
-        CHECK (knob->currentFrame() == 128);
+        knob->setValue (1.0, juce::sendNotificationSync);
+        CHECK (get (processor, "threshold") == Catch::Approx (-40.0f).margin (0.01f));
+        knob->setValue (0.0, juce::sendNotificationSync);
+        CHECK (get (processor, "threshold") == Catch::Approx (0.0f).margin (0.01f));
+        set (processor, "threshold", -20.0f);
+        CHECK (knob->getValue() == Catch::Approx (0.5).margin (0.001));
     }
 
-    SECTION ("a stage switch is up in circuit and down when out")
+    SECTION ("Release's log scale lands on its printed values")
     {
-        auto* out = parameter (BaParameters::xfrmOut.id);
-        REQUIRE (out != nullptr);
-        AtlasSwitch* lever = nullptr;
-        for (auto* candidate : panel.getSwitches())
-            if (candidate->getTitle() == "Out Xfrm")
-                lever = candidate;
-        REQUIRE (lever != nullptr);
-        CHECK (lever->restingFrame() == AtlasArt::switchUpFrame);
-        CHECK (lever->currentFrame() == AtlasArt::switchUpFrame);
-        lever->setToggleState (true, juce::sendNotificationSync);
-        CHECK (out->getValue() > 0.5f);
-        CHECK (lever->restingFrame() == AtlasArt::switchDownFrame);
-        juce::MessageManager::getInstance()->runDispatchLoopUntil (200);
-        CHECK (lever->currentFrame() == AtlasArt::switchDownFrame);
+        auto* knob = panel.findKnob ("release");
+        REQUIRE (knob != nullptr);
+        // 500 ms is printed at +27 degrees.
+        knob->setValue ((27.0 + 135.0) / 270.0, juce::sendNotificationSync);
+        CHECK (get (processor, "release") == Catch::Approx (500.0f).margin (1.0f));
+        set (processor, "release", 1000.0f);
+        CHECK (knob->currentFrame() == PanelArt::Library::frameForDegrees (81.0f));
     }
 
-    SECTION ("a link switch is up when on")
+    SECTION ("Detented controls step through their choices")
     {
-        for (auto* candidate : panel.getSwitches())
-            if (candidate->getTitle() == "IO Link")
-            {
-                CHECK (candidate->restingFrame() == AtlasArt::switchDownFrame);
-                candidate->setToggleState (true, juce::sendNotificationSync);
-                CHECK (candidate->restingFrame() == AtlasArt::switchUpFrame);
-            }
+        auto* mode = panel.findKnob ("channelMode");
+        REQUIRE (mode != nullptr);
+        set (processor, "channelMode", 4.0f);
+        CHECK (mode->currentFrame() == 102);
+        mode->setValue (0.4, juce::sendNotificationSync);
+        CHECK (get (processor, "channelMode") == Catch::Approx (2.0f));
+        panel.updateDisplays();
+        CHECK (panel.stereoLinkActive());
+        auto* filter = panel.findKnob ("scFilter2");
+        REQUIRE (filter != nullptr);
+        set (processor, CompressorParameters::scFilter2Id, 6.0f);
+        CHECK (filter->currentFrame() == 128);
     }
+
+    SECTION ("Per-channel Calibration has its own trim")
+    {
+        set (processor, CompressorParameters::controlLinkId, 0.0f);
+        auto* trim = panel.findKnob ("calibration2");
+        REQUIRE (trim != nullptr);
+        trim->setValue (1.0, juce::sendNotificationSync);
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (100);
+        CHECK (get (processor, "calibration2") == Catch::Approx (24.0f));
+        CHECK (get (processor, "calibration") == Catch::Approx (0.0f).margin (1.0e-4));
+    }
+
+    SECTION ("Controls without processing yet keep their position in the session")
+    {
+        auto* mix = panel.findKnob ("tubeMix");
+        REQUIRE (mix != nullptr);
+        CHECK (mix->getValue() == Catch::Approx (1.0));
+        mix->setValue (0.25, juce::sendNotificationSync);
+        juce::MemoryBlock block;
+        processor.getStateInformation (block);
+        PluginProcessor restored;
+        restored.setStateInformation (block.getData(), static_cast<int> (block.getSize()));
+        FrontPanel restoredPanel (restored);
+        CHECK (restoredPanel.findKnob ("tubeMix")->getValue() == Catch::Approx (0.25));
+    }
+}
+
+TEST_CASE ("Switches and the top bar drive the plugin", "[frontpanel]")
+{
+    juce::ScopedJuceInitialiser_GUI gui;
+    PluginProcessor processor;
+    FrontPanel panel (processor);
+
+    SECTION ("Stage switches go up when the stage is out")
+    {
+        auto* tube = panel.findToggle ("outputTubeOut");
+        REQUIRE (tube != nullptr);
+        tube->setToggleState (true, juce::sendNotificationSync);
+        CHECK (get (processor, BaParameters::outputTubeOut.id) > 0.5f);
+        CHECK (tube->restingFrame() == 0);
+    }
+
+    SECTION ("One meter view at a time, saved with the session")
+    {
+        panel.findToggle ("meterOut2")->triggerClick();
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
+        CHECK (panel.meterSource (1) == 2);
+        CHECK (panel.findToggle ("meterOut2")->getToggleState());
+        CHECK_FALSE (panel.findToggle ("meterGr2")->getToggleState());
+        CHECK (panel.meterSource (0) == 0);
+        juce::MemoryBlock block;
+        processor.getStateInformation (block);
+        PluginProcessor restored;
+        restored.setStateInformation (block.getData(), static_cast<int> (block.getSize()));
+        FrontPanel restoredPanel (restored);
+        CHECK (restoredPanel.meterSource (1) == 2);
+    }
+
+    SECTION ("Top-bar buttons")
+    {
+        panel.findButton ("monitor2")->triggerClick();
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
+        CHECK (get (processor, BaParameters::monitorId) == Catch::Approx (2.0f));
+        CHECK (panel.findButton ("monitor2")->isLit());
+        CHECK_FALSE (panel.findButton ("monitor0")->isLit());
+
+        CHECK (panel.findButton ("bypass")->isLit());
+        panel.findButton ("bypass")->triggerClick();
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
+        CHECK (get (processor, BaParameters::bypass.id) > 0.5f);
+        CHECK_FALSE (panel.findButton ("bypass")->isLit());
+
+        panel.findButton ("controlLink")->triggerClick();
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
+        CHECK (get (processor, CompressorParameters::controlLinkId) < 0.5f);
+    }
+
+    SECTION ("IN opens a popover with its own knob")
+    {
+        CHECK (panel.openPopover() == nullptr);
+        panel.findButton ("inGain")->triggerClick();
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
+        auto* popover = panel.openPopover();
+        REQUIRE (popover != nullptr);
+        CHECK (panel.getLocalBounds().contains (popover->getBounds()));
+        CHECK (panel.findButton ("inGain")->isLit());
+        auto* knob = dynamic_cast<PanelKnob*> (popover->findChildWithID ("popoverKnob"));
+        REQUIRE (knob != nullptr);
+        knob->setValue (0.75, juce::sendNotificationSync);
+        CHECK (get (processor, BaParameters::inGain.id) == Catch::Approx (12.0f).margin (0.1f));
+        panel.findButton ("inGain")->triggerClick();
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
+        CHECK (panel.openPopover() == nullptr);
+    }
+}
+
+TEST_CASE ("The displays follow gain reduction, levels and the channel mode", "[frontpanel]")
+{
+    juce::ScopedJuceInitialiser_GUI gui;
+    PluginProcessor processor;
+    set (processor, "channelMode", 1.0f); // L/R Unlinked, so only the left compresses.
+    set (processor, "threshold", -30.0f);
+    processor.prepareToPlay (48000.0, 512);
+    juce::MidiBuffer midi;
+    for (int block = 0; block < 94; ++block)
+    {
+        juce::AudioBuffer<float> b (2, 512);
+        for (int n = 0; n < 512; ++n)
+        {
+            b.setSample (0, n, 0.5f * static_cast<float> (std::sin (2.0 * juce::MathConstants<double>::pi * 1000.0 * (block * 512 + n) / 48000.0)));
+            b.setSample (1, n, 0.0f);
+        }
+        processor.processBlock (b, midi);
+    }
+    FrontPanel panel (processor);
+    for (int i = 0; i < 20; ++i)
+    {
+        panel.updateDisplays();
+        juce::Thread::sleep (20);
+    }
+    CHECK (panel.tube (0).getGlow() > 0.2f);
+    CHECK (panel.tube (1).getGlow() == Catch::Approx (0.0f));
+    // GR view: the left needle has moved down from 0 VU, toward the stop.
+    CHECK (panel.vu (0).needleDegrees() < 35.0f);
+    CHECK (panel.vu (1).needleDegrees() == Catch::Approx (35.0f).margin (0.5f));
+
+    set (processor, "channelMode", 4.0f);
+    panel.updateDisplays();
+    CHECK (panel.channelName (0) == "M");
+    CHECK (panel.channelName (1) == "S");
+}
+
+TEST_CASE ("A full repaint of the panel is quick", "[frontpanel]")
+{
+    juce::ScopedJuceInitialiser_GUI gui;
+    PluginProcessor processor;
+    FrontPanel panel (processor);
+    (void) panel.createComponentSnapshot (panel.getLocalBounds(), true, 2.0f); // Decodes the art.
+    const auto start = juce::Time::getMillisecondCounterHiRes();
+    for (int i = 0; i < 5; ++i)
+        (void) panel.createComponentSnapshot (panel.getLocalBounds(), true, 2.0f);
+    const auto perPaint = (juce::Time::getMillisecondCounterHiRes() - start) / 5.0;
+    CAPTURE (perPaint);
+    CHECK (perPaint < 250.0);
 }
 
 TEST_CASE ("Editor shows the front panel, with every parameter one click away", "[frontpanel]")
@@ -153,25 +308,22 @@ TEST_CASE ("Editor shows the front panel, with every parameter one click away", 
     juce::ScopedJuceInitialiser_GUI gui;
     PluginProcessor processor;
     std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
-    FrontPanel* panel = nullptr;
+    auto* panel = findPanel (*editor);
     juce::GenericAudioProcessorEditor* all = nullptr;
-    juce::Button* toggle = nullptr;
     for (auto* child : editor->getChildren())
-    {
-        if (auto* found = dynamic_cast<FrontPanel*> (child))
-            panel = found;
         if (auto* found = dynamic_cast<juce::GenericAudioProcessorEditor*> (child))
             all = found;
-        if (child->getComponentID() == "allParametersToggle")
-            toggle = dynamic_cast<juce::Button*> (child);
-    }
+    auto* toggle = dynamic_cast<juce::Button*> (editor->findChildWithID ("allParametersToggle"));
     REQUIRE (panel != nullptr);
     REQUIRE (all != nullptr);
     REQUIRE (toggle != nullptr);
+    CHECK_FALSE (editor->isResizable());
+    CHECK (editor->getWidth() == 1320);
+    CHECK (editor->getHeight() == 672 + PluginEditor::devBarHeight);
     CHECK (panel->isVisible());
     CHECK_FALSE (all->isVisible());
-    CHECK (panel->getWidth() == 432);
-    CHECK (panel->getHeight() >= 660);
+    CHECK (all->getBounds() == panel->getBounds());
+    CHECK_FALSE (toggle->getBounds().intersects (panel->getBounds()));
     toggle->triggerClick();
     juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
     CHECK_FALSE (panel->isVisible());
@@ -183,10 +335,10 @@ TEST_CASE ("The product editor is only the finished GUI", "[frontpanel]")
     juce::ScopedJuceInitialiser_GUI gui;
     PluginProcessor processor;
     PluginEditor editor (processor, PluginEditor::Edition::product);
-    CHECK (editor.getWidth() == 816);
+    CHECK (editor.getWidth() == 1320);
+    CHECK (editor.getHeight() == 672);
     for (auto* id : { "allParametersToggle", "voicingToggle", "voicingStageOutput", "transformerVoicingPanel" })
         CHECK (editor.findChildWithID (id) == nullptr);
-
     auto panels = 0;
     for (auto* child : editor.getChildren())
     {
@@ -195,6 +347,4 @@ TEST_CASE ("The product editor is only the finished GUI", "[frontpanel]")
             ++panels;
     }
     CHECK (panels == 1);
-    CHECK (editor.findChildWithID ("grMeter1") != nullptr);
-    CHECK (editor.findChildWithID ("grMeter2") != nullptr);
 }
