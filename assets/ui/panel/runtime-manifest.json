@@ -7,52 +7,52 @@
   "sources": [
     {
       "scene": "Small-Knob-Framing-v01.blend",
-      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Small-Knob-Framing-v01.blend",
+      "original": "Small-Knob-Framing-v01.blend",
       "sha256": "b8482a8db330468297261bae2ff9ae5588c7b5abb1d7f4ec0c44f8d7c47b6f4d"
     },
     {
       "scene": "Lumiere-Panel-Details-v01.blend",
-      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Lumiere-Panel-Details-v01.blend",
+      "original": "Lumiere-Panel-Details-v01.blend",
       "sha256": "ae191f00bfb53ba955ac3bc0f5456a6a8cfbdd57d5110d5412740dfbede8c43f"
     },
     {
       "scene": "Mini-Toggle-Framing-v02.blend",
-      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Mini-Toggle-Framing-v02.blend",
+      "original": "Mini-Toggle-Framing-v02.blend",
       "sha256": "cd874d1788766d2326e33ddd82a1d00aa0c385fa74bc38c9a0c24c4884820f29"
     },
     {
       "scene": "Lumiere-Panel-Details-v02.blend",
-      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Lumiere-Panel-Details-v02.blend",
+      "original": "Lumiere-Panel-Details-v02.blend",
       "sha256": "a5c3b69f00a6c00658b6fdb07d03b26b82aeac26198b286a5e07a83689bb26ab"
     },
     {
       "scene": "Lumiere-Faceplate-v02.blend",
-      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Lumiere-Faceplate-v02.blend",
+      "original": "Lumiere-Faceplate-v02.blend",
       "sha256": "6de3ba52c46214050be5341aaa79614e25407fb13467d0fea17e8368fe37a812"
     },
     {
       "scene": "Lumiere-VU-Meter-v01.blend",
-      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Lumiere-VU-Meter-v01.blend",
+      "original": "Lumiere-VU-Meter-v01.blend",
       "sha256": "05d0ab5031b5f04a3df0956982aeb115d38ba74ee67a6b51c1baff273f662192"
     },
     {
       "scene": "Reused-Meter-Layer-Study-v01.blend",
-      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Reused-Meter-Layer-Study-v01.blend",
+      "original": "Reused-Meter-Layer-Study-v01.blend",
       "sha256": "eeb83b062133c8d1b08503181e8dffa1ee9c6a38da1d9cce276901655b0141ab"
     },
     {
       "scene": "Lumiere-Knob-v03.blend",
-      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Lumiere-Knob-v03.blend",
+      "original": "Lumiere-Knob-v03.blend",
       "sha256": "b9ba5118a6fda7b5f6a15f19120a86de6d2ff75004e08acbb6add85779a4e719"
     },
     {
       "scene": "Lumiere-Secondary-Knob-v03.blend",
-      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Lumiere-Secondary-Knob-v03.blend",
+      "original": "Lumiere-Secondary-Knob-v03.blend",
       "sha256": "1f18268848e16998e481422cdf58f05a69c2ed67c3d2f0e9ad277a13754589b9"
     },
     {
       "scene": "Lumiere-Recessed-Switch-v03.blend",
-      "original": "/Users/mixesbyrk/.codex/visualizations/2026/10/19/01a15267-a740-7133-8cff-01518a3fd867/lumiere-front-panel-v2/sources/Lumiere-Recessed-Switch-v03.blend",
+      "original": "Lumiere-Recessed-Switch-v03.blend",
       "sha256": "4a603455158b97f6c0effa7b1d5cbdc6cd2d61d7b7d61f6bde374d8e0b8c4e7c"
     }
   ],

@@ -1,4 +1,5 @@
 #include "helpers/test_helpers.h"
+#include <BinaryData.h>
 #include <BaParameters.h>
 #include <CompressorParameters.h>
 #include <FrontPanel.h>
@@ -287,6 +288,26 @@ TEST_CASE ("The displays follow gain reduction, levels and the channel mode", "[
     panel.updateDisplays();
     CHECK (panel.channelName (0) == "M");
     CHECK (panel.channelName (1) == "S");
+}
+
+TEST_CASE ("The plugin's built-in data files carry no folder paths from the maker's computer", "[frontpanel]")
+{
+    int dataFiles = 0;
+    for (int i = 0; i < BinaryData::namedResourceListSize; ++i)
+    {
+        const juce::String file (BinaryData::originalFilenames[i]);
+        if (! file.endsWithIgnoreCase (".json") && ! file.endsWithIgnoreCase (".txt") && ! file.endsWithIgnoreCase (".svg"))
+            continue;
+        int size = 0;
+        const auto* data = BinaryData::getNamedResource (BinaryData::namedResourceList[i], size);
+        REQUIRE (data != nullptr);
+        const auto text = juce::String::fromUTF8 (data, size);
+        CAPTURE (file);
+        for (const auto* path : { "/Users/", "/home/", ":\\Users\\" })
+            CHECK_FALSE (text.contains (path));
+        ++dataFiles;
+    }
+    CHECK (dataFiles >= 2);
 }
 
 TEST_CASE ("A full repaint of the panel is quick", "[frontpanel]")
