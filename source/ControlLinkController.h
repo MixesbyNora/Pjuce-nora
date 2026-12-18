@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CompressorParameters.h"
+#include "LinkedGesture.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 
 // The control link (owner decision 2026-10-24, docs/ChannelMode.md): with Control
@@ -36,6 +37,7 @@ private:
     juce::AudioProcessorValueTreeState& parameters;
     std::array<std::array<juce::RangedAudioParameter*, pairs>, 2> controls {};
     std::array<std::array<const std::atomic<float>*, pairs>, 2> values {};
+    std::array<std::array<std::unique_ptr<LinkedGesture>, pairs>, 2> gestures; // Moving that side.
     const std::atomic<float>* linked = nullptr;
     std::array<std::array<std::atomic<float>, pairs>, 2> last {}, pending {};
     std::array<std::array<std::atomic<bool>, pairs>, 2> copy {};

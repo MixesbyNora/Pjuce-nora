@@ -2,6 +2,7 @@
 
 #include "BaParameters.h"
 #include "GainLink.h"
+#include "LinkedGesture.h"
 
 // Parameter callbacks only capture deltas in lock-free atomics. The message-
 // thread timer moves linked parameters and sends host automation gestures.
@@ -21,6 +22,7 @@ private:
     juce::AudioProcessorValueTreeState& parameters;
     juce::RangedAudioParameter* inParameter;
     juce::RangedAudioParameter* outParameter;
+    LinkedGesture inGesture, outGesture; // Moving IN and OUT.
     const std::atomic<float>* inValue;
     const std::atomic<float>* outValue;
     const std::atomic<float>* linked;

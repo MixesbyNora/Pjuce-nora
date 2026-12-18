@@ -15,6 +15,9 @@ ControlLinkController::ControlLinkController (juce::AudioProcessorValueTreeState
             parameters.addParameterListener (id, this);
         }
     }
+    for (std::size_t pair = 0; pair < pairs; ++pair)
+        for (std::size_t side = 0; side < 2; ++side)
+            gestures[side][pair] = std::make_unique<LinkedGesture> (*controls[1 - side][pair], *controls[side][pair]);
     parameters.addParameterListener (CompressorParameters::controlLinkId, this);
     captureOffsets();
     startTimerHz (60);
@@ -94,11 +97,11 @@ void ControlLinkController::timerCallback()
             movingPair.store (static_cast<int> (pair), std::memory_order_relaxed);
             movingTarget.store (target, std::memory_order_relaxed);
             movingPartner.store (true, std::memory_order_release);
-            parameter->beginChangeGesture();
-            parameter->setValueNotifyingHost (parameter->convertTo0to1 (target));
-            parameter->endChangeGesture();
+            gestures[side][pair]->move (target);
             movingPartner.store (false, std::memory_order_release);
         }
+    for (auto& side : gestures)
+        for (auto& gesture : side) gesture->update();
 }
 
 juce::ValueTree ControlLinkController::saveOffsets() const

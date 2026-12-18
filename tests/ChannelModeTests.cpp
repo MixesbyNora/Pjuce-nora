@@ -219,6 +219,64 @@ TEST_CASE ("The control link keeps the offset and works immediately on the audio
     CHECK (parameter (processor, "attack")->convertFrom0to1 (parameter (processor, "attack")->getValue()) == Catch::Approx (10.0f).margin (0.05f));
 }
 
+namespace
+{
+// What the host hears about one parameter.
+struct HostGestures : juce::AudioProcessorListener
+{
+    HostGestures (PluginProcessor& p, const char* id) : processor (p), index (parameter (p, id)->getParameterIndex()) { processor.addListener (this); }
+    ~HostGestures() override { processor.removeListener (this); }
+    void audioProcessorParameterChanged (juce::AudioProcessor*, int i, float) override { changes += i == index ? 1 : 0; }
+    void audioProcessorChanged (juce::AudioProcessor*, const ChangeDetails&) override {}
+    void audioProcessorParameterChangeGestureBegin (juce::AudioProcessor*, int i) override { grabs += i == index ? 1 : 0; }
+    void audioProcessorParameterChangeGestureEnd (juce::AudioProcessor*, int i) override { releases += i == index ? 1 : 0; }
+    PluginProcessor& processor;
+    int index, changes = 0, grabs = 0, releases = 0;
+};
+}
+
+TEST_CASE ("A linked control is grabbed and released once per drag", "[channel-mode][controls][link]")
+{
+    struct Pair { const char *link, *leader, *partner; };
+    for (const auto& pair : { Pair { "controlLink", "threshold", "threshold2" }, Pair { "controlLink", "threshold2", "threshold" },
+             Pair { "ioLink", "inGain", "outGain" }, Pair { "ioLink", "outGain", "inGain" } })
+    {
+        CAPTURE (pair.leader);
+        PluginProcessor processor;
+        set (processor, pair.link, 1.0f);
+        auto* leader = parameter (processor, pair.leader);
+        HostGestures host (processor, pair.partner);
+        auto* loop = juce::MessageManager::getInstance();
+        leader->beginChangeGesture();
+        for (int i = 1; i <= 8; ++i)
+        {
+            leader->setValueNotifyingHost (0.5f + 0.02f * static_cast<float> (i));
+            loop->runDispatchLoopUntil (40);
+        }
+        CHECK (host.changes > 2);
+        CHECK (host.grabs == 1);
+        CHECK (host.releases == 0);
+        leader->endChangeGesture();
+        loop->runDispatchLoopUntil (100);
+        CHECK (host.grabs == 1);
+        CHECK (host.releases == 1);
+        // Without a held leader (automation), each move is whole.
+        leader->setValueNotifyingHost (0.4f);
+        loop->runDispatchLoopUntil (100);
+        CHECK (host.grabs == 2);
+        CHECK (host.releases == 2);
+        // Turning the link off mid-drag still lets go.
+        leader->beginChangeGesture();
+        leader->setValueNotifyingHost (0.6f);
+        loop->runDispatchLoopUntil (100);
+        set (processor, pair.link, 0.0f);
+        leader->endChangeGesture();
+        loop->runDispatchLoopUntil (100);
+        CHECK (host.grabs == 3);
+        CHECK (host.releases == 3);
+    }
+}
+
 TEST_CASE ("Older sessions get channel 2 from channel 1, and link offsets survive a reload", "[channel-mode][state]")
 {
     PluginProcessor processor;

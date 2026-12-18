@@ -162,6 +162,7 @@ set(SourceFiles
     source/BaParameters.h
     source/BaParameters.cpp
     source/GainLink.h
+    source/LinkedGesture.h
     source/GainLinkController.h
     source/GainLinkController.cpp
     source/ControlLinkController.h

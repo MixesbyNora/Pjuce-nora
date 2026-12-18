@@ -4,6 +4,7 @@ GainLinkController::GainLinkController (juce::AudioProcessorValueTreeState& stat
     : parameters (state),
       inParameter (state.getParameter (BaParameters::inGain.id)),
       outParameter (state.getParameter (BaParameters::outGain.id)),
+      inGesture (*outParameter, *inParameter), outGesture (*inParameter, *outParameter),
       inValue (state.getRawParameterValue (BaParameters::inGain.id)),
       outValue (state.getRawParameterValue (BaParameters::outGain.id)),
       linked (state.getRawParameterValue (BaParameters::ioLink.id)),
@@ -49,16 +50,13 @@ void GainLinkController::parameterChanged (const juce::String& id, float value)
 
 void GainLinkController::movePartner (bool isInput, float targetDb)
 {
-    auto* parameter = isInput ? inParameter : outParameter;
     const auto current = (isInput ? inValue : outValue)->load (std::memory_order_relaxed);
     if (std::abs (current - targetDb) < 0.001f)
         return;
     partnerIsInput.store (isInput, std::memory_order_relaxed);
     partnerTarget.store (targetDb, std::memory_order_relaxed);
     movingPartner.store (true, std::memory_order_release);
-    parameter->beginChangeGesture();
-    parameter->setValueNotifyingHost (parameter->convertTo0to1 (targetDb));
-    parameter->endChangeGesture();
+    (isInput ? inGesture : outGesture).move (targetDb);
     movingPartner.store (false, std::memory_order_release);
 }
 
@@ -70,13 +68,19 @@ void GainLinkController::timerCallback()
     const auto inputDelta = pendingIn.exchange (0.0f, std::memory_order_relaxed);
     const auto outputDelta = pendingOut.exchange (0.0f, std::memory_order_relaxed);
     if (linked->load (std::memory_order_relaxed) < 0.5f)
+    {
+        inGesture.update();
+        outGesture.update();
         return;
+    }
     const auto newInput = GainLink::compensate (inValue->load (std::memory_order_relaxed), outputDelta,
         true, BaParameters::inGain.minimum, BaParameters::inGain.maximum);
     const auto newOutput = GainLink::compensate (outValue->load (std::memory_order_relaxed), inputDelta,
         true, BaParameters::outGain.minimum, BaParameters::outGain.maximum);
     movePartner (true, newInput);
     movePartner (false, newOutput);
+    inGesture.update();
+    outGesture.update();
 }
 
 void GainLinkController::beginStateRestore() noexcept
