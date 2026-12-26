@@ -231,9 +231,9 @@ FrontPanel::FrontPanel (PluginProcessor& processorToUse) : processor (processorT
     addKnob ("releaseMod", CompressorParameters::releaseMod.id);
     addKnob ("air", BaParameters::air.id);
     addKnob ("compMix", CompressorParameters::compMix.id);
+    addKnob ("tubeDrive", BaParameters::tubeDrive.id);
+    addKnob ("xfrmDrive", BaParameters::xfrmDrive.id);
     addSettingKnob ("dcThreshold", 0.0);
-    addSettingKnob ("tubeMix", 1.0);
-    addSettingKnob ("xfrmMix", 1.0);
 
     addParameterToggle ("xfrmOut", BaParameters::xfrmOut.id);
     addParameterToggle ("outputTubeOut", BaParameters::outputTubeOut.id);

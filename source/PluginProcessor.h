@@ -59,8 +59,8 @@ public:
     // control link is on (docs/ChannelMode.md). Lock-free.
     CompressorParameters::Values readParameters() const noexcept;
 
-    // Front panel positions that have no parameter yet (DC Threshold, Tube Mix,
-    // Xfrm Mix, oversampling, the meter views), saved with the session. Message thread only.
+    // Front panel positions that have no parameter yet (DC Threshold, oversampling,
+    // the meter views), saved with the session. Message thread only.
     juce::var getPanelSetting (const juce::Identifier& name, const juce::var& fallback) const;
     void setPanelSetting (const juce::Identifier& name, const juce::var& value);
 
@@ -130,6 +130,8 @@ private:
     const std::atomic<float>* air = nullptr;
     std::array<const std::atomic<float>*, 2> compOff {};
     const std::atomic<float>* compMix = nullptr;
+    const std::atomic<float>* tubeDrive = nullptr;
+    const std::atomic<float>* xfrmDrive = nullptr;
     BaSignalPath signalPath;
     std::unique_ptr<GainLinkController> gainLink;
     std::unique_ptr<ControlLinkController> controlLink;

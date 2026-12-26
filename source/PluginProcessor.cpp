@@ -49,7 +49,9 @@ PluginProcessor::PluginProcessor()
        air (parameters.getRawParameterValue (BaParameters::air.id)),
        compOff { parameters.getRawParameterValue (CompressorParameters::compressionOff[0].first),
            parameters.getRawParameterValue (CompressorParameters::compressionOff[1].first) },
-       compMix (parameters.getRawParameterValue (CompressorParameters::compMix.id))
+       compMix (parameters.getRawParameterValue (CompressorParameters::compMix.id)),
+       tubeDrive (parameters.getRawParameterValue (BaParameters::tubeDrive.id)),
+       xfrmDrive (parameters.getRawParameterValue (BaParameters::xfrmDrive.id))
 {
     gainLink = std::make_unique<GainLinkController> (parameters);
     controlLink = std::make_unique<ControlLinkController> (parameters);
@@ -213,6 +215,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout PluginProcessor::createParam
                 })));
     const auto& blendMix = CompressorParameters::compMix;
     addAmount ({ blendMix.id, blendMix.name, blendMix.unit, blendMix.minimum, blendMix.maximum, blendMix.step, blendMix.defaultValue }, 15);
+    // Tube Drive and Xfrm Drive, appended with version hint 16.
+    addAmount (BaParameters::tubeDrive, 16);
+    addAmount (BaParameters::xfrmDrive, 16);
     return layout;
 }
 
@@ -234,7 +239,8 @@ BaParameters::Values PluginProcessor::readBaParameters() const noexcept
         gainTubeOut->load (std::memory_order_relaxed) >= 0.5f,
         ampTubeOut->load (std::memory_order_relaxed) >= 0.5f,
         headroom->load (std::memory_order_relaxed), detectorVoicing.readAudio().voicing, unitVoicing.readAudio().voicing,
-        air->load (std::memory_order_relaxed), airVoicing.readAudio().voicing };
+        air->load (std::memory_order_relaxed), airVoicing.readAudio().voicing,
+        tubeDrive->load (std::memory_order_relaxed), xfrmDrive->load (std::memory_order_relaxed) };
 }
 
 juce::AudioProcessorParameter* PluginProcessor::getBypassParameter() const

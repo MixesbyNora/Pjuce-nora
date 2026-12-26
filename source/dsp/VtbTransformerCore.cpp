@@ -139,12 +139,21 @@ void VtbTransformerCore::prepare (double internalRate, ModuleSpike::TransformerP
     voicingFade.reset (rate, TransformerSettings::voicingFadeSeconds);
     voicingFade.setCurrentAndTargetValue (0.0f);
     driveGain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (base.driveDb + extraDriveDb));
+    ironDriveGain.reset (rate, TransformerSettings::ironDriveRampSeconds);
+    ironDriveGain.setCurrentAndTargetValue (1.0);
+    appliedIronDrive = 1.0;
     tubeDriveGain.reset (rate, TransformerSettings::amountRampSeconds);
     tubeDriveGain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (base.driveDb + tube.tubeExtraDriveDb));
 }
 void VtbTransformerCore::setExtraDriveDb (double extraDriveDb) noexcept
 {
     driveGain.setTargetValue (juce::Decibels::decibelsToGain (base.driveDb + extraDriveDb));
+}
+void VtbTransformerCore::setIronDriveDb (double ironDriveDb, bool immediately) noexcept
+{
+    const auto gain = juce::Decibels::decibelsToGain (ironDriveDb);
+    if (immediately) ironDriveGain.setCurrentAndTargetValue (gain);
+    else ironDriveGain.setTargetValue (gain);
 }
 void VtbTransformerCore::setChannels (std::array<ChannelParts, 2> channelParts, std::uint64_t key) noexcept
 {
@@ -167,7 +176,20 @@ void VtbTransformerCore::setTube (Tube tube) noexcept
 }
 void VtbTransformerCore::processFrame (std::array<double, 2>& frame, int channels) noexcept
 {
-    const auto drive = driveGain.getNextValue();
+    const auto ironDrive = ironDriveGain.getNextValue();
+    if (std::abs (ironDrive - appliedIronDrive) > 0.0)
+    {
+        // The tube's charge follows the iron's drive: kept as it was, a drop would leave
+        // it far too large for the signal and cut the tube off (docs/TubeStage.md).
+        const auto ratio = ironDrive / appliedIronDrive;
+        for (auto& bank : banks)
+        {
+            for (auto& stage : bank.joint) stage.scaleCharge (ratio);
+            for (auto& stage : bank.tubeOnly) stage.scaleCharge (ratio);
+        }
+        appliedIronDrive = ironDrive;
+    }
+    const auto drive = driveGain.getNextValue() * ironDrive;
     const auto tubeScale = tubeDriveGain.getNextValue() / drive;
     // A history reset (bypass, transport) applies a pending voicing directly.
     if (! started && requested != banks[currentBank].config)

@@ -51,6 +51,14 @@ inline constexpr FloatSpecification headroom { "headroom", "Headroom", "dB", 6.0
 // AIR (owner decisions 2026-10-25, docs/Air.md): how much of the 6BA6 bloom stage is
 // mixed in after the 5751; 0 % leaves the audio untouched. Version hint 13.
 inline constexpr FloatSpecification air { "air", "AIR", "%", 0.0f, 100.0f, 0.1f, 0.0f };
+// Tube Drive and Xfrm Drive (owner decision 2026-12-26, docs/TubeStage.md): how hard
+// the 5751 and 12BH7 (never the gain tubes), and both irons, are driven, with the
+// level compensated. 50 % is the calibrated drive, exactly the sound without the
+// knobs; the ends are driveRangeDb below and above it. Version hint 16.
+inline constexpr FloatSpecification tubeDrive { "tubeDrive", "Tube Drive", "%", 0.0f, 100.0f, 0.1f, 50.0f };
+inline constexpr FloatSpecification xfrmDrive { "xfrmDrive", "Xfrm Drive", "%", 0.0f, 100.0f, 0.1f, 50.0f };
+inline constexpr double driveRangeDb = 18.0;
+inline double stageDriveDb (float percent) noexcept { return (static_cast<double> (percent) - 50.0) / 50.0 * driveRangeDb; }
 inline constexpr double calibratedHeadroomDb = 18.0;
 // Extra drive every saturating stage gets for a Headroom setting.
 inline double headroomDriveDb (float headroomDb) noexcept { return calibratedHeadroomDb - static_cast<double> (headroomDb); }
@@ -100,6 +108,7 @@ struct Values
     // AIR and its Air tube workbench (docs/Air.md).
     float airPercent = air.initial;
     AirVoicing::Values airVoicing;
+    float tubeDrivePercent = tubeDrive.initial, transformerDrivePercent = xfrmDrive.initial;
 };
 
 void appendLayout (juce::AudioProcessorValueTreeState::ParameterLayout& layout);

@@ -12,6 +12,7 @@ void StereoCompressor::prepare (double sampleRate, const CompressorParameters::V
     analogGain = { 1.0, 1.0 };
     for (auto& filter : sidechainFilters) filter.prepare (sampleRate);
     headroomDriveDb.reset (sampleRate, 0.02);
+    ampDriveDb.reset (sampleRate, 0.02);
     elementFade.reset (sampleRate, 0.02);
     // Both tubes' tables are built here, never on the audio thread.
     GainTube::curve (GainTube::Tube::ge5670);
@@ -118,6 +119,12 @@ void StereoCompressor::setHeadroomDriveDb (double driveDb, bool immediately) noe
     else headroomDriveDb.setTargetValue (driveDb);
 }
 
+void StereoCompressor::setAmpDriveDb (double driveDb, bool immediately) noexcept
+{
+    if (immediately) ampDriveDb.setCurrentAndTargetValue (driveDb);
+    else ampDriveDb.setTargetValue (driveDb);
+}
+
 float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputChannels) noexcept
 {
     const auto numChannels = juce::jmin (numInputChannels, buffer.getNumChannels(), 2);
@@ -221,7 +228,7 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
             makeup[ch] = makeupDb[ch].getNextValue();
             outputGain[ch] = juce::Decibels::decibelsToGain (makeup[ch] - reductionDb[ch]);
         }
-        const auto headroom = headroomDriveDb.getNextValue();
+        const auto headroom = headroomDriveDb.getNextValue(), ampDrive = ampDriveDb.getNextValue();
         const auto mix = static_cast<double> (compMix.getNextValue());
         if (! fading && ! (requested == active.settings))
         {
@@ -236,16 +243,16 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
                 channels[channel][sample] *= outputGain[static_cast<std::size_t> (channel)];
             continue;
         }
-        const auto headroomGain = std::pow (10.0, headroom / 20.0);
+        const auto headroomGain = std::pow (10.0, headroom / 20.0), ampGain = std::pow (10.0, ampDrive / 20.0);
         const auto fade = fading ? static_cast<double> (elementFade.getNextValue()) : 0.0;
         for (int channel = 0; channel < numChannels; ++channel)
         {
             const auto ch = static_cast<std::size_t> (channel);
             const auto x = static_cast<double> (channels[channel][sample]);
             const auto makeupGain = static_cast<double> (juce::Decibels::decibelsToGain (makeup[ch]));
-            auto y = active.render (ch, x, reductionDb[ch], outputGain[ch], makeupGain, headroomGain, clean[ch], mix);
+            auto y = active.render (ch, x, reductionDb[ch], outputGain[ch], makeupGain, headroomGain, ampGain, clean[ch], mix);
             if (fading)
-                y += fade * (next.render (ch, x, reductionDb[ch], outputGain[ch], makeupGain, headroomGain, clean[ch], mix) - y);
+                y += fade * (next.render (ch, x, reductionDb[ch], outputGain[ch], makeupGain, headroomGain, ampGain, clean[ch], mix) - y);
             channels[channel][sample] = static_cast<float> (y);
         }
         if (fading && ! elementFade.isSmoothing())

@@ -464,6 +464,48 @@ task `gain-tube-report`):
 Older tests that isolate the input iron now set the amplifier Out too. A meter
 test allows 0.25 dB because the H2 skews the output peak.
 
+## Tube Drive and Xfrm Drive
+
+**Status:** live (2026-12-26). **Owner decision (2026-12-26):** drive amounts, not
+dry/wet mixes. At 50% the tubes and transformers are exactly as they were; below is
+less drive, above is more. A parallel blend was built first and dropped: partial
+settings needed extra circuits, up to 13–20% of a core more.
+
+- **Tube Drive** covers the 5751 and the 12BH7, never the gain tubes or AIR.
+  **Xfrm Drive** covers the input and output irons.
+- **0% is −18 dB, 50% is 0 dB and 100% is +18 dB,** linear in dB, with the level
+  compensated as for Headroom and the Amounts. It adds to both of those.
+- **Xfrm Drive glides over 200 ms,** the tubes over 20 ms. The iron's stored flux
+  scales with its drive: dropping from 100% to 0% over 20 ms on 50 Hz let it go as a
+  thump four times the signal's peak. Xfrm Amount still ramps over 20 ms, so a jump
+  of its whole range thumps.
+- **The 12BH7's stored charge follows the iron's drive.** Left as it was, a drop from
+  100% to 0% on full-scale bass starved the tube: a dip to a quarter of the level for
+  0.1 s, or over a second near silence with the workbench's Capacitor grid.
+
+**MEASUREMENT, unchanged at 50%:** eleven renders were bit-identical to the version
+before (four sample rates, mono, stereo, hot M/S, stages Out, live switching).
+
+**MEASUREMENT, distortion:** the 5751 at 1 kHz (−12 dBFS), and both irons at 40 Hz:
+
+| Drive | 5751 | Irons, −12 dBFS | Irons, 0 dBFS |
+|---|---|---|---|
+| 0% | 0.06% | 0.22% | 0.18% |
+| 25% | 0.16% | 0.19% | 0.16% |
+| 50% | 0.45% | 0.16% | 1.1% |
+| 75% | 1.3% | 0.37% | 2.5% |
+| 100% | 3.6% | 2.7% | 1.2% |
+
+- **Low drive takes away the irons' saturation, not their hysteresis,** a floor of
+  about 0.2% on bass.
+- **On full-scale deep bass the irons pass their peak distortion** before 100%.
+
+**MEASUREMENT, CPU** (Release, 48 kHz stereo, one core, bass and noise through
+compression): both at 50% 26%, both at 0% 23%, both at 100% 35%.
+
+**Parameters:** `tubeDrive` and `xfrmDrive`, appended with version hint 16 (41 in
+all). Older sessions load at 50%.
+
 ## Open
 
 - **The size of the source-impedance effect.** It depends on C's low-level

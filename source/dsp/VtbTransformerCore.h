@@ -42,10 +42,12 @@ public:
     void prepare (double internalRate, ModuleSpike::TransformerParameters calibration, double extraDriveDb,
         TransformerVoicing::Values voicing = {}, bool levelMatch = false, Tube tube = {});
     void setExtraDriveDb (double extraDriveDb) noexcept;
+    // Xfrm Drive: more drive for the iron alone, on top, with its own slower ramp.
+    void setIronDriveDb (double ironDriveDb, bool immediately = false) noexcept;
     void setVoicing (TransformerVoicing::Values voicing, bool levelMatch = false) noexcept;
     void setTube (Tube tube) noexcept;
     // Advance time without processing (bypassed samples keep controls in step).
-    void skip (int internalSamples) noexcept { driveGain.skip (internalSamples); tubeDriveGain.skip (internalSamples); }
+    void skip (int internalSamples) noexcept { driveGain.skip (internalSamples); ironDriveGain.skip (internalSamples); tubeDriveGain.skip (internalSamples); }
     // Clears circuit history and level match; voicing and drive targets are kept.
     void reset() noexcept;
     void processFrame (std::array<double, 2>& frame, int channels) noexcept;
@@ -95,7 +97,8 @@ private:
     std::array<ChannelParts, 2> parts {};
     std::uint64_t partsKey = 0;
     double rate = 192000.0;
-    juce::SmoothedValue<double, juce::ValueSmoothingTypes::Multiplicative> driveGain, tubeDriveGain;
+    juce::SmoothedValue<double, juce::ValueSmoothingTypes::Multiplicative> driveGain { 1.0 }, ironDriveGain { 1.0 }, tubeDriveGain { 1.0 };
+    double appliedIronDrive = 1.0; // The drive the followers' stored charge is in.
     juce::SmoothedValue<float> voicingFade;
     double inputPower = 0.0, outputPower = 0.0, matchGain = 1.0;
     double powerCoefficient = 0.0, gainCoefficient = 0.0, maximumMatchGain = 1.0;

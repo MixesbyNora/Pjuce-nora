@@ -221,6 +221,14 @@ public:
         capacitor = cathode; primaryCurrent = unknown = previousUnknown = olderUnknown = lastOutput = 0; diagnostics = {};
         gridCapacitor = gridPrevious = 0;
     }
+    // The signal's unit changed by `ratio` (the drive of the iron behind the tube): the
+    // capacitors' charges, signal-made, change with it, so the tube sees no jump.
+    void scaleCharge (double ratio) noexcept
+    {
+        capacitor = quiescent + (capacitor - quiescent) * ratio;
+        gridCapacitor *= ratio;
+        gridPrevious *= ratio;
+    }
     // Quiescent cathode voltage: the coupling capacitor blocks DC.
     static double quiescentCathode (const StageDesign& d) noexcept
     {

@@ -33,6 +33,19 @@ float get (PluginProcessor& processor, const juce::String& id)
     return p->convertFrom0to1 (p->getValue());
 }
 
+// Clicks are posted messages: wait until this one has been handled, however busy the
+// machine is, then briefly for anything it posts itself.
+void click (juce::Button& button)
+{
+    button.triggerClick();
+    auto handled = std::make_shared<bool> (false);
+    juce::MessageManager::callAsync ([handled] { *handled = true; });
+    for (int i = 0; i < 1000 && ! *handled; ++i)
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (5);
+    REQUIRE (*handled);
+    juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
+}
+
 FrontPanel* findPanel (juce::Component& editor)
 {
     for (auto* child : editor.getChildren())
@@ -172,16 +185,16 @@ TEST_CASE ("Knobs read the printed scales and drive their parameters", "[frontpa
 
     SECTION ("Controls without processing yet keep their position in the session")
     {
-        auto* mix = panel.findKnob ("tubeMix");
-        REQUIRE (mix != nullptr);
-        CHECK (mix->getValue() == Catch::Approx (1.0));
-        mix->setValue (0.25, juce::sendNotificationSync);
+        auto* dc = panel.findKnob ("dcThreshold");
+        REQUIRE (dc != nullptr);
+        CHECK (dc->getValue() == Catch::Approx (0.0));
+        dc->setValue (0.25, juce::sendNotificationSync);
         juce::MemoryBlock block;
         processor.getStateInformation (block);
         PluginProcessor restored;
         restored.setStateInformation (block.getData(), static_cast<int> (block.getSize()));
         FrontPanel restoredPanel (restored);
-        CHECK (restoredPanel.findKnob ("tubeMix")->getValue() == Catch::Approx (0.25));
+        CHECK (restoredPanel.findKnob ("dcThreshold")->getValue() == Catch::Approx (0.25));
     }
 }
 
@@ -214,19 +227,22 @@ TEST_CASE ("Switches and the top bar drive the plugin", "[frontpanel]")
         CHECK (panel.findToggle ("meterOff1")->getToggleState());
     }
 
-    SECTION ("Comp Mix drives its parameter")
+    SECTION ("Comp Mix, Tube Drive and Xfrm Drive move their parameters")
     {
-        auto* mix = panel.findKnob ("compMix");
-        REQUIRE (mix != nullptr);
-        CHECK (mix->getValue() == Catch::Approx (1.0));
-        mix->setValue (0.25, juce::sendNotificationSync);
-        CHECK (get (processor, "compMix") == Catch::Approx (25.0f).margin (0.1f));
+        for (const auto* id : { "compMix", "tubeDrive", "xfrmDrive" })
+        {
+            CAPTURE (id);
+            auto* knob = panel.findKnob (id);
+            REQUIRE (knob != nullptr);
+            CHECK (knob->getValue() == Catch::Approx (juce::String (id) == "compMix" ? 1.0 : 0.5));
+            knob->setValue (0.25, juce::sendNotificationSync);
+            CHECK (get (processor, id) == Catch::Approx (25.0f).margin (0.1f));
+        }
     }
 
     SECTION ("One meter view at a time, saved with the session")
     {
-        panel.findToggle ("meterOut2")->triggerClick();
-        juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
+        click (*panel.findToggle ("meterOut2"));
         CHECK (panel.meterSource (1) == 2);
         CHECK (panel.findToggle ("meterOut2")->getToggleState());
         CHECK_FALSE (panel.findToggle ("meterGr2")->getToggleState());
@@ -241,28 +257,24 @@ TEST_CASE ("Switches and the top bar drive the plugin", "[frontpanel]")
 
     SECTION ("Top-bar buttons")
     {
-        panel.findButton ("monitor2")->triggerClick();
-        juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
+        click (*panel.findButton ("monitor2"));
         CHECK (get (processor, BaParameters::monitorId) == Catch::Approx (2.0f));
         CHECK (panel.findButton ("monitor2")->isLit());
         CHECK_FALSE (panel.findButton ("monitor0")->isLit());
 
         CHECK (panel.findButton ("bypass")->isLit());
-        panel.findButton ("bypass")->triggerClick();
-        juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
+        click (*panel.findButton ("bypass"));
         CHECK (get (processor, BaParameters::bypass.id) > 0.5f);
         CHECK_FALSE (panel.findButton ("bypass")->isLit());
 
-        panel.findButton ("controlLink")->triggerClick();
-        juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
+        click (*panel.findButton ("controlLink"));
         CHECK (get (processor, CompressorParameters::controlLinkId) < 0.5f);
     }
 
     SECTION ("IN opens a popover with its own knob")
     {
         CHECK (panel.openPopover() == nullptr);
-        panel.findButton ("inGain")->triggerClick();
-        juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
+        click (*panel.findButton ("inGain"));
         auto* popover = panel.openPopover();
         REQUIRE (popover != nullptr);
         CHECK (panel.getLocalBounds().contains (popover->getBounds()));
@@ -271,8 +283,7 @@ TEST_CASE ("Switches and the top bar drive the plugin", "[frontpanel]")
         REQUIRE (knob != nullptr);
         knob->setValue (0.75, juce::sendNotificationSync);
         CHECK (get (processor, BaParameters::inGain.id) == Catch::Approx (12.0f).margin (0.1f));
-        panel.findButton ("inGain")->triggerClick();
-        juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
+        click (*panel.findButton ("inGain"));
         CHECK (panel.openPopover() == nullptr);
     }
 }
@@ -368,8 +379,7 @@ TEST_CASE ("Editor shows the front panel, with every parameter one click away", 
     CHECK_FALSE (all->isVisible());
     CHECK (all->getBounds() == panel->getBounds());
     CHECK_FALSE (toggle->getBounds().intersects (panel->getBounds()));
-    toggle->triggerClick();
-    juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
+    click (*toggle);
     CHECK_FALSE (panel->isVisible());
     CHECK (all->isVisible());
 }

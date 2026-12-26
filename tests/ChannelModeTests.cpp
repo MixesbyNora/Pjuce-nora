@@ -311,7 +311,7 @@ TEST_CASE ("Calibration is per channel, appended after AIR", "[channel-mode][con
     PluginProcessor processor;
     auto* second = parameter (processor, "calibration2");
     REQUIRE (second != nullptr);
-    CHECK (processor.getParameters().indexOf (second) == processor.getParameters().size() - 4);
+    CHECK (processor.getParameters().indexOf (second) == processor.getParameters().size() - 6);
     CHECK (second->getCurrentValueAsText() == "0.0");
 
     // L/R Unlinked, identical signals: more Calibration on channel 2 compresses it more.
@@ -438,7 +438,7 @@ void useDigitalDetector (PluginProcessor& processor)
 }
 }
 
-TEST_CASE ("The compression switches and Comp Mix are appended last", "[comp-off][comp-mix][parameters]")
+TEST_CASE ("The compression switches and Comp Mix are appended after Calibration 2", "[comp-off][comp-mix][parameters]")
 {
     PluginProcessor processor;
     const auto count = processor.getParameters().size();
@@ -454,13 +454,13 @@ TEST_CASE ("The compression switches and Comp Mix are appended last", "[comp-off
         CHECK (static_cast<juce::AudioProcessorParameter*> (off)->getText (0.0f, 16) == "On");
         CHECK (static_cast<juce::AudioProcessorParameter*> (off)->getValueForText ("Off") == 1.0f);
         CHECK (static_cast<juce::AudioProcessorParameter*> (off)->getValueForText ("On") == 0.0f);
-        CHECK (processor.getParameters().indexOf (off) == count - 3 + ch);
+        CHECK (processor.getParameters().indexOf (off) == count - 5 + ch);
     }
     auto* mix = parameter (processor, "compMix");
     REQUIRE (mix != nullptr);
     CHECK (mix->getVersionHint() == 15);
     CHECK (mix->convertFrom0to1 (mix->getDefaultValue()) == Catch::Approx (100.0f));
-    CHECK (processor.getParameters().indexOf (mix) == count - 1);
+    CHECK (processor.getParameters().indexOf (mix) == count - 3);
 }
 
 TEST_CASE ("OFF removes one channel's compression and leaves the other's", "[comp-off]")

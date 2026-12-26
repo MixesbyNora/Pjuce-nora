@@ -27,6 +27,7 @@ void BaSignalPath::prepare (double sampleRate, int maximumBlockSize,
     outputTransformer.prepare (internalRate, ModuleSpike::vtb1148OutputC(),
         VtbOutputTransformer::driveDbFor (values.transformerAmountPercent) + BaParameters::headroomDriveDb (values.headroomDb), values.transformerVoicing,
         values.voicingLevelMatch || values.tubeVoicingLevelMatch, outputStage (values));
+    setDrives (values, true);
     midSide.reset (sampleRate, 0.02);
     midSide.setCurrentAndTargetValue (CompressorParameters::isMidSide (compressorValues.channelMode) ? 1.0 : 0.0);
     angleHistory.fill (midSide.getCurrentValue() * juce::MathConstants<double>::pi / 4);
@@ -169,7 +170,15 @@ VtbTransformerCore::Tube BaSignalPath::outputStage (const BaParameters::Values& 
 {
     // Owner decision: only the switches bypass; each Amount is drive alone.
     return { values.tubeVoicing, ! values.outputTubeOut, ! values.transformerOut,
-        VtbOutputTransformer::driveDbFor (values.tubeAmountPercent) + BaParameters::headroomDriveDb (values.headroomDb) };
+        VtbOutputTransformer::driveDbFor (values.tubeAmountPercent) + BaParameters::headroomDriveDb (values.headroomDb)
+            + BaParameters::stageDriveDb (values.tubeDrivePercent) };
+}
+void BaSignalPath::setDrives (const BaParameters::Values& values, bool immediately) noexcept
+{
+    compressor.setAmpDriveDb (BaParameters::stageDriveDb (values.tubeDrivePercent), immediately);
+    const auto iron = BaParameters::stageDriveDb (values.transformerDrivePercent);
+    inputTransformer.setIronDriveDb (iron, immediately);
+    outputTransformer.setIronDriveDb (iron, immediately);
 }
 StereoCompressor::GainElement BaSignalPath::gainElement (const BaParameters::Values& values) noexcept
 {
@@ -242,6 +251,7 @@ float BaSignalPath::process (juce::AudioBuffer<float>& buffer, int channels,
     air.setMix (values.airPercent);
     compressor.setDetector (detector (values));
     compressor.setHeadroomDriveDb (BaParameters::headroomDriveDb (values.headroomDb));
+    setDrives (values, false);
     outputTransformer.setExtraDriveDb (VtbOutputTransformer::driveDbFor (values.transformerAmountPercent) + BaParameters::headroomDriveDb (values.headroomDb));
     inputTransformer.setExtraDriveDb (BaParameters::headroomDriveDb (values.headroomDb));
     outputTransformer.setVoicing (values.transformerVoicing, values.voicingLevelMatch || values.tubeVoicingLevelMatch);

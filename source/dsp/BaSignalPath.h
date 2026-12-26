@@ -28,6 +28,8 @@ private:
     static float crossfade (float dry, float wet, float amount) noexcept;
     static VtbTransformerCore::Tube outputStage (const BaParameters::Values&) noexcept;
     static bool outputEngaged (const BaParameters::Values&) noexcept;
+    // Tube Drive's 5751 share (the 12BH7's is in outputStage) and Xfrm Drive, both irons.
+    void setDrives (const BaParameters::Values&, bool immediately) noexcept;
     static StereoCompressor::GainElement gainElement (const BaParameters::Values&) noexcept;
     static StereoCompressor::Detector detector (const BaParameters::Values&) noexcept;
     // Both channels' parts for the Unit workbench (docs/ChannelMismatch.md).

@@ -38,6 +38,8 @@ public:
     // It ramps over 20 ms like Makeup, so automating it is smooth; it is not part
     // of the element, whose changes crossfade.
     void setHeadroomDriveDb (double driveDb, bool immediately = false) noexcept;
+    // Tube Drive's share for the 5751 alone, on top of Headroom's; ramped the same way.
+    void setAmpDriveDb (double driveDb, bool immediately = false) noexcept;
     // The detector (docs/Detector.md): the 12AL5 analog sidechain, whose control
     // voltage biases the gain tube, or the Digital law (fixed 4:1, 6 dB knee, dB
     // envelope). Digital here by default; the plugin's default voicing is analog.
@@ -65,11 +67,11 @@ private:
         void configure (GainElement, double sampleRate) noexcept;
         // `clean` is the compressor's input before Input Level, which Comp Mix blends
         // in ahead of the 5751. The gain cell has no memory, so the two stay aligned.
-        double render (std::size_t channel, double x, double reductionDb, double digitalGain, double makeupGain, double headroomGain, double clean, double mix) noexcept
+        double render (std::size_t channel, double x, double reductionDb, double digitalGain, double makeupGain, double headroomGain, double ampGain, double clean, double mix) noexcept
         {
             auto y = settings.tube ? cells[channel].process (x, reductionDb, headroomGain) * makeupGain : x * digitalGain;
             if (mix < 1.0) y = clean + mix * (y - clean);
-            const auto drive = headroomGain * settings.channels[channel].ampDrive;
+            const auto drive = headroomGain * ampGain * settings.channels[channel].ampDrive;
             return settings.amp ? AmpTube::stage().outputForGrid (grids[channel].process (y, drive)) / drive : y;
         }
     };
@@ -97,5 +99,5 @@ private:
     std::array<std::uint32_t, 2> calibrationBits {}; // Each cached gain's Calibration (0 dB).
     std::array<SidechainFilter, 2> sidechainFilters;
     std::array<juce::SmoothedValue<float>, 2> inputDb, makeupDb, feedbackAmount;
-    juce::SmoothedValue<double> headroomDriveDb;
+    juce::SmoothedValue<double> headroomDriveDb, ampDriveDb;
 };
