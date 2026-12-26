@@ -7,21 +7,6 @@ namespace
 {
 using PanelArt::Op;
 
-// Controls whose printed legends change with the plugin's state. The rest of the
-// legends never change, so they are drawn once and cached.
-bool isDynamic (const juce::String& control)
-{
-    return control.startsWith ("channelName") || control == "stereoLink" || control.startsWith ("meterGr") || control.startsWith ("meterIn")
-        || control.startsWith ("meterOut") || control.startsWith ("meterOff");
-}
-
-// Controls that draw their own captions and images.
-bool ownsCaption (const juce::String& control)
-{
-    return control == "lfm" || control == "headroom" || control == "inGain" || control == "outGain" || control == "mix" || control == "monitor"
-        || control == "oversampling";
-}
-
 constexpr auto grForFullGlowDb = 12.0f;
 constexpr auto vuTimeConstantSeconds = 0.065; // 99% in 300 ms.
 constexpr auto ledFallDbPerSecond = 24.0f;
@@ -30,34 +15,6 @@ const std::array<const char*, 3> meterSourceNames { "Gr", "In", "Out" };
 
 float toDb (float gain) { return juce::Decibels::gainToDecibels (gain, -100.0f); }
 }
-
-//==============================================================================
-// Printed legends: dots, scale numbers, names and icons over the controls.
-class FrontPanel::Legends : public juce::Component
-{
-public:
-    Legends (PanelArt::Library& library, bool dynamicOnes, std::function<Op (const Op&)> transformToUse = {})
-        : art (library), dynamic (dynamicOnes), transform (std::move (transformToUse))
-    {
-        setInterceptsMouseClicks (false, false);
-        setBufferedToImage (! dynamic);
-    }
-
-    void paint (juce::Graphics& g) override
-    {
-        for (const auto& op : art.scene())
-        {
-            if (op.kind == Op::Kind::image || op.kind == Op::Kind::vu || ownsCaption (op.control) || isDynamic (op.control) != dynamic)
-                continue;
-            art.drawShape (g, transform ? transform (op) : op);
-        }
-    }
-
-private:
-    PanelArt::Library& art;
-    bool dynamic;
-    std::function<Op (const Op&)> transform;
-};
 
 //==============================================================================
 // IN, OUT, LFM, HR and MIX open this under their button: one knob and its value.
@@ -71,14 +28,11 @@ public:
         origin = { at ("bounds_logical", 0), at ("bounds_logical", 1) };
         setSize (juce::roundToInt (at ("bounds_logical", 2)), juce::roundToInt (at ("bounds_logical", 3)));
         // The layout places it for IN; the same offset serves every button.
-        for (const auto& op : art.scene())
-            if (op.control == "inGain" && op.kind == Op::Kind::image)
-                offsetFromButton = origin.x - op.position.x;
-        imageCentre = juce::Point<float> (at ("image_centre", 0), at ("image_centre", 1)) - origin;
+        if (const auto* key = art.part ("key_inGain"))
+            offsetFromButton = origin.x - key->bounds.toFloat().getCentreX();
         valueCentre = juce::Point<float> (at ("value_centre", 0), at ("value_centre", 1)) - origin;
-        titleCentre = { imageCentre.x, 64.0f - origin.y };
-        knob = std::make_unique<PanelKnob> (art, "popoverKnob", "knob_secondary", "knob_secondary_shadow",
-            juce::Point<float> (at ("knob_centre", 0), at ("knob_centre", 1)) - origin);
+        titleCentre = { at ("knob_centre", 0) - origin.x, 64.0f - origin.y };
+        knob = std::make_unique<PanelKnob> (art, "popoverKnob", "plate_knob", origin.toInt());
         knob->onValueChange = [this] { repaint(); };
         addAndMakeVisible (*knob);
     }
@@ -107,7 +61,7 @@ public:
 
     void paint (juce::Graphics& g) override
     {
-        art.draw (g, "popover_bg", 0, imageCentre);
+        art.draw (g, "plate_popover", 0, origin.toInt());
         Op text;
         text.kind = Op::Kind::text;
         text.text = title;
@@ -131,7 +85,7 @@ private:
     std::unique_ptr<DialAttachment> attachment;
     juce::RangedAudioParameter* current = nullptr;
     juce::String title;
-    juce::Point<float> origin, imageCentre, valueCentre, titleCentre;
+    juce::Point<float> origin, valueCentre, titleCentre;
     float offsetFromButton = -63.0f;
 };
 
@@ -165,16 +119,18 @@ public:
     }
 
     void setSelected (int index) { selected = index; repaint(); }
-    juce::String choiceName (int index) const { return juce::isPositiveAndBelow (index, static_cast<int> (rows.size())) ? rows[static_cast<std::size_t> (index)].text : juce::String(); }
 
     void paint (juce::Graphics& g) override
     {
-        art.draw (g, "menu_bg", 0, getLocalBounds().toFloat().getCentre());
+        art.draw (g, "plate_menu", 0, getPosition());
         art.drawText (g, header, PanelArt::dim);
         for (std::size_t i = 0; i < rows.size(); ++i)
         {
             if (static_cast<int> (i) == hovered)
-                art.draw (g, "menu_item_hover", 0, { static_cast<float> (getWidth()) * 0.5f, rows[i].position.y });
+            {
+                g.setColour (PanelArt::ivory.withAlpha (0.09f));
+                g.fillRoundedRectangle (getLocalBounds().toFloat().reduced (5.0f, 0.0f).withY (rowTop + rowPitch * static_cast<float> (i)).withHeight (rowPitch - 1.0f), 3.0f);
+            }
             art.drawText (g, rows[i], static_cast<int> (i) == selected ? PanelArt::amber : PanelArt::ivory);
         }
     }
@@ -213,6 +169,10 @@ FrontPanel::FrontPanel (PluginProcessor& processorToUse) : processor (processorT
     setSize (art->canvas().x, art->canvas().y);
     setOpaque (true);
 
+    // Under the controls, so a knob in the middle of a patch stays on top.
+    for (const auto* part : { "lit_channelName1", "lit_channelName2", "lit_stereoLink", "lit_meterGr1", "lit_meterIn1", "lit_meterOut1", "lit_meterGr2", "lit_meterIn2", "lit_meterOut2" })
+        addPatch (part);
+
     for (const auto* suffix : { "", "2" })
     {
         const juce::String s (suffix);
@@ -242,31 +202,17 @@ FrontPanel::FrontPanel (PluginProcessor& processorToUse) : processor (processorT
 
     for (int ch = 0; ch < 2; ++ch)
     {
-        const auto n = juce::String (ch + 1);
-        tubes[static_cast<std::size_t> (ch)] = std::make_unique<TubeDisplay> (*art, imageCentre ("tube" + n));
-        leds[static_cast<std::size_t> (ch)] = std::make_unique<SaturationLed> (*art, imageCentre ("saturationLed" + n));
-        for (const auto& op : art->scene())
-            if (op.kind == Op::Kind::vu && op.control == "vu" + n)
-                vus[static_cast<std::size_t> (ch)] = std::make_unique<VuDisplay> (*art, op.position);
+        tubes[static_cast<std::size_t> (ch)] = std::make_unique<TubeDisplay> (*art, ch);
+        leds[static_cast<std::size_t> (ch)] = std::make_unique<SaturationLed> (*art, ch);
+        vus[static_cast<std::size_t> (ch)] = std::make_unique<VuDisplay> (*art, ch);
         addAndMakeVisible (*tubes[static_cast<std::size_t> (ch)]);
         addAndMakeVisible (*leds[static_cast<std::size_t> (ch)]);
         addAndMakeVisible (*vus[static_cast<std::size_t> (ch)]);
     }
-    std::vector<Op> segments;
-    for (const auto& op : art->scene())
-        if (op.control == "led_bay" && op.kind == Op::Kind::image) segments.push_back (op);
-    bay = std::make_unique<LedBay> (*art, segments);
+    bay = std::make_unique<LedBay> (*art);
     addAndMakeVisible (*bay);
 
     addTopBar();
-
-    staticLegends = std::make_unique<Legends> (*art, false);
-    dynamicLegends = std::make_unique<Legends> (*art, true, [this] (const Op& op) { return transformDynamic (op); });
-    for (auto* legends : { staticLegends.get(), dynamicLegends.get() })
-    {
-        legends->setBounds (getLocalBounds());
-        addAndMakeVisible (legends);
-    }
 
     popover = std::make_unique<ValuePopover> (*art);
     addChildComponent (*popover);
@@ -299,24 +245,11 @@ juce::RangedAudioParameter& FrontPanel::parameter (const juce::String& id) const
     throw std::invalid_argument ("Unknown parameter: " + id.toStdString());
 }
 
-juce::Point<float> FrontPanel::imageCentre (const juce::String& control) const
-{
-    for (const auto& op : art->scene())
-        if (op.control == control && op.kind == Op::Kind::image)
-            return op.position;
-    jassertfalse;
-    return {};
-}
-
 void FrontPanel::addKnob (const juce::String& id, const juce::String& parameterId, std::function<float (float)> display)
 {
     const auto* spec = art->control (id);
     jassert (spec != nullptr);
-    juce::String resource, shadow;
-    for (const auto& op : art->scene())
-        if (op.control == id && op.kind == Op::Kind::image)
-            (op.resource.endsWith ("_shadow") ? shadow : resource) = op.resource;
-    auto* knob = knobs.add (new PanelKnob (*art, id, resource, shadow, spec->centre));
+    auto* knob = knobs.add (new PanelKnob (*art, id, id));
     knob->setTitle (spec->label.isNotEmpty() ? spec->label : id);
     addAndMakeVisible (knob);
     dials.add (DialAttachment::forScale (parameter (parameterId), *knob, *spec, std::move (display)).release());
@@ -326,7 +259,7 @@ void FrontPanel::addSettingKnob (const juce::String& id, double defaultDial)
 {
     const auto* spec = art->control (id);
     jassert (spec != nullptr);
-    auto* knob = knobs.add (new PanelKnob (*art, id, "knob_secondary", "knob_secondary_shadow", spec->centre));
+    auto* knob = knobs.add (new PanelKnob (*art, id, id));
     knob->setTitle (spec->label);
     knob->setDoubleClickReturnValue (true, defaultDial);
     knob->setValue (static_cast<double> (processor.getPanelSetting (juce::Identifier (id), defaultDial)), juce::dontSendNotification);
@@ -336,7 +269,7 @@ void FrontPanel::addSettingKnob (const juce::String& id, double defaultDial)
 
 void FrontPanel::addParameterToggle (const juce::String& id, const juce::String& parameterId)
 {
-    auto* toggle = toggles.add (new PanelToggle (*art, id, "switch_recessed", imageCentre (id), true));
+    auto* toggle = toggles.add (new PanelToggle (*art, id, true));
     addAndMakeVisible (toggle);
     toggleAttachments.add (new juce::ButtonParameterAttachment (parameter (parameterId), *toggle));
     toggle->snapToState();
@@ -348,8 +281,8 @@ void FrontPanel::addMeterSwitches (int channel)
     sources[static_cast<std::size_t> (channel)] = juce::jlimit (0, 2, static_cast<int> (processor.getPanelSetting ("meterSource" + n, 0)));
     for (int source = 0; source < 3; ++source)
     {
-        auto* toggle = toggles.add (new PanelToggle (*art, "meter" + juce::String (meterSourceNames[static_cast<std::size_t> (source)]) + n, "toggle_mini",
-            imageCentre ("meter" + juce::String (meterSourceNames[static_cast<std::size_t> (source)]) + n), true));
+        auto* toggle = toggles.add (new PanelToggle (*art, "meter" + juce::String (meterSourceNames[static_cast<std::size_t> (source)]) + n, true));
+        showPatch ("lit_" + toggle->getComponentID(), sources[static_cast<std::size_t> (channel)] == source);
         toggle->setClickingTogglesState (false);
         toggle->setToggleState (sources[static_cast<std::size_t> (channel)] == source, juce::dontSendNotification);
         toggle->snapToState();
@@ -357,7 +290,7 @@ void FrontPanel::addMeterSwitches (int channel)
         addAndMakeVisible (toggle);
     }
     // OFF takes the channel's compression out, whichever view the meter shows.
-    auto* off = toggles.add (new PanelToggle (*art, "meterOff" + n, "toggle_mini", imageCentre ("meterOff" + n), true));
+    auto* off = toggles.add (new PanelToggle (*art, "meterOff" + n, true));
     addAndMakeVisible (off);
     toggleAttachments.add (new juce::ButtonParameterAttachment (parameter (CompressorParameters::compressionOff[static_cast<std::size_t> (channel)].first), *off));
     off->snapToState();
@@ -369,8 +302,10 @@ void FrontPanel::setMeterSource (int channel, int source)
     processor.setPanelSetting ("meterSource" + juce::String (channel + 1), source);
     for (int s = 0; s < 3; ++s)
         if (auto* toggle = findToggle ("meter" + juce::String (meterSourceNames[static_cast<std::size_t> (s)]) + juce::String (channel + 1)))
+        {
             toggle->setToggleState (s == source, juce::dontSendNotification);
-    dynamicLegends->repaint();
+            showPatch ("lit_" + toggle->getComponentID(), s == source);
+        }
 }
 
 int FrontPanel::meterSource (int channel) const
@@ -378,24 +313,35 @@ int FrontPanel::meterSource (int channel) const
     return sources[static_cast<std::size_t> (channel)];
 }
 
-PanelButton& FrontPanel::addButton (const juce::String& id, const juce::String& style, juce::Point<float> centre)
+PanelPatch& FrontPanel::addPatch (const juce::String& part)
 {
-    auto* button = buttons.add (new PanelButton (*art, id, style, centre));
+    auto* patch = patches.add (new PanelPatch (*art, part));
+    addChildComponent (patch);
+    return *patch;
+}
+
+PanelPatch* FrontPanel::findPatch (const juce::String& part) const
+{
+    for (auto* p : patches)
+        if (p->getComponentID() == part) return p;
+    return nullptr;
+}
+
+void FrontPanel::showPatch (const juce::String& part, bool shouldShow)
+{
+    if (auto* patch = findPatch (part)) patch->setVisible (shouldShow);
+}
+
+PanelButton& FrontPanel::addButton (const juce::String& id)
+{
+    auto* button = buttons.add (new PanelButton (*art, id));
     addAndMakeVisible (button);
     return *button;
 }
 
 void FrontPanel::addTopBar()
 {
-    const auto captionsOf = [this] (PanelButton& button, const juce::String& control)
-    {
-        for (const auto& op : art->scene())
-            if (op.control == control && op.kind != Op::Kind::image) button.addCaption (op);
-    };
-
-    auto& oversampling = addButton ("oversampling", "dropdown", imageCentre ("oversampling"));
-    captionsOf (oversampling, "oversampling");
-    oversampling.onClick = [this]
+    addButton ("oversampling").onClick = [this]
     {
         popover->close();
         menu->setSelected (static_cast<int> (processor.getPanelSetting ("oversampling", 0)));
@@ -404,28 +350,20 @@ void FrontPanel::addTopBar()
         updateDisplays();
     };
 
-    const auto popoverButton = [this, captionsOf] (const juce::String& id, const juce::String& style, const juce::String& parameterId, const juce::String& title)
+    const auto popoverButton = [this] (const juce::String& id, const juce::String& parameterId, const juce::String& title)
     {
-        auto& button = addButton (id, style, imageCentre (id));
-        captionsOf (button, id);
+        auto& button = addButton (id);
         button.onClick = [this, &button, parameterId, title] { togglePopover (button, parameterId, title); };
     };
-    popoverButton ("lfm", "pill", BaParameters::lfm.id, "LFM");
-    popoverButton ("headroom", "pill", BaParameters::headroom.id, "HR");
-    popoverButton ("inGain", "pill", BaParameters::inGain.id, "IN");
-    popoverButton ("outGain", "pill", BaParameters::outGain.id, "OUT");
-    popoverButton ("mix", "pill_wide", BaParameters::mix.id, "MIX");
+    popoverButton ("lfm", BaParameters::lfm.id, "LFM");
+    popoverButton ("headroom", BaParameters::headroom.id, "HR");
+    popoverButton ("inGain", BaParameters::inGain.id, "IN");
+    popoverButton ("outGain", BaParameters::outGain.id, "OUT");
+    popoverButton ("mix", BaParameters::mix.id, "MIX");
 
     // The monitor's four segments, one per choice.
-    std::vector<Op> segments, captions;
-    for (const auto& op : art->scene())
-        if (op.control == "monitor")
-            (op.kind == Op::Kind::image ? segments : captions).push_back (op);
-    for (std::size_t i = 0; i < segments.size(); ++i)
-    {
-        auto& segment = addButton ("monitor" + juce::String (static_cast<int> (i)), "segment", segments[i].position);
-        if (i < captions.size()) segment.addCaption (captions[i]);
-        segment.onClick = [this, i]
+    for (int i = 0; i < 4; ++i)
+        addButton ("monitor" + juce::String (i)).onClick = [this, i]
         {
             auto& monitor = parameter (BaParameters::monitorId);
             monitor.beginChangeGesture();
@@ -433,7 +371,6 @@ void FrontPanel::addTopBar()
             monitor.endChangeGesture();
             updateDisplays();
         };
-    }
 
     const auto flip = [this] (const juce::String& parameterId)
     {
@@ -443,9 +380,9 @@ void FrontPanel::addTopBar()
         p.endChangeGesture();
         updateDisplays();
     };
-    addButton ("ioLink", "link", imageCentre ("ioLink")).onClick = [flip] { flip (BaParameters::ioLink.id); };
-    addButton ("bypass", "power", imageCentre ("bypass")).onClick = [flip] { flip (BaParameters::bypass.id); };
-    addButton ("controlLink", "ctrl_link", imageCentre ("controlLink")).onClick = [flip] { flip (CompressorParameters::controlLinkId); };
+    addButton ("ioLink").onClick = [flip] { flip (BaParameters::ioLink.id); };
+    addButton ("bypass").onClick = [flip] { flip (BaParameters::bypass.id); };
+    addButton ("controlLink").onClick = [flip] { flip (CompressorParameters::controlLinkId); };
 }
 
 void FrontPanel::togglePopover (PanelButton& button, const juce::String& parameterId, const juce::String& title)
@@ -511,23 +448,6 @@ juce::String FrontPanel::channelName (int channel) const
     return midSide ? (channel == 0 ? "M" : "S") : (channel == 0 ? "L" : "R");
 }
 
-PanelArt::Op FrontPanel::transformDynamic (const Op& op) const
-{
-    auto out = op;
-    if (op.control.startsWith ("channelName"))
-        out.text = channelName (op.control.getTrailingIntValue() - 1);
-    else if (op.control == "stereoLink")
-        out.colour = op.kind == Op::Kind::lamp ? (stereoActive ? PanelArt::amber : PanelArt::lampOff) : (stereoActive ? PanelArt::ivory : PanelArt::dim);
-    else if (! op.control.startsWith ("meterOff"))
-        for (int source = 0; source < 3; ++source)
-            if (op.control.startsWith ("meter" + juce::String (meterSourceNames[static_cast<std::size_t> (source)])))
-            {
-                const auto selected = sources[static_cast<std::size_t> (op.control.getTrailingIntValue() - 1)] == source;
-                out.colour = op.kind == Op::Kind::lamp ? (selected ? PanelArt::amber : PanelArt::lampOff) : (selected ? PanelArt::amber : PanelArt::ivory);
-            }
-    return out;
-}
-
 void FrontPanel::updateDisplays()
 {
     const auto now = juce::Time::getMillisecondCounterHiRes();
@@ -542,7 +462,9 @@ void FrontPanel::updateDisplays()
     {
         midSide = newMidSide;
         stereoActive = newStereo;
-        dynamicLegends->repaint();
+        for (const auto* part : { "lit_channelName1", "lit_channelName2" }) showPatch (part, midSide);
+        showPatch ("lit_stereoLink", stereoActive);
+        findKnob ("stereoLink")->setPart (stereoActive ? "stereoLinkLit" : "stereoLink");
     }
 
     const auto bypassed = value (BaParameters::bypass.id) >= 0.5f;
@@ -586,10 +508,10 @@ void FrontPanel::updateDisplays()
         if (auto* segment = findButton ("monitor" + juce::String (i))) segment->setLit (i == monitor);
     auto* oversampling = findButton ("oversampling");
     oversampling->setLit (menu->isVisible());
-    oversampling->setCaptionText (menu->choiceName (juce::jlimit (0, 5, static_cast<int> (processor.getPanelSetting ("oversampling", 0)))));
+    oversampling->setChoice (juce::jlimit (0, 5, static_cast<int> (processor.getPanelSetting ("oversampling", 0))), 6);
 }
 
 void FrontPanel::paint (juce::Graphics& g)
 {
-    art->draw (g, "panel_base", 0, getLocalBounds().toFloat().getCentre());
+    art->draw (g, "base", 0, {});
 }

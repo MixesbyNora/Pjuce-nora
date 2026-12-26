@@ -55,43 +55,124 @@ FrontPanel* findPanel (juce::Component& editor)
 }
 }
 
-TEST_CASE ("The panel art and layout load, and every image the layout draws exists", "[frontpanel]")
+TEST_CASE ("The panel art loads, with every position of every control", "[frontpanel]")
 {
     juce::ScopedJuceInitialiser_GUI gui;
     juce::SharedResourcePointer<PanelArt::Library> art;
     CHECK (art->canvas() == juce::Point<int> (1320, 672));
-    REQUIRE (art->scene().size() > 600);
-    for (const auto& op : art->scene())
-        if (op.kind == PanelArt::Op::Kind::image)
+    const auto whole = art->canvas();
+    const auto check = [&] (const juce::String& id, std::size_t frames)
+    {
+        CAPTURE (id);
+        const auto* part = art->part (id);
+        REQUIRE (part != nullptr);
+        CHECK (part->frames.size() == frames);
+        CHECK (juce::Rectangle<int> (whole.x, whole.y).contains (part->bounds));
+        for (const auto density : { 1, 2 })
         {
-            const auto* resource = art->resource (op.resource);
-            REQUIRE (resource != nullptr);
-            CHECK (op.frame < resource->frameCount);
-            for (int density = 1; density <= 2; ++density)
-            {
-                const auto& image = art->image (*resource, density);
-                const auto cell = resource->cellPixels[static_cast<std::size_t> (density - 1)];
-                CHECK (image.getWidth() >= cell.x * std::min (resource->columns, resource->frameCount));
-                CHECK (cell.x == juce::roundToInt (resource->logicalCell.x) * density);
-            }
+            const auto image = art->image (*part, part->frames.back().number, density);
+            CHECK (image.getWidth() == part->bounds.getWidth() * density);
+            CHECK (image.getHeight() == part->bounds.getHeight() * density);
         }
+    };
+    check ("base", 1);
+    for (const auto* id : { "input", "threshold", "fbff", "makeup", "attack", "release", "calibration" })
+        for (const auto* channel : { "", "2" })
+            check (juce::String (id) + channel, 129);
+    for (const auto* id : { "stereoLink", "stereoLinkLit", "dcThreshold", "releaseMod", "air", "compMix", "tubeDrive", "xfrmDrive", "plate_knob" })
+        check (id, 129);
+    check ("scFilter", 7);
+    check ("scFilter2", 7);
+    check ("channelMode", 6);
+    for (const auto* id : { "meterGr1", "meterIn1", "meterOut1", "meterOff1", "meterGr2", "meterIn2", "meterOut2", "meterOff2", "xfrmOut", "outputTubeOut" })
+        check (id, 9);
+    for (const auto* id : { "lfm", "headroom", "inGain", "outGain", "mix", "ioLink", "bypass", "controlLink", "monitor0", "monitor1", "monitor2", "monitor3" })
+        check (juce::String ("key_") + id, 3);
+    check ("key_oversampling", 18);
+    for (const auto* channel : { "1", "2" })
+    {
+        check (juce::String ("tube") + channel, 5);
+        check (juce::String ("led") + channel, 3);
+        check (juce::String ("vu") + channel + "Dark", 1);
+        check (juce::String ("lit_channelName") + channel, 1);
+        for (const auto* source : { "Gr", "In", "Out" })
+            check (juce::String ("lit_meter") + source + channel, 1);
+    }
+    for (const auto* id : { "bars", "lit_stereoLink", "plate_menu", "plate_popover" })
+        check (id, 1);
+    REQUIRE (art->part ("needle") != nullptr);
+    CHECK (art->part ("needle")->frames.size() == 1);
     CHECK (PanelArt::Library::frameForDegrees (-135.0f) == 0);
     CHECK (PanelArt::Library::frameForDegrees (0.0f) == 64);
     CHECK (PanelArt::Library::frameForDegrees (135.0f) == 128);
 }
 
-TEST_CASE ("The panel keeps the decoded art between paints", "[frontpanel]")
+TEST_CASE ("The panel keeps recent art between paints, within its memory limit", "[frontpanel]")
+{
+    juce::ScopedJuceInitialiser_GUI gui;
+    juce::SharedResourcePointer<PanelArt::Library> art;
+    const auto& base = *art->part ("base");
+    const auto first = art->image (base, 0, 1);
+    CHECK (art->image (base, 0, 1).getPixelData() == first.getPixelData());
+    for (const auto* id : { "input", "threshold", "fbff", "makeup", "input2", "threshold2" })
+        for (int frame = 0; frame < 129; ++frame)
+            (void) art->image (*art->part (id), frame, 2);
+    CHECK (art->cachedBytes() <= PanelArt::Library::cacheLimitBytes);
+    CHECK (art->image (base, 0, 1).getPixelData() == first.getPixelData());
+}
+
+TEST_CASE ("Each control lies over its own place in the panel picture without a seam", "[frontpanel]")
+{
+    juce::ScopedJuceInitialiser_GUI gui;
+    juce::SharedResourcePointer<PanelArt::Library> art;
+    // At its default position a control's picture matches the panel's own.
+    const auto base = art->image (*art->part ("base"), 0, 2).convertedToFormat (juce::Image::ARGB);
+    const std::vector<std::pair<const char*, int>> defaults { { "input", 64 }, { "threshold2", 58 }, { "attack", 85 }, { "makeup", 0 }, { "calibration", 64 },
+        { "channelMode", 0 }, { "compMix", 128 }, { "tubeDrive", 64 }, { "xfrmDrive", 64 }, { "meterIn1", 8 }, { "xfrmOut", 8 }, { "key_monitor1", 0 }, { "key_bypass", 0 } };
+    for (const auto& [id, frame] : defaults)
+    {
+        const auto& part = *art->part (id);
+        const auto image = art->image (part, frame, 2);
+        double difference = 0;
+        int pixels = 0;
+        for (int y = 0; y < image.getHeight(); ++y)
+            for (int x = 0; x < image.getWidth(); ++x)
+                if (const auto a = image.getPixelAt (x, y); a.getAlpha() == 255)
+                {
+                    const auto b = base.getPixelAt (part.bounds.getX() * 2 + x, part.bounds.getY() * 2 + y);
+                    difference += std::abs (a.getRed() - b.getRed()) + std::abs (a.getGreen() - b.getGreen()) + std::abs (a.getBlue() - b.getBlue());
+                    ++pixels;
+                }
+        CAPTURE (id, difference / (3 * pixels));
+        REQUIRE (pixels > 200);
+        CHECK (difference / (3 * pixels) < 3.0);
+    }
+}
+
+TEST_CASE ("Lit legends show only while they apply", "[frontpanel]")
 {
     juce::ScopedJuceInitialiser_GUI gui;
     PluginProcessor processor;
     FrontPanel panel (processor);
-    const auto decoded = []
+    const auto shown = [&panel] (const char* part)
     {
-        juce::SharedResourcePointer<PanelArt::Library> art;
-        return art->image (*art->resource ("knob_main"), 1);
+        auto* patch = panel.findPatch (part);
+        REQUIRE (patch != nullptr);
+        return patch->isVisible();
     };
-    const auto first = decoded();
-    CHECK (decoded().getPixelData() == first.getPixelData());
+    CHECK (shown ("lit_meterGr1"));
+    CHECK_FALSE (shown ("lit_meterIn1"));
+    CHECK_FALSE (shown ("lit_channelName1"));
+    CHECK_FALSE (shown ("lit_stereoLink"));
+    click (*panel.findToggle ("meterIn1"));
+    CHECK_FALSE (shown ("lit_meterGr1"));
+    CHECK (shown ("lit_meterIn1"));
+    CHECK (shown ("lit_meterGr2"));
+    set (processor, "channelMode", 5.0f); // M/S Var.
+    panel.updateDisplays();
+    CHECK (shown ("lit_channelName1"));
+    CHECK (shown ("lit_channelName2"));
+    CHECK (shown ("lit_stereoLink"));
 }
 
 TEST_CASE ("At the plugin's defaults every control shows its approved default frame", "[frontpanel]")
@@ -330,6 +411,16 @@ TEST_CASE ("The plugin's built-in data files carry no folder paths from the make
     for (int i = 0; i < BinaryData::namedResourceListSize; ++i)
     {
         const juce::String file (BinaryData::originalFilenames[i]);
+        if (file.endsWithIgnoreCase (".frames"))
+        {
+            // Pictures, whose metadata could name a folder too.
+            int size = 0;
+            const auto* data = BinaryData::getNamedResource (BinaryData::namedResourceList[i], size);
+            const std::string_view bytes (data, static_cast<std::size_t> (size));
+            CAPTURE (file);
+            for (const auto* path : { "/Users/", "/home/", "/private/" })
+                CHECK (bytes.find (path) == std::string_view::npos);
+        }
         if (! file.endsWithIgnoreCase (".json") && ! file.endsWithIgnoreCase (".txt") && ! file.endsWithIgnoreCase (".svg"))
             continue;
         int size = 0;

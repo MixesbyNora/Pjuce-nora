@@ -2,23 +2,27 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-// The analog front panel's art and layout, from Codex's production export
-// (docs/ui/Front-Panel-Production-Export-v01-Brief.md). runtime-manifest.json
-// describes every image; panel-layout.json places every image, dot, line and word,
-// in logical pixels on a 1320 x 672 canvas. Each image comes at 1x and 2x.
+// The analog front panel's art and layout (docs/ui/Front-Panel-Studio.md). The art is
+// one picture of the whole panel plus, for everything that moves or lights, crops of the
+// same scene that lie over it exactly: panel-parts.json lists them. panel-layout.json
+// holds the scales, the words and where each control sits, in logical pixels on a
+// 1320 x 672 canvas.
 namespace PanelArt
 {
-inline const juce::Colour ivory { 0xffe8dcc0 }, amber { 0xffe5a652 }, dim { 0xff7a6d59 }, lampOff { 0xff353024 };
+inline const juce::Colour ivory { 0xffe8dcc0 }, amber { 0xffe5a652 }, dim { 0xff7a6d59 };
 
-struct Resource
+// Something the panel shows in more than one state: a dial in its positions, a lamp lit.
+struct Part
 {
+    struct Frame { int number = 0, offset = 0, size = 0; };
+
     juce::String id;
-    int columns = 1, frameCount = 1;
-    juce::Point<float> logicalCell, centreOffset;
-    std::array<juce::String, 2> files;           // 1x, 2x
-    std::array<juce::Point<int>, 2> cellPixels;  // 1x, 2x
-    juce::Rectangle<float> hitRect;              // In the logical cell; empty if none.
-    float hitRadius = 0.0f;
+    juce::Rectangle<int> bounds; // On the canvas.
+    int density = 2;             // Pixels per logical pixel.
+    std::vector<Frame> frames;   // In rising order of number.
+    // Its soft edge, in logical pixels: a circle or the rectangle, fading over `feather`.
+    float circle = 0.0f, feather = 0.0f, corner = 0.0f;
+    const char* data = nullptr; // The embedded file.
 };
 
 // One drawing step of the layout's default scene, in canvas coordinates.
@@ -57,32 +61,48 @@ public:
     Library();
 
     juce::Point<int> canvas() const noexcept { return canvasSize; }
-    const Resource* resource (const juce::String& id) const;
+    const Part* part (const juce::String& id) const;
     const ControlSpec* control (const juce::String& id) const;
     const std::vector<Op>& scene() const noexcept { return ops; }
     const juce::var& layout() const noexcept { return layoutJson; }
 
-    // The decoded image for a density (1 or 2), decoded the first time it is asked for.
-    const juce::Image& image (const Resource&, int density);
-    // Draws one frame of a resource with its logical cell centred at `centre`.
-    void draw (juce::Graphics&, const juce::String& resourceId, int frame, juce::Point<float> centre, float opacity = 1.0f);
+    // One frame, decoded when first asked for, at 1 or 2 pixels per logical pixel (4 for
+    // the needle). Recent frames are kept, up to a fixed amount of memory.
+    juce::Image image (const Part&, int frame, int density);
+    // Draws the frame nearest to `frame` where it belongs on the canvas, for a component
+    // whose top left is at `origin` on the canvas.
+    void draw (juce::Graphics&, const juce::String& partId, int frame, juce::Point<int> origin, float opacity = 1.0f);
+    std::size_t cachedBytes() const noexcept { return cacheBytes; }
+    static constexpr std::size_t cacheLimitBytes = 48 * 1024 * 1024;
     // A text op in its own colour, or in another (lit and dimmed captions).
     void drawText (juce::Graphics& g, const Op& op) const { drawText (g, op, op.colour); }
     void drawText (juce::Graphics&, const Op&, juce::Colour) const;
-    // Text, dots, lines and lamps; images are drawn by the controls.
+    // Text, dots and lines.
     void drawShape (juce::Graphics&, const Op&) const;
     juce::Font font (float size) const;
+    // Where a meter's needle turns, on the canvas.
+    juce::Point<float> needlePivot (int channel) const { return needlePivots.at (static_cast<std::size_t> (channel)); }
 
     // Knob frame for an angle clockwise from up, over the knobs' -135 to +135 travel.
     static int frameForDegrees (float degrees) noexcept;
 
 private:
-    std::vector<Resource> resources;
+    struct Cached
+    {
+        const Part* part;
+        int frame, density;
+        juce::Image image;
+        std::size_t bytes;
+    };
+
+    std::vector<Part> parts;
+    std::vector<juce::Point<float>> needlePivots;
+    std::list<Cached> cache; // Most recent first.
+    std::size_t cacheBytes = 0;
     std::vector<ControlSpec> controls;
     std::vector<Op> ops;
     juce::var layoutJson;
     juce::Point<int> canvasSize { 1320, 672 };
-    std::map<juce::String, std::array<juce::Image, 2>> images;
     juce::Typeface::Ptr typeface;
 };
 

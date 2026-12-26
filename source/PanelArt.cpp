@@ -5,24 +5,24 @@ namespace PanelArt
 {
 namespace
 {
-    // Embedded files by their original names (BinaryData mangles them).
-    juce::MemoryBlock embedded (const juce::String& fileName)
+    // An embedded file by its original name (BinaryData mangles them).
+    std::pair<const char*, int> embedded (const juce::String& fileName)
     {
         for (int i = 0; i < BinaryData::namedResourceListSize; ++i)
             if (fileName == BinaryData::originalFilenames[i])
             {
                 int size = 0;
                 if (const auto* data = BinaryData::getNamedResource (BinaryData::namedResourceList[i], size))
-                    return { data, static_cast<std::size_t> (size) };
+                    return { data, size };
             }
-        jassertfalse; // The layout names a file that isn't embedded.
-        return {};
+        jassertfalse; // The parts list names a file that isn't embedded.
+        return { nullptr, 0 };
     }
 
     juce::var parse (const juce::String& fileName)
     {
-        const auto block = embedded (fileName);
-        return juce::JSON::parse (juce::String::fromUTF8 (static_cast<const char*> (block.getData()), static_cast<int> (block.getSize())));
+        const auto [data, size] = embedded (fileName);
+        return juce::JSON::parse (juce::String::fromUTF8 (data, size));
     }
 
     float number (const juce::var& v, float fallback = 0.0f) { return v.isVoid() ? fallback : static_cast<float> (static_cast<double> (v)); }
@@ -35,6 +35,75 @@ namespace
     {
         return juce::Colour (static_cast<juce::uint8> (static_cast<int> (v[0])), static_cast<juce::uint8> (static_cast<int> (v[1])),
             static_cast<juce::uint8> (static_cast<int> (v[2])));
+    }
+
+    // A .frames file: "LPF1", a count, then (number, offset, size) per frame.
+    std::vector<Part::Frame> frameTable (const char* data, int size)
+    {
+        std::vector<Part::Frame> frames;
+        if (size < 8 || std::memcmp (data, "LPF1", 4) != 0) return frames;
+        const auto count = static_cast<int> (juce::ByteOrder::littleEndianInt (data + 4));
+        if (count < 0 || count > (size - 8) / 12) return frames;
+        for (int i = 0; i < count; ++i)
+        {
+            const auto value = [&] (int field) { return static_cast<int> (juce::ByteOrder::littleEndianInt (data + 8 + 12 * i + 4 * field)); };
+            const Part::Frame frame { value (0), value (1), value (2) };
+            if (frame.offset < 0 || frame.size <= 0 || frame.offset > size - frame.size) return {};
+            frames.push_back (frame);
+        }
+        return frames;
+    }
+
+    // How much of the part shows at a pixel centre, in logical pixels from its top left.
+    float coverage (const Part& part, float x, float y)
+    {
+        const auto w = static_cast<float> (part.bounds.getWidth()), h = static_cast<float> (part.bounds.getHeight());
+        if (part.circle > 0.0f)
+            return juce::jlimit (0.0f, 1.0f, (part.circle - std::hypot (x - w * 0.5f, y - h * 0.5f)) / part.feather);
+        auto shown = 1.0f;
+        if (part.feather > 0.0f)
+            shown = juce::jlimit (0.0f, 1.0f, std::min ({ x, y, w - x, h - y }) / part.feather);
+        if (part.corner > 0.0f)
+        {
+            const auto dx = std::max (0.0f, part.corner - std::min (x, w - x)), dy = std::max (0.0f, part.corner - std::min (y, h - y));
+            shown *= juce::jlimit (0.0f, 1.0f, (part.corner - std::hypot (dx, dy)) * static_cast<float> (part.density) + 0.5f);
+        }
+        return shown;
+    }
+
+    // The frame with the part's soft edge, averaged down when fewer pixels are wanted.
+    juce::Image finish (const juce::Image& decoded, const Part& part, int density)
+    {
+        const auto step = part.density / density;
+        const auto w = decoded.getWidth() / step, h = decoded.getHeight() / step;
+        const auto source = decoded.convertedToFormat (juce::Image::ARGB);
+        juce::Image result (juce::Image::ARGB, w, h, false);
+        const juce::Image::BitmapData in (source, juce::Image::BitmapData::readOnly);
+        juce::Image::BitmapData out (result, juce::Image::BitmapData::writeOnly);
+        const auto area = step * step;
+        const auto masked = part.circle > 0.0f || part.feather > 0.0f || part.corner > 0.0f;
+        for (int y = 0; y < h; ++y)
+            for (int x = 0; x < w; ++x)
+            {
+                int a = area / 2, r = a, g = a, b = a;
+                for (int j = 0; j < step; ++j)
+                {
+                    const auto* p = reinterpret_cast<const juce::PixelARGB*> (in.getPixelPointer (x * step, y * step + j));
+                    for (int i = 0; i < step; ++i, ++p)
+                    {
+                        a += p->getAlpha();
+                        r += p->getRed();
+                        g += p->getGreen();
+                        b += p->getBlue();
+                    }
+                }
+                juce::PixelARGB pixel (static_cast<juce::uint8> (a / area), static_cast<juce::uint8> (r / area),
+                    static_cast<juce::uint8> (g / area), static_cast<juce::uint8> (b / area));
+                if (masked)
+                    pixel.multiplyAlpha (coverage (part, (static_cast<float> (x) + 0.5f) / static_cast<float> (density), (static_cast<float> (y) + 0.5f) / static_cast<float> (density)));
+                *reinterpret_cast<juce::PixelARGB*> (out.getPixelPointer (x, y)) = pixel;
+            }
+        return result;
     }
 }
 
@@ -50,41 +119,30 @@ int Library::frameForDegrees (float degrees) noexcept
 
 Library::Library()
 {
-    const auto manifest = parse ("runtime-manifest.json");
     layoutJson = parse ("panel-layout.json");
     canvasSize = point (layoutJson["canvas_logical"]).toInt();
 
-    const auto addResources = [this, &manifest] (const juce::var& table, bool external)
-    {
-        if (const auto* entries = table.getDynamicObject())
-            for (const auto& entry : entries->getProperties())
-            {
-                const auto& r = entry.value;
-                Resource resource;
-                resource.id = entry.name.toString();
-                resource.frameCount = static_cast<int> (r["frame_count"]);
-                resource.columns = static_cast<int> (r["grid"][0]);
-                for (int density = 1; density <= 2; ++density)
-                {
-                    const juce::Identifier key (juce::String { density });
-                    const auto file = r["densities"][key].toString();
-                    resource.files[static_cast<std::size_t> (density - 1)] = file;
-                    const auto cell = external ? r["cell_px"][key] : manifest["files"][juce::Identifier (file)]["cell_px"];
-                    resource.cellPixels[static_cast<std::size_t> (density - 1)] = point (cell).toInt();
-                }
-                resource.logicalCell = resource.cellPixels[0].toFloat();
-                resource.centreOffset = point (r["centre_offset_logical"]);
-                const auto& hit = r["suggested_hit_area"];
-                if (hit["shape"].toString() == "circle")
-                    resource.hitRadius = number (hit["radius_logical"]);
-                else if (hit["shape"].toString() == "rectangle")
-                    resource.hitRect = { number (hit["bounds_logical"][0]), number (hit["bounds_logical"][1]),
-                        number (hit["bounds_logical"][2]), number (hit["bounds_logical"][3]) };
-                resources.push_back (resource);
-            }
-    };
-    addResources (manifest["resources"], false);
-    addResources (manifest["external_resources"], true);
+    const auto manifest = parse ("panel-parts.json");
+    if (const auto* entries = manifest["parts"].getDynamicObject())
+        for (const auto& entry : entries->getProperties())
+        {
+            const auto& p = entry.value;
+            Part part;
+            part.id = entry.name.toString();
+            const auto& rect = p["rect"];
+            part.bounds = { static_cast<int> (rect[0]), static_cast<int> (rect[1]), static_cast<int> (rect[2]), static_cast<int> (rect[3]) };
+            part.density = static_cast<int> (p.getProperty ("pixels_per_unit", manifest["pixels_per_unit"]));
+            part.circle = number (p["circle"]);
+            part.feather = number (p["feather"]);
+            part.corner = number (p["corner"]);
+            const auto [data, size] = embedded (p["file"].toString());
+            part.data = data;
+            part.frames = frameTable (data, size);
+            jassert (! part.frames.empty());
+            if (const auto* pivots = p["pivots"].getArray())
+                for (const auto& pivot : *pivots) needlePivots.push_back (point (pivot));
+            parts.push_back (std::move (part));
+        }
 
     if (const auto* list = layoutJson["controls"].getArray())
         for (const auto& c : *list)
@@ -122,15 +180,15 @@ Library::Library()
             ops.push_back (std::move (op));
         }
 
-    const auto fontData = embedded ("BarlowCondensed-Medium.ttf");
-    typeface = juce::Typeface::createSystemTypefaceFor (fontData.getData(), fontData.getSize());
+    const auto [font, fontSize] = embedded ("BarlowCondensed-Medium.ttf");
+    typeface = juce::Typeface::createSystemTypefaceFor (font, static_cast<std::size_t> (fontSize));
 }
 
-const Resource* Library::resource (const juce::String& id) const
+const Part* Library::part (const juce::String& id) const
 {
-    for (const auto& r : resources)
-        if (r.id == id) return &r;
-    jassertfalse; // The layout names a resource the manifest doesn't have.
+    for (const auto& p : parts)
+        if (p.id == id) return &p;
+    jassertfalse; // The panel names a part the art doesn't have.
     return nullptr;
 }
 
@@ -141,34 +199,55 @@ const ControlSpec* Library::control (const juce::String& id) const
     return nullptr;
 }
 
-const juce::Image& Library::image (const Resource& r, int density)
+juce::Image Library::image (const Part& p, int number, int density)
 {
-    const auto index = static_cast<std::size_t> (density > 1 ? 1 : 0);
-    auto& image = images[r.id][index];
-    if (image.isNull())
+    if (p.frames.empty()) return {};
+    density = p.density % density == 0 ? density : p.density;
+    const auto frame = std::min_element (p.frames.begin(), p.frames.end(), [number] (const auto& a, const auto& b)
+        { return std::abs (a.number - number) < std::abs (b.number - number); });
+    const auto found = std::find_if (cache.begin(), cache.end(), [&] (const Cached& c)
+        { return c.part == &p && c.frame == frame->number && c.density == density; });
+    if (found != cache.end())
     {
-        const auto block = embedded (r.files[index]);
-        image = juce::ImageFileFormat::loadFrom (block.getData(), block.getSize());
+        cache.splice (cache.begin(), cache, found);
+        return cache.front().image;
+    }
+
+    const auto decoded = juce::ImageFileFormat::loadFrom (p.data + frame->offset, static_cast<std::size_t> (frame->size));
+    if (decoded.isNull()) return {};
+    auto image = finish (decoded, p, density);
+   #if JUCE_MAC || JUCE_IOS
+    constexpr std::size_t copies = 2; // CoreGraphics keeps its own once an image is drawn.
+   #else
+    constexpr std::size_t copies = 1;
+   #endif
+    const auto bytes = static_cast<std::size_t> (image.getWidth()) * static_cast<std::size_t> (image.getHeight()) * 4 * copies;
+    cache.push_front ({ &p, frame->number, density, image, bytes });
+    cacheBytes += bytes;
+    // The panel picture is needed by every paint, so it stays.
+    for (auto old = std::prev (cache.end()); cacheBytes > cacheLimitBytes && old != cache.begin();)
+    {
+        const auto next = std::prev (old);
+        if (old->part->id != "base")
+        {
+            cacheBytes -= old->bytes;
+            cache.erase (old);
+        }
+        old = next;
     }
     return image;
 }
 
-void Library::draw (juce::Graphics& g, const juce::String& resourceId, int frame, juce::Point<float> centre, float opacity)
+void Library::draw (juce::Graphics& g, const juce::String& partId, int frame, juce::Point<int> origin, float opacity)
 {
-    const auto* r = resource (resourceId);
-    if (r == nullptr || opacity <= 0.0f) return;
-    const auto density = densityFor (g);
-    const auto index = static_cast<std::size_t> (density - 1);
-    const auto& atlas = image (*r, density);
-    const auto cell = r->cellPixels[index];
-    frame = juce::jlimit (0, r->frameCount - 1, frame);
-    const juce::Rectangle<int> source { (frame % r->columns) * cell.x, (frame / r->columns) * cell.y, cell.x, cell.y };
-    const auto topLeft = centre + r->centreOffset - r->logicalCell * 0.5f;
+    const auto* p = part (partId);
+    if (p == nullptr || opacity <= 0.0f) return;
+    const auto density = p->density > 2 ? p->density : densityFor (g);
+    const auto picture = image (*p, frame, density);
     const juce::Graphics::ScopedSaveState state (g);
     g.setOpacity (opacity);
     g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
-    g.drawImageTransformed (atlas.getClippedImage (source),
-        juce::AffineTransform::scale (1.0f / static_cast<float> (density)).translated (topLeft));
+    g.drawImageTransformed (picture, juce::AffineTransform::scale (1.0f / static_cast<float> (density)).translated ((p->bounds.getPosition() - origin).toFloat()));
 }
 
 juce::Font Library::font (float size) const
@@ -205,7 +284,6 @@ void Library::drawShape (juce::Graphics& g, const Op& op) const
             drawText (g, op);
             break;
         case Op::Kind::circle:
-        case Op::Kind::lamp:
             g.setColour (op.colour);
             g.fillEllipse (juce::Rectangle<float> (op.radius * 2.0f, op.radius * 2.0f).withCentre (op.position));
             break;
@@ -218,7 +296,8 @@ void Library::drawShape (juce::Graphics& g, const Op& op) const
             g.strokePath (path, juce::PathStrokeType (op.width, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
             break;
         }
-        case Op::Kind::image:
+        case Op::Kind::image: // Rendered.
+        case Op::Kind::lamp:
         case Op::Kind::vu:
             break;
     }

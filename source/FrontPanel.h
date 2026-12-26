@@ -3,10 +3,10 @@
 #include "PanelControls.h"
 #include "PluginProcessor.h"
 
-// The analog skin's front panel, built from panel-layout.json: the panel base, every
-// control and display where the layout puts it, and the printed legends over them.
-// Controls with no parameter yet (DC Threshold, the three mix knobs, oversampling,
-// the meter switches) keep their position in the session's panel settings until
+// The analog skin's front panel: the picture of the whole unit, with every control and
+// display laid over its own place in it (PanelArt.h).
+// Controls with no parameter yet (DC Threshold, oversampling, the meter switches'
+// views) keep their position in the session's panel settings until
 // their processing exists.
 class FrontPanel : public juce::Component, private juce::Timer
 {
@@ -24,6 +24,7 @@ public:
     PanelKnob* findKnob (const juce::String& id) const;
     PanelToggle* findToggle (const juce::String& id) const;
     PanelButton* findButton (const juce::String& id) const;
+    PanelPatch* findPatch (const juce::String& part) const;
     VuDisplay& vu (int channel) const { return *vus[static_cast<std::size_t> (channel)]; }
     TubeDisplay& tube (int channel) const { return *tubes[static_cast<std::size_t> (channel)]; }
     SaturationLed& saturationLed (int channel) const { return *leds[static_cast<std::size_t> (channel)]; }
@@ -34,7 +35,6 @@ public:
     juce::Component* openPopover() const;
 
 private:
-    class Legends;
     class ValuePopover;
     class OversamplingMenu;
 
@@ -44,12 +44,12 @@ private:
     void addSettingKnob (const juce::String& id, double defaultDial);
     void addParameterToggle (const juce::String& id, const juce::String& parameterId);
     void addMeterSwitches (int channel);
-    PanelButton& addButton (const juce::String& id, const juce::String& style, juce::Point<float> centre);
+    PanelButton& addButton (const juce::String& id);
+    PanelPatch& addPatch (const juce::String& part);
+    void showPatch (const juce::String& part, bool);
     void addTopBar();
     void togglePopover (PanelButton&, const juce::String& parameterId, const juce::String& title);
     void setMeterSource (int channel, int source);
-    juce::Point<float> imageCentre (const juce::String& control) const;
-    PanelArt::Op transformDynamic (const PanelArt::Op&) const;
 
     PluginProcessor& processor;
     juce::SharedResourcePointer<PanelArt::Library> art;
@@ -62,7 +62,7 @@ private:
     std::array<std::unique_ptr<TubeDisplay>, 2> tubes;
     std::array<std::unique_ptr<SaturationLed>, 2> leds;
     std::unique_ptr<LedBay> bay;
-    std::unique_ptr<Legends> staticLegends, dynamicLegends;
+    juce::OwnedArray<PanelPatch> patches;
     std::unique_ptr<ValuePopover> popover;
     std::unique_ptr<OversamplingMenu> menu;
 

@@ -5,15 +5,16 @@ namespace
 constexpr auto dragPixelsForFullTravel = 220;
 constexpr auto throwFramesPerMs = 8.0 / 90.0; // A toggle goes end to end in 90 ms.
 
-juce::Point<float> local (const juce::Component& c, juce::Point<float> onPanel)
+void placeOverPart (juce::Component& c, const PanelArt::Library& art, const juce::String& part, juce::Point<int> origin = {})
 {
-    return onPanel - c.getPosition().toFloat();
+    if (const auto* p = art.part (part))
+        c.setBounds (p->bounds - origin);
 }
 }
 
 //==============================================================================
-PanelKnob::PanelKnob (PanelArt::Library& library, const juce::String& id, const juce::String& resourceId, const juce::String& shadowId, juce::Point<float> centreOnPanel)
-    : juce::Slider (juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox), art (library), resource (resourceId), shadow (shadowId), centre (centreOnPanel)
+PanelKnob::PanelKnob (PanelArt::Library& library, const juce::String& id, const juce::String& partId, juce::Point<int> originOnCanvas)
+    : juce::Slider (juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox), art (library), part (partId), origin (originOnCanvas)
 {
     setComponentID (id);
     setRange (0.0, 1.0);
@@ -21,11 +22,14 @@ PanelKnob::PanelKnob (PanelArt::Library& library, const juce::String& id, const 
     setScrollWheelEnabled (true);
     if (const auto* spec = art.control (id); spec != nullptr && spec->hitRadius > 0.0f)
         hitRadius = spec->hitRadius;
-    if (const auto* r = art.resource (resource))
-    {
-        setBounds (juce::Rectangle<float> (r->logicalCell.x, r->logicalCell.y).withCentre (centre).getSmallestIntegerContainer());
-        if (r->hitRadius > 0.0f) hitRadius = std::min (hitRadius, r->hitRadius);
-    }
+    placeOverPart (*this, art, part, origin);
+}
+
+void PanelKnob::setPart (const juce::String& partId)
+{
+    if (part == partId) return;
+    part = partId;
+    repaint();
 }
 
 void PanelKnob::setDetentFrames (std::vector<int> frames)
@@ -45,19 +49,12 @@ int PanelKnob::currentFrame() const
 
 bool PanelKnob::hitTest (int x, int y)
 {
-    return juce::Point<float> (static_cast<float> (x), static_cast<float> (y)).getDistanceFrom (local (*this, centre)) <= hitRadius;
+    return juce::Point<float> (static_cast<float> (x), static_cast<float> (y)).getDistanceFrom (getLocalBounds().toFloat().getCentre()) <= hitRadius;
 }
 
 void PanelKnob::paint (juce::Graphics& g)
 {
-    const auto frame = currentFrame();
-    if (shadow.isNotEmpty())
-    {
-        // A single-cell shadow (the main knob's) is used for every frame.
-        const auto* s = art.resource (shadow);
-        art.draw (g, shadow, s != nullptr && s->frameCount > 1 ? frame : 0, local (*this, centre));
-    }
-    art.draw (g, resource, frame, local (*this, centre));
+    art.draw (g, part, currentFrame(), getPosition() + origin);
 }
 
 //==============================================================================
@@ -173,13 +170,13 @@ std::unique_ptr<DialAttachment> DialAttachment::forScale (juce::RangedAudioParam
 }
 
 //==============================================================================
-PanelToggle::PanelToggle (PanelArt::Library& library, const juce::String& id, const juce::String& resourceId, juce::Point<float> centreOnPanel, bool upIsOn)
-    : juce::Button (id), art (library), resource (resourceId), centre (centreOnPanel), upWhenOn (upIsOn)
+PanelToggle::PanelToggle (PanelArt::Library& library, const juce::String& id, bool upIsOn)
+    : juce::Button (id), art (library), upWhenOn (upIsOn)
 {
     setComponentID (id);
     setClickingTogglesState (true);
-    if (const auto* r = art.resource (resource))
-        setBounds (juce::Rectangle<float> (r->logicalCell.x, r->logicalCell.y).withCentre (centre).getSmallestIntegerContainer());
+    placeOverPart (*this, art, id);
+    setBounds (getBounds().expanded (10, 0)); // Easier to hit.
     snapToState();
 }
 
@@ -200,17 +197,9 @@ void PanelToggle::snapToState()
     repaint();
 }
 
-bool PanelToggle::hitTest (int x, int y)
-{
-    if (const auto* r = art.resource (resource); r != nullptr && ! r->hitRect.isEmpty())
-        return r->hitRect.translated (local (*this, centre).x - r->logicalCell.x * 0.5f, local (*this, centre).y - r->logicalCell.y * 0.5f)
-            .contains (static_cast<float> (x), static_cast<float> (y));
-    return juce::Button::hitTest (x, y);
-}
-
 void PanelToggle::paintButton (juce::Graphics& g, bool, bool)
 {
-    art.draw (g, resource, currentFrame(), local (*this, centre));
+    art.draw (g, getComponentID(), currentFrame(), getPosition());
 }
 
 void PanelToggle::buttonStateChanged()
@@ -235,12 +224,10 @@ void PanelToggle::timerCallback()
 }
 
 //==============================================================================
-PanelButton::PanelButton (PanelArt::Library& library, const juce::String& id, const juce::String& styleName, juce::Point<float> centreOnPanel)
-    : juce::Button (id), art (library), style (styleName), centre (centreOnPanel)
+PanelButton::PanelButton (PanelArt::Library& library, const juce::String& id) : juce::Button (id), art (library)
 {
     setComponentID (id);
-    if (const auto* r = art.resource ("button_" + style + "_off"))
-        setBounds (juce::Rectangle<float> (r->logicalCell.x, r->logicalCell.y).withCentre (centre).getSmallestIntegerContainer());
+    placeOverPart (*this, art, "key_" + id);
 }
 
 void PanelButton::setLit (bool shouldBeLit)
@@ -250,45 +237,43 @@ void PanelButton::setLit (bool shouldBeLit)
     repaint();
 }
 
-void PanelButton::addCaption (const PanelArt::Op& op)
+void PanelButton::setChoice (int choice, int count)
 {
-    captions.push_back (op);
-    repaint();
-}
-
-void PanelButton::setCaptionText (const juce::String& text)
-{
-    if (captions.empty() || captions.front().text == text) return;
-    captions.front().text = text;
+    // Its frames follow the three plain states: each choice off, then lit, then hovered.
+    if (firstFrame == count + choice) return;
+    firstFrame = count + choice;
+    framesPerState = count;
     repaint();
 }
 
 void PanelButton::paintButton (juce::Graphics& g, bool highlighted, bool)
 {
-    const auto state = lit ? "_on" : highlighted ? "_hover" : "_off";
-    art.draw (g, "button_" + style + state, 0, local (*this, centre));
-    for (auto caption : captions)
-    {
-        caption.position = local (*this, caption.position);
-        for (auto& p : caption.points) p = local (*this, p);
-        if (caption.kind == PanelArt::Op::Kind::text)
-            art.drawText (g, caption, lit ? PanelArt::amber : PanelArt::ivory);
-        else
-            art.drawShape (g, caption);
-    }
+    art.draw (g, "key_" + getComponentID(), firstFrame + framesPerState * (lit ? 1 : highlighted ? 2 : 0), getPosition());
 }
 
 //==============================================================================
-VuDisplay::VuDisplay (PanelArt::Library& library, juce::Point<float> centre) : art (library)
+PanelPatch::PanelPatch (PanelArt::Library& library, const juce::String& part) : art (library)
+{
+    setComponentID (part);
+    setInterceptsMouseClicks (false, false);
+    placeOverPart (*this, art, part);
+}
+
+void PanelPatch::paint (juce::Graphics& g)
+{
+    art.draw (g, getComponentID(), 0, getPosition());
+}
+
+//==============================================================================
+VuDisplay::VuDisplay (PanelArt::Library& library, int channel)
+    : art (library), darkPart ("vu" + juce::String (channel + 1) + "Dark"), pivot (library.needlePivot (channel)), artPivot (library.needlePivot (0))
 {
     setInterceptsMouseClicks (false, false);
-    if (const auto* r = art.resource ("vu_housing_on"))
-        setBounds (juce::Rectangle<float> (r->logicalCell.x, r->logicalCell.y).withCentre (centre).getSmallestIntegerContainer());
+    placeOverPart (*this, art, darkPart);
     const auto& meta = art.layout()["vu_print_metadata"];
     if (const auto* values = meta["values"].getArray())
         for (int i = 0; i < values->size(); ++i)
             printScale.emplace_back (static_cast<float> (static_cast<double> ((*values)[i])), static_cast<float> (static_cast<double> (meta["angles"][i])));
-    pivot = { static_cast<float> (static_cast<double> (meta["pivot"][0])), static_cast<float> (static_cast<double> (meta["pivot"][1])) };
     restDegrees = degrees = printScale.empty() ? -57.0f : printScale.front().second;
 }
 
@@ -322,28 +307,20 @@ void VuDisplay::setLit (bool shouldBeLit)
 
 void VuDisplay::paint (juce::Graphics& g)
 {
-    const auto centre = getLocalBounds().toFloat().getCentre();
-    art.draw (g, lit ? "vu_housing_on" : "vu_housing_off", 0, centre);
-    art.draw (g, "vu_print", 0, centre);
-    {
-        const juce::Graphics::ScopedSaveState state (g);
-        if (const auto* mask = art.resource ("vu_window_mask"))
-        {
-            const auto density = PanelArt::densityFor (g);
-            g.reduceClipRegion (art.image (*mask, density), juce::AffineTransform::scale (1.0f / static_cast<float> (density)));
-        }
-        g.addTransform (juce::AffineTransform::rotation (juce::degreesToRadians (degrees - restDegrees), pivot.x, pivot.y));
-        art.draw (g, "vu_needle", 0, centre);
-    }
-    art.draw (g, "vu_glass", 0, centre);
+    if (! lit) art.draw (g, darkPart, 0, getPosition());
+    // The case hides the needle's foot.
+    constexpr auto hiddenAbovePivot = 3.0f;
+    const auto foot = pivot - getPosition().toFloat();
+    g.reduceClipRegion (getLocalBounds().withBottom (juce::roundToInt (foot.y - hiddenAbovePivot)));
+    g.addTransform (juce::AffineTransform::translation (foot - artPivot).rotated (juce::degreesToRadians (degrees), foot.x, foot.y));
+    art.draw (g, "needle", 0, {}, lit ? 1.0f : 0.45f);
 }
 
 //==============================================================================
-TubeDisplay::TubeDisplay (PanelArt::Library& library, juce::Point<float> centre) : art (library)
+TubeDisplay::TubeDisplay (PanelArt::Library& library, int channel) : art (library), part ("tube" + juce::String (channel + 1))
 {
     setInterceptsMouseClicks (false, false);
-    if (const auto* r = art.resource ("tube_base"))
-        setBounds (juce::Rectangle<float> (r->logicalCell.x, r->logicalCell.y).withCentre (centre).getSmallestIntegerContainer());
+    placeOverPart (*this, art, part);
 }
 
 void TubeDisplay::setGlow (float amount)
@@ -356,17 +333,20 @@ void TubeDisplay::setGlow (float amount)
 
 void TubeDisplay::paint (juce::Graphics& g)
 {
-    const auto centre = getLocalBounds().toFloat().getCentre();
-    art.draw (g, "tube_base", 0, centre);
-    art.draw (g, "tube_glow", 0, centre, glow);
+    // The panel picture has the tube at rest; the frames go from there to full glow.
+    const auto* p = art.part (part);
+    if (p == nullptr) return;
+    const auto position = glow * static_cast<float> (p->frames.size() - 1);
+    const auto below = static_cast<int> (position);
+    if (below > 0) art.draw (g, part, below, getPosition());
+    art.draw (g, part, below + 1, getPosition(), position - static_cast<float> (below));
 }
 
 //==============================================================================
-SaturationLed::SaturationLed (PanelArt::Library& library, juce::Point<float> centre) : art (library)
+SaturationLed::SaturationLed (PanelArt::Library& library, int channel) : art (library), part ("led" + juce::String (channel + 1))
 {
     setInterceptsMouseClicks (false, false);
-    if (const auto* r = art.resource ("saturation_led_unlit"))
-        setBounds (juce::Rectangle<float> (r->logicalCell.x, r->logicalCell.y).withCentre (centre).getSmallestIntegerContainer());
+    placeOverPart (*this, art, part);
 }
 
 void SaturationLed::setHeat (float amount)
@@ -379,45 +359,39 @@ void SaturationLed::setHeat (float amount)
 
 void SaturationLed::paint (juce::Graphics& g)
 {
-    const auto centre = getLocalBounds().toFloat().getCentre();
-    art.draw (g, "saturation_led_unlit", 0, centre);
-    static const std::array<const char*, 3> colours { "saturation_led_green", "saturation_led_orange", "saturation_led_red" };
-    for (std::size_t i = 0; i < colours.size(); ++i)
-        art.draw (g, colours[i], 0, centre, juce::jlimit (0.0f, 1.0f, heat - static_cast<float> (i)));
+    for (int colour = 0; colour < 3; ++colour)
+        art.draw (g, part, colour, getPosition(), juce::jlimit (0.0f, 1.0f, heat - static_cast<float> (colour)));
 }
 
 //==============================================================================
-LedBay::LedBay (PanelArt::Library& library, const std::vector<PanelArt::Op>& ops) : art (library)
+LedBay::LedBay (PanelArt::Library& library) : art (library)
 {
     setInterceptsMouseClicks (false, false);
+    placeOverPart (*this, art, "bars");
     const auto& spec = art.layout()["led_segments"];
-    greenBelowDb = static_cast<float> (static_cast<double> (spec["colours"]["green_below_db"]));
-    yellowBelowDb = static_cast<float> (static_cast<double> (spec["colours"]["yellow_below_db"]));
     // The printed scale runs -60 at x_start to 0 at its last label, linearly.
-    std::vector<float> rows;
-    if (const auto* centres = spec["row_centres_y"].getArray())
-        for (const auto& y : *centres) rows.push_back (static_cast<float> (static_cast<double> (y)));
     const auto xStart = static_cast<float> (static_cast<double> (spec["x_start"]));
-    float xZero = xStart;
+    auto xZero = xStart;
     for (const auto& op : art.scene())
         if (op.control == "led_bay" && op.kind == PanelArt::Op::Kind::text && op.text == "0")
             xZero = op.position.x;
     const auto pixelsPerDb = (xZero - xStart) / 60.0f;
-
-    juce::Rectangle<float> area;
-    for (const auto& op : ops)
-    {
-        int row = 0;
-        for (std::size_t r = 0; r < rows.size(); ++r)
-            if (std::abs (rows[r] - op.position.y) < std::abs (rows[static_cast<std::size_t> (row)] - op.position.y)) row = static_cast<int> (r);
-        segments.push_back ({ op.position, -60.0f + (op.position.x - xStart) / pixelsPerDb, row });
-        if (const auto* r = art.resource ("meter_segment_unlit"))
+    const auto halfPitch = static_cast<float> (static_cast<double> (spec["pitch_logical"])) * 0.5f;
+    for (std::size_t r = 0; r < rows.size(); ++r)
+        rows[r].centreY = static_cast<float> (static_cast<double> (spec["row_centres_y"][static_cast<int> (r)]));
+    for (const auto& op : art.scene())
+        if (op.control == "led_bay" && op.kind == PanelArt::Op::Kind::image)
         {
-            const auto cell = juce::Rectangle<float> (r->logicalCell.x, r->logicalCell.y).withCentre (op.position);
-            area = area.isEmpty() ? cell : area.getUnion (cell);
+            auto& row = *std::min_element (rows.begin(), rows.end(), [&op] (const Row& a, const Row& b)
+                { return std::abs (a.centreY - op.position.y) < std::abs (b.centreY - op.position.y); });
+            row.edges.push_back (op.position.x + halfPitch);
+            row.db.push_back (-60.0f + (op.position.x - xStart) / pixelsPerDb);
         }
+    for (auto& row : rows)
+    {
+        std::sort (row.edges.begin(), row.edges.end());
+        std::sort (row.db.begin(), row.db.end());
     }
-    setBounds (area.getSmallestIntegerContainer());
 }
 
 void LedBay::setLevels (std::array<float, 4> dbfs)
@@ -431,18 +405,21 @@ void LedBay::setLevels (std::array<float, 4> dbfs)
 
 int LedBay::litSegments (int row) const noexcept
 {
-    int lit = 0;
-    for (const auto& s : segments)
-        if (s.row == row && levels[static_cast<std::size_t> (row)] >= s.db) ++lit;
-    return lit;
+    const auto& db = rows[static_cast<std::size_t> (row)].db;
+    return static_cast<int> (std::upper_bound (db.begin(), db.end(), levels[static_cast<std::size_t> (row)]) - db.begin());
 }
 
 void LedBay::paint (juce::Graphics& g)
 {
-    for (const auto& s : segments)
-    {
-        const auto on = levels[static_cast<std::size_t> (s.row)] >= s.db;
-        const auto* name = ! on ? "meter_segment_unlit" : s.db < greenBelowDb ? "meter_segment_green" : s.db < yellowBelowDb ? "meter_segment_yellow" : "meter_segment_red";
-        art.draw (g, name, 0, local (*this, s.centre));
-    }
+    constexpr auto halfRow = 5.0f; // The rows are 10 apart.
+    const auto origin = getPosition().toFloat();
+    for (int r = 0; r < 4; ++r)
+        if (const auto lit = litSegments (r); lit > 0)
+        {
+            const auto& row = rows[static_cast<std::size_t> (r)];
+            const juce::Graphics::ScopedSaveState state (g);
+            const juce::Rectangle<float> shown { 0.0f, row.centreY - halfRow - origin.y, row.edges[static_cast<std::size_t> (lit - 1)] - origin.x, 2.0f * halfRow };
+            g.reduceClipRegion (shown.toNearestInt());
+            art.draw (g, "bars", 0, getPosition());
+        }
 }
