@@ -6,7 +6,9 @@ void StereoCompressor::prepare (double sampleRate, const CompressorParameters::V
     rate = sampleRate;
     for (auto& envelope : envelopes) envelope.prepare (sampleRate);
     detector.prepare (sampleRate);
-    reduction = {};
+    reduction = applied = {};
+    compMix.reset (sampleRate, 0.02);
+    compMix.setCurrentAndTargetValue (values.mixPercent * 0.01f);
     analogGain = { 1.0, 1.0 };
     for (auto& filter : sidechainFilters) filter.prepare (sampleRate);
     headroomDriveDb.reset (sampleRate, 0.02);
@@ -21,6 +23,8 @@ void StereoCompressor::prepare (double sampleRate, const CompressorParameters::V
     {
         const auto c = values.controls (ch);
         const auto i = static_cast<std::size_t> (ch);
+        engaged[i].reset (sampleRate, 0.02);
+        engaged[i].setCurrentAndTargetValue (values.off[i] ? 0.0f : 1.0f);
         inputDb[i].reset (sampleRate, 0.02);
         calibrationDb[i].reset (sampleRate, 0.02);
         calibrationDb[i].setCurrentAndTargetValue (c.calibrationDb);
@@ -35,12 +39,16 @@ void StereoCompressor::prepare (double sampleRate, const CompressorParameters::V
 
 void StereoCompressor::setParameters (const CompressorParameters::Values& values) noexcept
 {
-    link = CompressorParameters::linkAmount (values.channelMode, values.stereoLinkPercent);
+    // A channel whose compression is off also leaves the link: the other one then
+    // compresses on its own signal alone.
+    link = values.off[0] || values.off[1] ? 0.0 : CompressorParameters::linkAmount (values.channelMode, values.stereoLinkPercent);
     detector.setLink (link);
+    compMix.setTargetValue (values.mixPercent * 0.01f);
     for (int ch = 0; ch < 2; ++ch)
     {
         const auto c = values.controls (ch);
         const auto i = static_cast<std::size_t> (ch);
+        engaged[i].setTargetValue (values.off[i] ? 0.0f : 1.0f);
         inputDb[i].setTargetValue (c.inputDb);
         calibrationDb[i].setTargetValue (c.calibrationDb);
         makeupDb[i].setTargetValue (c.makeupDb);
@@ -120,11 +128,12 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
     for (int sample = 0; sample < buffer.getNumSamples(); ++sample)
     {
         std::array<float, 2> detection {};
-        std::array<double, 2> sidechain {};
+        std::array<double, 2> sidechain {}, clean {};
 
         for (int channel = 0; channel < numChannels; ++channel)
         {
             const auto ch = static_cast<std::size_t> (channel);
+            clean[ch] = static_cast<double> (channels[channel][sample]);
             channels[channel][sample] *= juce::Decibels::decibelsToGain (inputDb[ch].getNextValue());
             // Filter only a detector copy. Off returns the original sample
             // exactly, preserving the previous float peak/log calculation.
@@ -190,9 +199,21 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
             }
         }
         reduction = reductionDb;
-        if (numChannels < 2) reduction[1] = reduction[0];
+        // OFF fades only the applied reduction: the detector keeps running as if the
+        // channel were in, so switching back on lands straight on the right amount.
+        for (int channel = 0; channel < numChannels; ++channel)
+        {
+            const auto ch = static_cast<std::size_t> (channel);
+            if (const auto amount = engaged[ch].getNextValue(); amount < 1.0f) reductionDb[ch] *= amount;
+        }
+        applied = reductionDb;
+        if (numChannels < 2)
+        {
+            reduction[1] = reduction[0];
+            applied[1] = applied[0];
+        }
         blockPeakDb = juce::jmax (blockPeakDb, reductionDb[0], reductionDb[1]);
-        for (std::size_t ch = 0; ch < 2; ++ch) blockPeaks[ch] = juce::jmax (blockPeaks[ch], reduction[ch]);
+        for (std::size_t ch = 0; ch < 2; ++ch) blockPeaks[ch] = juce::jmax (blockPeaks[ch], applied[ch]);
         std::array<float, 2> makeup {}, outputGain {};
         for (int channel = 0; channel < numChannels; ++channel)
         {
@@ -201,6 +222,7 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
             outputGain[ch] = juce::Decibels::decibelsToGain (makeup[ch] - reductionDb[ch]);
         }
         const auto headroom = headroomDriveDb.getNextValue();
+        const auto mix = static_cast<double> (compMix.getNextValue());
         if (! fading && ! (requested == active.settings))
         {
             next.configure (requested, rate);
@@ -208,7 +230,7 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
             elementFade.setTargetValue (1.0f);
             fading = true;
         }
-        if (! fading && ! active.settings.tube && ! active.settings.amp)
+        if (! fading && ! active.settings.tube && ! active.settings.amp && mix >= 1.0)
         {
             for (int channel = 0; channel < numChannels; ++channel)
                 channels[channel][sample] *= outputGain[static_cast<std::size_t> (channel)];
@@ -221,9 +243,9 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
             const auto ch = static_cast<std::size_t> (channel);
             const auto x = static_cast<double> (channels[channel][sample]);
             const auto makeupGain = static_cast<double> (juce::Decibels::decibelsToGain (makeup[ch]));
-            auto y = active.render (ch, x, reductionDb[ch], outputGain[ch], makeupGain, headroomGain);
+            auto y = active.render (ch, x, reductionDb[ch], outputGain[ch], makeupGain, headroomGain, clean[ch], mix);
             if (fading)
-                y += fade * (next.render (ch, x, reductionDb[ch], outputGain[ch], makeupGain, headroomGain) - y);
+                y += fade * (next.render (ch, x, reductionDb[ch], outputGain[ch], makeupGain, headroomGain, clean[ch], mix) - y);
             channels[channel][sample] = static_cast<float> (y);
         }
         if (fading && ! elementFade.isSmoothing())

@@ -230,8 +230,8 @@ FrontPanel::FrontPanel (PluginProcessor& processorToUse) : processor (processorT
     addKnob ("stereoLink", CompressorParameters::stereoLink.id);
     addKnob ("releaseMod", CompressorParameters::releaseMod.id);
     addKnob ("air", BaParameters::air.id);
+    addKnob ("compMix", CompressorParameters::compMix.id);
     addSettingKnob ("dcThreshold", 0.0);
-    addSettingKnob ("compMix", 1.0);
     addSettingKnob ("tubeMix", 1.0);
     addSettingKnob ("xfrmMix", 1.0);
 
@@ -356,13 +356,11 @@ void FrontPanel::addMeterSwitches (int channel)
         toggle->onClick = [this, channel, source] { setMeterSource (channel, source); };
         addAndMakeVisible (toggle);
     }
-    // OFF takes the channel's compression out. Its processing isn't built yet; the
-    // switch keeps its position in the session.
+    // OFF takes the channel's compression out, whichever view the meter shows.
     auto* off = toggles.add (new PanelToggle (*art, "meterOff" + n, "toggle_mini", imageCentre ("meterOff" + n), true));
-    off->setToggleState (static_cast<bool> (processor.getPanelSetting ("compressionOff" + n, false)), juce::dontSendNotification);
-    off->snapToState();
-    off->onClick = [this, off, n] { processor.setPanelSetting ("compressionOff" + n, off->getToggleState()); };
     addAndMakeVisible (off);
+    toggleAttachments.add (new juce::ButtonParameterAttachment (parameter (CompressorParameters::compressionOff[static_cast<std::size_t> (channel)].first), *off));
+    off->snapToState();
 }
 
 void FrontPanel::setMeterSource (int channel, int source)

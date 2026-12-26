@@ -81,6 +81,35 @@ unlinked: its charge is shared with the partner's network, as in hardware.
   survives clamping: drive a channel into the end of its range and back, and
   the offset returns. It is saved with the session (`CONTROL_LINK`).
 
+## Compression OFF and Comp Mix
+
+**Status:** live (2026-12-18), in
+[StereoCompressor.cpp](../source/dsp/StereoCompressor.cpp).
+
+**OFF** (one switch per channel, beside its VU meter):
+- **It removes that channel's gain reduction and nothing else.** Input Level,
+  Makeup, the gain tube at idle and the 5751 stay in, like a hardware unit with
+  its sidechain disconnected. The channel's meter reads 0.
+- **The channel also leaves the stereo link,** so the other one compresses on its
+  own signal alone, exactly as in Unlinked. Mid-only or Side-only compression
+  therefore works in every M/S mode.
+- **Control Link does not move it.** Each channel has its own switch.
+- **It fades over 20 ms.** The detector keeps running while OFF, so switching back
+  on returns to the right gain reduction at once.
+
+**Comp Mix** (one knob, default 100%) blends the compressor with its clean input:
+- **The clean side is taken before Input Level** and has no Makeup or gain tube
+  color. At 0% the compressor is out of the path. The 5751, AIR, the output tube
+  and both irons still process the blend.
+- **The two sides stay aligned,** because the gain cell has no memory: 50% is
+  exactly the average of 0% and 100% (tested). At 100% the path is unchanged.
+- The detector and the GR meter ignore Comp Mix.
+
+**Parameters:** `compOff`, `compOff2` and `compMix`, appended with version hint 15
+(39 parameters in all). Older sessions load with both channels on and 100%, so they
+sound the same. Positions the panel saved while these controls did nothing are
+ignored.
+
 ## Parameters
 
 - **Appended with version hint 12:** `input2`, `threshold2`, `attack2`,

@@ -306,12 +306,12 @@ TEST_CASE ("Older sessions get channel 2 from channel 1, and link offsets surviv
     CHECK (restored.readParameters().second.makeupDb == Catch::Approx (4.0f));
 }
 
-TEST_CASE ("Calibration is per channel, appended last", "[channel-mode][controls][calibration]")
+TEST_CASE ("Calibration is per channel, appended after AIR", "[channel-mode][controls][calibration]")
 {
     PluginProcessor processor;
     auto* second = parameter (processor, "calibration2");
     REQUIRE (second != nullptr);
-    CHECK (processor.getParameters().indexOf (second) == processor.getParameters().size() - 1);
+    CHECK (processor.getParameters().indexOf (second) == processor.getParameters().size() - 4);
     CHECK (second->getCurrentValueAsText() == "0.0");
 
     // L/R Unlinked, identical signals: more Calibration on channel 2 compresses it more.
@@ -408,4 +408,202 @@ TEST_CASE ("Each channel has its own gain reduction meter, named by the mode", "
     panel.updateDisplays();
     CHECK (panel.channelName (0) == "M");
     CHECK (panel.channelName (1) == "S");
+}
+
+namespace
+{
+// Every tube and iron out: what remains is the compressor's own gain.
+void stagesOut (PluginProcessor& processor)
+{
+    for (const auto* id : { "xfrmOut", "inputXfrmOut", "outputTubeOut", "gainTubeOut", "ampTubeOut" }) set (processor, id, 1.0f);
+    identicalUnit (processor);
+}
+float largestDifference (const juce::AudioBuffer<float>& a, const juce::AudioBuffer<float>& b, int channel, int from = 4096)
+{
+    float result = 0;
+    for (int i = from; i < a.getNumSamples(); ++i) result = std::max (result, std::abs (a.getSample (channel, i) - b.getSample (channel, i)));
+    return result;
+}
+float largestStep (const juce::AudioBuffer<float>& a, int channel, int from, int to)
+{
+    float result = 0;
+    for (int i = from + 1; i < to; ++i) result = std::max (result, std::abs (a.getSample (channel, i) - a.getSample (channel, i - 1)));
+    return result;
+}
+void useDigitalDetector (PluginProcessor& processor)
+{
+    DetectorVoicing::Values digital;
+    digital[DetectorVoicing::detector] = 1.0f;
+    processor.getDetectorVoicing().setCurrent (digital);
+}
+}
+
+TEST_CASE ("The compression switches and Comp Mix are appended last", "[comp-off][comp-mix][parameters]")
+{
+    PluginProcessor processor;
+    const auto count = processor.getParameters().size();
+    for (int ch = 0; ch < 2; ++ch)
+    {
+        const auto& [id, name] = CompressorParameters::compressionOff[static_cast<std::size_t> (ch)];
+        auto* off = dynamic_cast<juce::AudioParameterBool*> (parameter (processor, id));
+        REQUIRE (off != nullptr);
+        CHECK_FALSE (off->get());
+        CHECK (off->getVersionHint() == 15);
+        CHECK (off->getName (32) == name);
+        CHECK (static_cast<juce::AudioProcessorParameter*> (off)->getText (1.0f, 16) == "Off");
+        CHECK (static_cast<juce::AudioProcessorParameter*> (off)->getText (0.0f, 16) == "On");
+        CHECK (static_cast<juce::AudioProcessorParameter*> (off)->getValueForText ("Off") == 1.0f);
+        CHECK (static_cast<juce::AudioProcessorParameter*> (off)->getValueForText ("On") == 0.0f);
+        CHECK (processor.getParameters().indexOf (off) == count - 3 + ch);
+    }
+    auto* mix = parameter (processor, "compMix");
+    REQUIRE (mix != nullptr);
+    CHECK (mix->getVersionHint() == 15);
+    CHECK (mix->convertFrom0to1 (mix->getDefaultValue()) == Catch::Approx (100.0f));
+    CHECK (processor.getParameters().indexOf (mix) == count - 1);
+}
+
+TEST_CASE ("OFF removes one channel's compression and leaves the other's", "[comp-off]")
+{
+    for (bool analog : { true, false })
+        for (int mode : { 0, 1, 2, 3, 4, 5 })
+        {
+            CAPTURE (analog, mode);
+            PluginProcessor processor;
+            if (! analog) useDigitalDetector (processor);
+            set (processor, "channelMode", static_cast<float> (mode));
+            set (processor, "stereoLink", 50.0f);
+            set (processor, "threshold", -36.0f);
+            set (processor, "compOff2", 1.0f);
+            identicalUnit (processor);
+            processor.prepareToPlay (48000.0, 512);
+            juce::MidiBuffer midi;
+            // Both channels, and both Mid and Side, are well over the threshold.
+            for (int block = 0; block < 60; ++block)
+            {
+                juce::AudioBuffer<float> b (2, 512);
+                for (int n = 0; n < 512; ++n)
+                {
+                    const auto x = static_cast<float> (std::sin (2.0 * juce::MathConstants<double>::pi * 1000.0 * (block * 512 + n) / 48000.0));
+                    b.setSample (0, n, 0.5f * x);
+                    b.setSample (1, n, 0.1f * x);
+                }
+                processor.processBlock (b, midi);
+            }
+            CHECK (processor.getGainReductionDb (0) > 4.0f);
+            CHECK (processor.getGainReductionDb (1) == 0.0f);
+            CHECK (processor.getGainReductionDb() == Catch::Approx (processor.getGainReductionDb (0)));
+            // The control link leaves the other channel's switch alone.
+            CHECK (parameter (processor, "compOff")->getValue() == 0.0f);
+        }
+}
+
+TEST_CASE ("An OFF channel passes at its own gain and leaves the stereo link", "[comp-off][link]")
+{
+    // Linked, the loud right channel OFF: it passes untouched, and no longer ducks the quiet left.
+    const auto linked = [] (bool rightOff, float threshold, float mode = 0.0f)
+    {
+        return render ([=] (PluginProcessor& p)
+        {
+            stagesOut (p);
+            set (p, "threshold", threshold);
+            set (p, "channelMode", mode);
+            set (p, "compOff2", rightOff ? 1.0f : 0.0f);
+        }, 0.01f, 0.5f, 60);
+    };
+    const auto open = linked (false, 0.0f), on = linked (false, -30.0f), off = linked (true, -30.0f), alone = linked (false, -30.0f, 1.0f);
+    CHECK (juce::Decibels::gainToDecibels (on.getRMSLevel (0, 20000, 8000) / open.getRMSLevel (0, 20000, 8000)) < -4.0f);
+    // The left is exactly what Unlinked gives it: its own signal's compression alone.
+    CHECK (largestDifference (off, alone, 0, 0) <= 0.0f);
+    CHECK (largestDifference (off, open, 1) < 1.0e-6f);
+}
+
+TEST_CASE ("Switching compression OFF and back on fades without a click", "[comp-off]")
+{
+    constexpr int offBlock = 60, onBlock = 120;
+    for (bool analog : { true, false })
+    {
+        CAPTURE (analog);
+        const auto run = [analog] (bool switched)
+        {
+            return render ([analog] (PluginProcessor& p)
+            {
+                if (! analog) useDigitalDetector (p);
+                set (p, "threshold", -30.0f);
+                set (p, "channelMode", 1.0f);
+                identicalUnit (p);
+            }, 0.4f, 0.4f, 188, [switched] (PluginProcessor& p, int block)
+            {
+                if (switched && block == offBlock) set (p, "compOff", 1.0f);
+                if (switched && block == onBlock) set (p, "compOff", 0.0f);
+            });
+        };
+        const auto steady = run (false), switched = run (true);
+        const auto uncompressed = largestStep (switched, 0, 90 * 512, 110 * 512);
+        // Louder while OFF, and no step beyond that level's own slope at either switch.
+        CHECK (uncompressed > 1.5f * largestStep (steady, 0, 90 * 512, 110 * 512));
+        CHECK (largestStep (switched, 0, (offBlock - 2) * 512, (offBlock + 8) * 512) < 1.02f * uncompressed);
+        CHECK (largestStep (switched, 0, (onBlock - 2) * 512, (onBlock + 8) * 512) < 1.02f * uncompressed);
+        // The detector kept running: 40 ms after switching on the channel is where it would have been.
+        const auto back = onBlock * 512 + 2048;
+        CHECK (largestDifference (steady, switched, 0, back) < 0.005f);
+        CHECK (largestDifference (steady, switched, 1, 0) <= 0.0f);
+    }
+}
+
+TEST_CASE ("Comp Mix blends the compressor with its clean input", "[comp-mix]")
+{
+    const auto mixed = [] (float percent, bool gainTube)
+    {
+        return render ([=] (PluginProcessor& p)
+        {
+            stagesOut (p);
+            if (gainTube) set (p, "gainTubeOut", 0.0f);
+            set (p, "threshold", -30.0f);
+            set (p, "input", 6.0f);
+            set (p, "makeup", 8.0f);
+            set (p, "compMix", percent);
+        }, 0.3f, 0.2f, 60);
+    };
+    const auto clean = render ([] (PluginProcessor& p) { stagesOut (p); set (p, "threshold", 0.0f); }, 0.3f, 0.2f, 60);
+    for (bool gainTube : { true, false })
+    {
+        CAPTURE (gainTube);
+        const auto none = mixed (0.0f, gainTube), half = mixed (50.0f, gainTube), full = mixed (100.0f, gainTube);
+        for (int ch = 0; ch < 2; ++ch)
+        {
+            // 0 %: no compression, Input Level, Makeup or gain tube colour at all.
+            CHECK (largestDifference (none, clean, ch) < 1.0e-6f);
+            CHECK (largestDifference (full, clean, ch) > 0.02f);
+            // 50 %: exactly the average, so the two are aligned and nothing combs.
+            float error = 0;
+            for (int i = 4096; i < half.getNumSamples(); ++i)
+                error = std::max (error, std::abs (half.getSample (ch, i) - 0.5f * (none.getSample (ch, i) + full.getSample (ch, i))));
+            CHECK (error < 1.0e-6f);
+        }
+    }
+}
+
+TEST_CASE ("Sessions before the compression switches and Comp Mix sound the same", "[comp-off][comp-mix][state]")
+{
+    PluginProcessor processor;
+    set (processor, "threshold", -30.0f);
+    // What the panel saved while these controls did nothing.
+    processor.setPanelSetting ("compMix", 0.25);
+    processor.setPanelSetting ("compressionOff1", true);
+    juce::MemoryBlock block;
+    processor.getStateInformation (block);
+    auto tree = juce::ValueTree::fromXml (*juce::AudioProcessor::getXmlFromBinary (block.getData(), static_cast<int> (block.getSize())));
+    for (const auto* id : { "compOff", "compOff2", "compMix" }) tree.removeChild (tree.getChildWithProperty ("id", id), nullptr);
+    juce::AudioProcessor::copyXmlToBinary (*tree.createXml(), block);
+
+    PluginProcessor older;
+    set (older, "compOff2", 1.0f);
+    set (older, "compMix", 40.0f);
+    older.setStateInformation (block.getData(), static_cast<int> (block.getSize()));
+    const auto values = older.readParameters();
+    CHECK (values.thresholdDb == Catch::Approx (-30.0f));
+    CHECK_FALSE (values.off[0]);
+    CHECK_FALSE (values.off[1]);
+    CHECK (values.mixPercent == Catch::Approx (100.0f));
 }

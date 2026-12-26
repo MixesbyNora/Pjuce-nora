@@ -49,9 +49,10 @@ public:
     };
     void setDetector (Detector) noexcept;
 
-    // The larger of the two channels' present gain reduction, or one channel's.
-    float getGainReductionDb() const noexcept { return std::max (reduction[0], reduction[1]); }
-    float getGainReductionDb (int channel) const noexcept { return reduction[static_cast<std::size_t> (channel)]; }
+    // The larger of the two channels' present gain reduction, or one channel's, as
+    // applied to the audio (0 while that channel's compression is off).
+    float getGainReductionDb() const noexcept { return std::max (applied[0], applied[1]); }
+    float getGainReductionDb (int channel) const noexcept { return applied[static_cast<std::size_t> (channel)]; }
     // Each channel's largest reduction in the last processed block (its meter).
     float getBlockPeakDb (int channel) const noexcept { return blockPeaks[static_cast<std::size_t> (channel)]; }
 
@@ -62,9 +63,12 @@ private:
         std::array<GainTube::Cell, 2> cells;
         std::array<AmpTube::Grid, 2> grids;
         void configure (GainElement, double sampleRate) noexcept;
-        double render (std::size_t channel, double x, double reductionDb, double digitalGain, double makeupGain, double headroomGain) noexcept
+        // `clean` is the compressor's input before Input Level, which Comp Mix blends
+        // in ahead of the 5751. The gain cell has no memory, so the two stay aligned.
+        double render (std::size_t channel, double x, double reductionDb, double digitalGain, double makeupGain, double headroomGain, double clean, double mix) noexcept
         {
-            const auto y = settings.tube ? cells[channel].process (x, reductionDb, headroomGain) * makeupGain : x * digitalGain;
+            auto y = settings.tube ? cells[channel].process (x, reductionDb, headroomGain) * makeupGain : x * digitalGain;
+            if (mix < 1.0) y = clean + mix * (y - clean);
             const auto drive = headroomGain * settings.channels[channel].ampDrive;
             return settings.amp ? AmpTube::stage().outputForGrid (grids[channel].process (y, drive)) / drive : y;
         }
@@ -83,7 +87,11 @@ private:
     std::array<AnalogDetector::Settings, 2> analogSettings;
     double sidechainGainDb = 0.0, link = 1.0;
     bool analog = false;
-    std::array<float, 2> reduction {}, blockPeaks {};
+    // `reduction` is what each detector asks for, `applied` what reaches the audio:
+    // the same unless that channel's compression is off (engaged 0) or fading.
+    std::array<float, 2> reduction {}, applied {}, blockPeaks {};
+    std::array<juce::SmoothedValue<float>, 2> engaged;
+    juce::SmoothedValue<float> compMix;
     std::array<double, 2> analogGain { 1.0, 1.0 };
     std::array<double, 2> calibrationGain { 1.0, 1.0 };
     std::array<std::uint32_t, 2> calibrationBits {}; // Each cached gain's Calibration (0 dB).

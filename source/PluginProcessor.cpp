@@ -46,7 +46,10 @@ PluginProcessor::PluginProcessor()
        channelMode (parameters.getRawParameterValue (CompressorParameters::channelModeId)),
        stereoLink (parameters.getRawParameterValue (CompressorParameters::stereoLink.id)),
        controlLinked (parameters.getRawParameterValue (CompressorParameters::controlLinkId)),
-       air (parameters.getRawParameterValue (BaParameters::air.id))
+       air (parameters.getRawParameterValue (BaParameters::air.id)),
+       compOff { parameters.getRawParameterValue (CompressorParameters::compressionOff[0].first),
+           parameters.getRawParameterValue (CompressorParameters::compressionOff[1].first) },
+       compMix (parameters.getRawParameterValue (CompressorParameters::compMix.id))
 {
     gainLink = std::make_unique<GainLinkController> (parameters);
     controlLink = std::make_unique<ControlLinkController> (parameters);
@@ -199,6 +202,17 @@ juce::AudioProcessorValueTreeState::ParameterLayout PluginProcessor::createParam
     addAmount (BaParameters::air, 13);
     // Channel 2's Calibration, appended with version hint 14.
     addCalibration (CompressorParameters::calibration2, 14);
+    // Each channel's compression switch and Comp Mix, appended with version hint 15.
+    for (const auto& [id, name] : CompressorParameters::compressionOff)
+        layout.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { id, 15 }, name, false,
+            juce::AudioParameterBoolAttributes()
+                .withStringFromValueFunction ([] (bool value, int) { return juce::String (value ? "Off" : "On"); })
+                .withValueFromStringFunction ([] (const juce::String& text)
+                {
+                    return text.trim().equalsIgnoreCase ("Off") || text.getIntValue() != 0;
+                })));
+    const auto& blendMix = CompressorParameters::compMix;
+    addAmount ({ blendMix.id, blendMix.name, blendMix.unit, blendMix.minimum, blendMix.maximum, blendMix.step, blendMix.defaultValue }, 15);
     return layout;
 }
 
@@ -259,6 +273,8 @@ CompressorParameters::Values PluginProcessor::readParameters() const noexcept
             fbff2->load (std::memory_order_relaxed), calibration2->load (std::memory_order_relaxed) };
     values.channelMode = juce::roundToInt (channelMode->load (std::memory_order_relaxed));
     values.stereoLinkPercent = stereoLink->load (std::memory_order_relaxed);
+    for (std::size_t ch = 0; ch < 2; ++ch) values.off[ch] = compOff[ch]->load (std::memory_order_relaxed) >= 0.5f;
+    values.mixPercent = compMix->load (std::memory_order_relaxed);
     return values;
 }
 

@@ -200,6 +200,29 @@ TEST_CASE ("Switches and the top bar drive the plugin", "[frontpanel]")
         CHECK (tube->restingFrame() == 0);
     }
 
+    SECTION ("OFF beside each meter takes out that channel's compression alone")
+    {
+        auto* off = panel.findToggle ("meterOff2");
+        REQUIRE (off != nullptr);
+        CHECK_FALSE (off->getToggleState());
+        off->setToggleState (true, juce::sendNotificationSync);
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (100);
+        CHECK (get (processor, "compOff2") > 0.5f);
+        CHECK (get (processor, "compOff") < 0.5f); // Control Link is on, and leaves it.
+        CHECK (panel.meterSource (1) == 0);
+        set (processor, "compOff", 1.0f);
+        CHECK (panel.findToggle ("meterOff1")->getToggleState());
+    }
+
+    SECTION ("Comp Mix drives its parameter")
+    {
+        auto* mix = panel.findKnob ("compMix");
+        REQUIRE (mix != nullptr);
+        CHECK (mix->getValue() == Catch::Approx (1.0));
+        mix->setValue (0.25, juce::sendNotificationSync);
+        CHECK (get (processor, "compMix") == Catch::Approx (25.0f).margin (0.1f));
+    }
+
     SECTION ("One meter view at a time, saved with the session")
     {
         panel.findToggle ("meterOut2")->triggerClick();

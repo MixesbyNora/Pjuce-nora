@@ -63,6 +63,13 @@ inline constexpr const char* channelModeId = "channelMode";
 inline constexpr std::array channelModes { "L/R Linked", "L/R Unlinked", "L/R Variable", "M/S Linked", "M/S Unlinked", "M/S Variable" };
 inline constexpr Specification stereoLink { "stereoLink", "Stereo Link", "%", 0.0f, 100.0f, 100.0f, 0.1f };
 inline constexpr const char* controlLinkId = "controlLink";
+// Each channel's own compression switch, the panel's OFF beside its VU meter (owner
+// decision 2026-11-07, docs/ChannelMode.md). Never linked, so Mid or Side can be
+// compressed alone. Comp Mix blends the compressor with its own clean input.
+// Appended with version hint 15.
+inline constexpr std::array<std::pair<const char*, const char*>, 2> compressionOff { {
+    { "compOff", "Compression" }, { "compOff2", "Compression 2" } } };
+inline constexpr Specification compMix { "compMix", "Comp Mix", "%", 0.0f, 100.0f, 100.0f, 0.1f };
 inline constexpr bool isMidSide (int mode) noexcept { return mode >= 3; }
 // How much each channel's detector follows the louder one: Linked 1, Unlinked 0,
 // Variable the Stereo Link amount.
@@ -107,6 +114,8 @@ struct Values
     ChannelControls second {};
     int channelMode = 0;
     float stereoLinkPercent = stereoLink.defaultValue;
+    std::array<bool, 2> off {}; // Each channel's compression switched off.
+    float mixPercent = compMix.defaultValue;
     ChannelControls controls (int channel) const noexcept
     {
         if (channel > 0 && secondIndependent) return second;
