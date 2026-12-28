@@ -128,7 +128,9 @@ TEST_CASE ("Each control lies over its own place in the panel picture without a 
     // At its default position a control's picture matches the panel's own.
     const auto base = art->image (*art->part ("base"), 0, 2).convertedToFormat (juce::Image::ARGB);
     const std::vector<std::pair<const char*, int>> defaults { { "input", 64 }, { "threshold2", 58 }, { "attack", 85 }, { "makeup", 0 }, { "calibration", 64 },
-        { "channelMode", 0 }, { "compMix", 128 }, { "tubeDrive", 64 }, { "xfrmDrive", 64 }, { "meterIn1", 8 }, { "xfrmOut", 8 }, { "key_monitor1", 0 }, { "key_bypass", 0 } };
+        { "channelMode", 0 }, { "compMix", 128 }, { "tubeDrive", 64 }, { "xfrmDrive", 64 }, { "key_monitor1", 0 }, { "key_bypass", 0 },
+        { "tube1", 0 }, { "tube2", 0 }, { "meterGr1", 8 }, { "meterIn1", 8 }, { "meterOut1", 8 }, { "meterOff1", 8 }, { "meterGr2", 8 }, { "meterIn2", 8 },
+        { "meterOut2", 8 }, { "meterOff2", 8 }, { "xfrmOut", 8 }, { "outputTubeOut", 8 } };
     for (const auto& [id, frame] : defaults)
     {
         const auto& part = *art->part (id);

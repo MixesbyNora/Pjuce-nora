@@ -1,8 +1,8 @@
 # Building the panel art
 
 The front panel's pictures are rendered from Codex's Blender scene, `Lumiere-default.blend`
-in `Lumiere-UI-Studio-Placement-v01.zip` (kept with the other Codex handoffs, not in this
-repository; SHA-256 `e3e8ae7c37d60948998ebb1c9a84de76898669f25903a1b28e318813b19f651b`).
+in `Lumiere-UI-Studio-Recessed-Tubes-v01.zip` (kept with the other Codex handoffs, not in this
+repository; SHA-256 `562542a9bcf1509141027b05a8ac64c47ad3be0e9cae90b2901983bc8c1eebd3`).
 You need Blender 5.2. Nothing else has to be installed.
 
 1. **Print the words.** The plugin writes the legends from `panel-layout.json` as stencils,
@@ -28,3 +28,6 @@ You need Blender 5.2. Nothing else has to be installed.
    ```
 
 If a legend changes, every part whose crop contains it must be rendered again, and `base`.
+
+When Codex changes only some of the scene, render `base` first and compare it with the old one:
+only the parts whose crop differs there need rendering again.

@@ -1,9 +1,9 @@
 # The studio front panel
 
-**Status:** live (2026-12-26). It replaces the November panel (`Front-Panel-*`,
+**Status:** live (2026-12-26; recessed tubes and switch interiors 2026-12-27). It replaces the November panel (`Front-Panel-*`,
 `Production-Export-*` in this folder), whose pieces were drawn separately and stacked.
 
-**Look:** Codex's studio scene, `Lumiere-UI-Studio-Placement-v01`: one Blender model of
+**Look:** Codex's studio scene, `Lumiere-UI-Studio-Recessed-Tubes-v01`: one Blender model of
 the whole unit, lit and photographed as a real one.
 
 **How it moves:** the panel is one picture (`base`): everything off, dials at their
