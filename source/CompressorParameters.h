@@ -1,5 +1,6 @@
 #pragma once
 
+#include "SidechainEq.h"
 #include <algorithm>
 #include <array>
 #include <utility>
@@ -20,7 +21,8 @@ struct Specification
 // Edit parameter ranges, defaults, and resolution here. The attack-coefficient
 // table uses these same bounds and steps, so it stays in sync with automation.
 inline constexpr Specification input { "input", "Input", "dB", -12.0f, 12.0f, 0.0f, 0.01f };
-inline constexpr Specification threshold { "threshold", "Threshold", "dB", -40.0f, 0.0f, -18.0f, 0.01f };
+// 0 dB is the dial's 0: no compression until it is turned up (owner, 2026-12-27; -18 before).
+inline constexpr Specification threshold { "threshold", "Threshold", "dB", -40.0f, 0.0f, 0.0f, 0.01f };
 inline constexpr Specification attack { "attack", "Attack", "ms", 0.2f, 30.0f, 5.0f, 0.1f };
 inline constexpr Specification release { "release", "Release", "ms", 50.0f, 2000.0f, 200.0f, 1.0f };
 inline constexpr Specification makeup { "makeup", "Makeup", "dB", 0.0f, 24.0f, 0.0f, 0.01f };
@@ -46,7 +48,7 @@ inline constexpr const char* scFilterId = "scFilter";
 // reaches the other). Channel 2 (Right, or Side in M/S) has its own compressor
 // controls: the same ranges with "2" ids, appended with version hint 12.
 inline constexpr Specification input2 { "input2", "Input 2", "dB", -12.0f, 12.0f, 0.0f, 0.01f };
-inline constexpr Specification threshold2 { "threshold2", "Threshold 2", "dB", -40.0f, 0.0f, -18.0f, 0.01f };
+inline constexpr Specification threshold2 { "threshold2", "Threshold 2", "dB", -40.0f, 0.0f, 0.0f, 0.01f };
 inline constexpr Specification attack2 { "attack2", "Attack 2", "ms", 0.2f, 30.0f, 5.0f, 0.1f };
 inline constexpr Specification release2 { "release2", "Release 2", "ms", 50.0f, 2000.0f, 200.0f, 1.0f };
 inline constexpr Specification makeup2 { "makeup2", "Makeup 2", "dB", 0.0f, 24.0f, 0.0f, 0.01f };
@@ -56,9 +58,10 @@ inline constexpr const char* scFilter2Id = "scFilter2";
 // trim beside each Input Level); channel 2's is appended with version hint 14.
 inline constexpr Specification calibration2 { "calibration2", "Calibration 2", "dB", -24.0f, 24.0f, 0.0f, 0.1f };
 // Channel 1's control and channel 2's, pair by pair (the control link moves them together).
-inline constexpr std::array<std::pair<const char*, const char*>, 8> channelPairs { {
+inline constexpr std::array<std::pair<const char*, const char*>, 9> channelPairs { {
     { "input", "input2" }, { "threshold", "threshold2" }, { "attack", "attack2" }, { "release", "release2" },
-    { "makeup", "makeup2" }, { "scFilter", "scFilter2" }, { "fbff", "fbff2" }, { "calibration", "calibration2" } } };
+    { "makeup", "makeup2" }, { "scFilter", "scFilter2" }, { "fbff", "fbff2" }, { "calibration", "calibration2" },
+    { SidechainEq::userIds[0], SidechainEq::userIds[1] } } };
 inline constexpr const char* channelModeId = "channelMode";
 inline constexpr std::array channelModes { "L/R Linked", "L/R Unlinked", "L/R Variable", "M/S Linked", "M/S Unlinked", "M/S Variable" };
 inline constexpr Specification stereoLink { "stereoLink", "Stereo Link", "%", 0.0f, 100.0f, 100.0f, 0.1f };
@@ -95,7 +98,7 @@ struct Values
     float attackMs = attack.defaultValue;
     float releaseMs = release.defaultValue;
     float makeupDb = makeup.defaultValue;
-    int scFilterMode = 0;
+    int scFilterMode = 0; // SidechainFilterSettings' modes, then SidechainEq::userMode.
     float fbffPercent = fbff.defaultValue;
     float calibrationDb = calibration.defaultValue;
     float releaseModPercent = releaseMod.defaultValue;
@@ -116,6 +119,7 @@ struct Values
     float stereoLinkPercent = stereoLink.defaultValue;
     std::array<bool, 2> off {}; // Each channel's compression switched off.
     float mixPercent = compMix.defaultValue;
+    std::array<SidechainEq::Settings, 2> eq { SidechainEq::defaults, SidechainEq::defaults }; // Each channel's, used in the USER mode.
     ChannelControls controls (int channel) const noexcept
     {
         if (channel > 0 && secondIndependent) return second;

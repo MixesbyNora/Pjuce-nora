@@ -10,6 +10,8 @@ public:
     using ModeCoefficients = std::array<Coefficients, SidechainFilterSettings::maxStages>;
 
     void prepare (double sampleRate) noexcept;
+    // One stage's biquad at this rate (the RBJ cookbook's).
+    static Coefficients design (const SidechainFilterSettings::Stage&, double sampleRate) noexcept;
     void setMode (int mode) noexcept;
     double processSample (int channel, double sample) noexcept;
 

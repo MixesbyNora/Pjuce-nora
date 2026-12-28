@@ -1,3 +1,4 @@
+#include "helpers/FullDrive.h"
 #include <PluginProcessor.h>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -30,6 +31,7 @@ void set (PluginProcessor& processor, const char* id, float value)
 // No compression, the gain tube out, and only the named stages in.
 void only (PluginProcessor& p, std::initializer_list<const char*> stages)
 {
+    setFullDrive (p);
     set (p, "threshold", 0.0f);
     for (const auto* id : { "compOff", "compOff2", "gainTubeOut" }) set (p, id, 1.0f);
     for (const auto* id : { "ampTubeOut", "outputTubeOut", "inputXfrmOut", "xfrmOut" }) set (p, id, 1.0f);
@@ -91,17 +93,17 @@ constexpr std::array stages { Stage { "tubeDrive", "ampTubeOut", 1000.0 }, Stage
     Stage { "xfrmDrive", "inputXfrmOut", 50.0 }, Stage { "xfrmDrive", "xfrmOut", 50.0 } };
 }
 
-TEST_CASE ("Tube Drive and Xfrm Drive are appended last, at 50 %", "[stage-drive][parameters]")
+TEST_CASE ("Tube Drive and Xfrm Drive are appended last, at 0 %", "[stage-drive][parameters]")
 {
     PluginProcessor processor;
-    int index = processor.getParameters().size() - 2;
+    int index = processor.getParameters().size() - 77;
     for (const auto& spec : { BaParameters::tubeDrive, BaParameters::xfrmDrive })
     {
         auto* drive = parameter (processor, spec.id);
         REQUIRE (drive != nullptr);
         CHECK (drive->getName (32) == spec.name);
         CHECK (drive->getVersionHint() == 16);
-        CHECK (drive->convertFrom0to1 (drive->getDefaultValue()) == Catch::Approx (50.0f));
+        CHECK (drive->convertFrom0to1 (drive->getDefaultValue()) == Catch::Approx (0.0f).margin (1.0e-6));
         CHECK (processor.getParameters().indexOf (drive) == index++);
     }
     // 50 % adds exactly nothing, so it is bit for bit the sound without the knobs.
@@ -199,8 +201,8 @@ TEST_CASE ("Sweeping a drive ramps without a click", "[stage-drive][smoothing]")
         for (const double hz : { 50.0, 400.0 })
         {
             CAPTURE (knob, hz);
-            const auto at = [&] (float percent) { return render ([&] (auto& p) { set (p, "threshold", 0.0f); set (p, knob, percent); }, hz, 0.25f, blocks); };
-            const auto moved = render ([] (auto& p) { set (p, "threshold", 0.0f); }, hz, 0.25f, blocks, [knob] (auto& p, int block)
+            const auto at = [&] (float percent) { return render ([&] (auto& p) { setFullDrive (p); set (p, "threshold", 0.0f); set (p, knob, percent); }, hz, 0.25f, blocks); };
+            const auto moved = render ([] (auto& p) { setFullDrive (p); set (p, "threshold", 0.0f); }, hz, 0.25f, blocks, [knob] (auto& p, int block)
             {
                 if (block == up) set (p, knob, 100.0f);
                 if (block == down) set (p, knob, 0.0f);
@@ -216,7 +218,7 @@ TEST_CASE ("Dropping Xfrm Drive at once on bass lets go of no thump", "[stage-dr
 {
     // The iron's stored flux scales with the drive: over 20 ms this drop peaked at four
     // times the signal, so the drive takes 200 ms.
-    const auto moved = render ([] (auto& p) { set (p, "threshold", 0.0f); set (p, "xfrmDrive", 100.0f); }, 50.0, 0.25f, 90, [] (auto& p, int block)
+    const auto moved = render ([] (auto& p) { setFullDrive (p); set (p, "threshold", 0.0f); set (p, "xfrmDrive", 100.0f); }, 50.0, 0.25f, 90, [] (auto& p, int block)
     {
         if (block == 40) set (p, "xfrmDrive", 0.0f);
     });
@@ -280,9 +282,67 @@ TEST_CASE ("Sessions before the drives load at 50 %", "[stage-drive][state]")
         tree.removeChild (tree.getChildWithProperty ("id", id), nullptr);
         tree.appendChild ({ "PARAM", { { "id", juce::String (id).replace ("Drive", "Mix") }, { "value", 100.0f } } }, nullptr);
     }
+    tree.removeProperty (BaParameters::defaultsVersionId, nullptr); // It was not there then.
     juce::AudioProcessor::copyXmlToBinary (*tree.createXml(), block);
     PluginProcessor older;
     for (const auto* id : { "tubeDrive", "xfrmDrive" }) set (older, id, 80.0f);
     older.setStateInformation (block.getData(), static_cast<int> (block.getSize()));
     for (const auto* id : { "tubeDrive", "xfrmDrive" }) CHECK (parameter (older, id)->getValue() == Catch::Approx (0.5f));
+}
+
+TEST_CASE ("Sessions from before the new Threshold, Headroom and drive defaults keep their sound", "[stage-drive][overdrive][state]")
+{
+    struct Drive { const char* id; float before, now; };
+    constexpr std::array drives { Drive { "threshold", -18.0f, 0.0f }, Drive { "threshold2", -18.0f, 0.0f }, Drive { "headroom", 14.0f, 18.0f }, Drive { "tubeDrive", 50.0f, 0.0f }, Drive { "xfrmDrive", 50.0f, 0.0f } };
+    enum class Saved { missing, withoutValue, withValue };
+    const auto stateOf = [&] (Saved saved, bool older)
+    {
+        PluginProcessor source;
+        juce::MemoryBlock block;
+        source.getStateInformation (block);
+        auto tree = juce::ValueTree::fromXml (*juce::AudioProcessor::getXmlFromBinary (block.getData(), static_cast<int> (block.getSize())));
+        for (const auto& drive : drives)
+        {
+            auto child = tree.getChildWithProperty ("id", drive.id);
+            REQUIRE (child.hasProperty ("value"));
+            if (saved == Saved::missing) tree.removeChild (child, nullptr);
+            if (saved == Saved::withoutValue) child.removeProperty ("value", nullptr);
+            if (saved == Saved::withValue) child.setProperty ("value", juce::String (drive.id).startsWith ("threshold") ? -20.0f : 20.0f, nullptr);
+        }
+        if (older) tree.removeProperty (BaParameters::defaultsVersionId, nullptr);
+        juce::AudioProcessor::copyXmlToBinary (*tree.createXml(), block);
+        return block;
+    };
+    const auto load = [] (PluginProcessor& p, const juce::MemoryBlock& block) { p.setStateInformation (block.getData(), static_cast<int> (block.getSize())); };
+    const auto value = [] (PluginProcessor& p, const char* id) { auto* x = parameter (p, id); return x->convertFrom0to1 (x->getValue()); };
+
+    for (const auto& drive : drives)
+    {
+        CAPTURE (drive.id);
+        PluginProcessor fresh;
+        CHECK (value (fresh, drive.id) == Catch::Approx (drive.now).margin (0.01));
+        for (const auto saved : { Saved::missing, Saved::withoutValue })
+            for (const bool moved : { false, true }) // Whatever the instance was set to.
+            {
+                PluginProcessor p;
+                if (moved) set (p, drive.id, juce::String (drive.id).startsWith ("threshold") ? -25.0f : 25.0f);
+                load (p, stateOf (saved, true));
+                CHECK (value (p, drive.id) == Catch::Approx (drive.before).margin (0.01));
+                // Saved again by this version, it stays there.
+                juce::MemoryBlock again;
+                p.getStateInformation (again);
+                PluginProcessor reopened;
+                load (reopened, again);
+                CHECK (value (reopened, drive.id) == Catch::Approx (drive.before).margin (0.01));
+                // A session of this version after it is not taken for an older one.
+                load (p, stateOf (saved, false));
+                CHECK (value (p, drive.id) == Catch::Approx (drive.now).margin (0.01));
+            }
+        for (const bool older : { false, true })
+        {
+            PluginProcessor p;
+            load (p, stateOf (Saved::withValue, older));
+            CHECK (value (p, drive.id) == Catch::Approx (juce::String (drive.id).startsWith ("threshold") ? -20.0f : 20.0f).margin (0.01));
+        }
+    }
 }

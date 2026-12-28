@@ -504,7 +504,7 @@ before (four sample rates, mono, stereo, hot M/S, stages Out, live switching).
 compression): both at 50% 26%, both at 0% 23%, both at 100% 35%.
 
 **Parameters:** `tubeDrive` and `xfrmDrive`, appended with version hint 16 (41 in
-all). Older sessions load at 50%.
+all). Both start at 0% (owner, 2026-12-27; 50% before). Older sessions load at 50%.
 
 ## Open
 

@@ -1,3 +1,4 @@
+#include "helpers/FullDrive.h"
 #include <PluginProcessor.h>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -31,6 +32,7 @@ void set (PluginProcessor& processor, const char* id, float value)
 // Working compression through every stage.
 void working (PluginProcessor& p)
 {
+    setFullDrive (p);
     set (p, "threshold", -24.0f);
     set (p, "air", 50.0f);
 }

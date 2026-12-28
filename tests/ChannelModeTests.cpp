@@ -94,8 +94,8 @@ TEST_CASE ("Channel mode, Stereo Link, Control Link and channel 2's controls are
         auto* b = parameter (processor, second);
         REQUIRE (a != nullptr);
         REQUIRE (b != nullptr);
-        // Calibration became per channel later, with its own version hint.
-        CHECK (b->getVersionHint() == (juce::String (second) == "calibration2" ? 14 : 12));
+        // Calibration became per channel later, and USER came with the sidechain EQ.
+        CHECK (b->getVersionHint() == (juce::String (second) == "calibration2" ? 14 : juce::String (second) == "scUser2" ? 17 : 12));
         CHECK (b->getName (32) == a->getName (32) + " 2");
         CHECK (b->getNormalisableRange().start == Catch::Approx (a->getNormalisableRange().start));
         CHECK (b->getNormalisableRange().end == Catch::Approx (a->getNormalisableRange().end));
@@ -197,6 +197,7 @@ TEST_CASE ("The control link keeps the offset and works immediately on the audio
     identicalUnit (processor);
     // Unlinked, set an offset of 6 dB on channel 2, then link: nothing moves.
     set (processor, "controlLink", 0.0f);
+    set (processor, "threshold", -18.0f);
     set (processor, "threshold2", -24.0f);
     set (processor, "controlLink", 1.0f);
     CHECK (parameter (processor, "threshold")->convertFrom0to1 (parameter (processor, "threshold")->getValue()) == Catch::Approx (-18.0f));
@@ -290,6 +291,7 @@ TEST_CASE ("Older sessions get channel 2 from channel 1, and link offsets surviv
     for (const auto& [first, second] : CompressorParameters::channelPairs)
         tree.removeChild (tree.getChildWithProperty ("id", second), nullptr);
     tree.removeChild (tree.getChildWithName ("CONTROL_LINK"), nullptr);
+    tree.removeProperty (BaParameters::defaultsVersionId, nullptr); // As the earlier defaults are filled in.
     juce::AudioProcessor::copyXmlToBinary (*tree.createXml(), block);
     PluginProcessor older;
     older.setStateInformation (block.getData(), static_cast<int> (block.getSize()));
@@ -311,7 +313,7 @@ TEST_CASE ("Calibration is per channel, appended after AIR", "[channel-mode][con
     PluginProcessor processor;
     auto* second = parameter (processor, "calibration2");
     REQUIRE (second != nullptr);
-    CHECK (processor.getParameters().indexOf (second) == processor.getParameters().size() - 6);
+    CHECK (processor.getParameters().indexOf (second) == processor.getParameters().size() - 81);
     CHECK (second->getCurrentValueAsText() == "0.0");
 
     // L/R Unlinked, identical signals: more Calibration on channel 2 compresses it more.
@@ -319,6 +321,7 @@ TEST_CASE ("Calibration is per channel, appended after AIR", "[channel-mode][con
     {
         set (p, "channelMode", 1.0f);
         set (p, "controlLink", 0.0f);
+        for (const auto* id : { "threshold", "threshold2" }) set (p, id, -18.0f);
         set (p, "calibration2", 12.0f);
         identicalUnit (p);
     }, 0.4f, 0.4f);
@@ -454,13 +457,13 @@ TEST_CASE ("The compression switches and Comp Mix are appended after Calibration
         CHECK (static_cast<juce::AudioProcessorParameter*> (off)->getText (0.0f, 16) == "On");
         CHECK (static_cast<juce::AudioProcessorParameter*> (off)->getValueForText ("Off") == 1.0f);
         CHECK (static_cast<juce::AudioProcessorParameter*> (off)->getValueForText ("On") == 0.0f);
-        CHECK (processor.getParameters().indexOf (off) == count - 5 + ch);
+        CHECK (processor.getParameters().indexOf (off) == count - 80 + ch);
     }
     auto* mix = parameter (processor, "compMix");
     REQUIRE (mix != nullptr);
     CHECK (mix->getVersionHint() == 15);
     CHECK (mix->convertFrom0to1 (mix->getDefaultValue()) == Catch::Approx (100.0f));
-    CHECK (processor.getParameters().indexOf (mix) == count - 3);
+    CHECK (processor.getParameters().indexOf (mix) == count - 78);
 }
 
 TEST_CASE ("OFF removes one channel's compression and leaves the other's", "[comp-off]")

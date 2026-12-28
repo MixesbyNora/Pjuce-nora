@@ -60,7 +60,7 @@ TEST_CASE ("The panel art loads, with every position of every control", "[frontp
     juce::ScopedJuceInitialiser_GUI gui;
     juce::SharedResourcePointer<PanelArt::Library> art;
     CHECK (art->canvas() == juce::Point<int> (1320, 672));
-    const auto whole = art->canvas();
+    auto whole = art->canvas();
     const auto check = [&] (const juce::String& id, std::size_t frames)
     {
         CAPTURE (id);
@@ -76,13 +76,27 @@ TEST_CASE ("The panel art loads, with every position of every control", "[frontp
         }
     };
     check ("base", 1);
+    for (const auto* id : { "plate_panelsMenu", "lit_panelsVisualizer", "lit_panelsSidechainEq" })
+        check (id, 1);
+    check ("key_panels", 3);
+    // The fold-out panels' art lies below the unit, both open.
+    whole.y = 1056;
+    for (const auto* id : { "fold_visualizer", "fold_sidechainEq", "plate_eqMenu", "eqFreqOff", "eqGainOff", "eqQOff", "dim_eqFreq", "dim_eqGain", "dim_eqQ" })
+        check (id, 1);
+    for (const auto* id : { "eqFreq", "eqGain", "eqQ" }) check (id, 129);
+    for (const auto* id : { "visualizerChannel0", "visualizerChannel1", "visualizerChannel2", "eqChannel1", "eqLink", "eqChannel2" })
+        check (juce::String ("key_") + id, 3);
+    for (const auto* id : { "Hp", "1", "2", "3", "4", "5", "6", "Lp" }) check (juce::String ("key_eqBand") + id, 7);
+    for (const auto* id : { "Low", "Peak", "High" }) check (juce::String ("key_eqShape") + id, 4);
+    check ("key_eqMode", 24);
+    whole = art->canvas();
     for (const auto* id : { "input", "threshold", "fbff", "makeup", "attack", "release", "calibration" })
         for (const auto* channel : { "", "2" })
             check (juce::String (id) + channel, 129);
     for (const auto* id : { "stereoLink", "stereoLinkLit", "dcThreshold", "releaseMod", "air", "compMix", "tubeDrive", "xfrmDrive", "plate_knob" })
         check (id, 129);
-    check ("scFilter", 7);
-    check ("scFilter2", 7);
+    check ("scFilter", 8);
+    check ("scFilter2", 8);
     check ("channelMode", 6);
     for (const auto* id : { "meterGr1", "meterIn1", "meterOut1", "meterOff1", "meterGr2", "meterIn2", "meterOut2", "meterOff2", "xfrmOut", "outputTubeOut" })
         check (id, 9);
@@ -119,13 +133,27 @@ TEST_CASE ("The panel keeps recent art between paints, within its memory limit",
             (void) art->image (*art->part (id), frame, 2);
     CHECK (art->cachedBytes() <= PanelArt::Library::cacheLimitBytes);
     CHECK (art->image (base, 0, 1).getPixelData() == first.getPixelData());
+
+    // Everything one paint shows, with both panels open and on a 1x and a 2x screen, is
+    // still there for the next: nothing is decoded twice.
+    struct Shown { const PanelArt::Part* part; int density; juce::Image image; };
+    std::vector<Shown> all;
+    for (const auto density : { 1, 2 })
+        for (const auto* id : { "base", "fold_visualizer", "fold_sidechainEq", "input", "input2", "threshold", "threshold2", "attack", "attack2", "release",
+                 "release2", "scFilter", "scFilter2", "fbff", "fbff2", "makeup", "makeup2", "channelMode", "stereoLink", "dcThreshold", "releaseMod", "air",
+                 "compMix", "tubeDrive", "xfrmDrive", "tube1", "tube2", "vu1Dark", "vu2Dark", "bars", "eqFreq", "eqGain", "eqQ", "key_oversampling", "key_panels" })
+            all.push_back ({ art->part (id), density, art->image (*art->part (id), 0, density) });
+    for (const auto& one : all)
+        CHECK (art->image (*one.part, 0, one.density).getPixelData() == one.image.getPixelData());
 }
 
 TEST_CASE ("Each control lies over its own place in the panel picture without a seam", "[frontpanel]")
 {
     juce::ScopedJuceInitialiser_GUI gui;
     juce::SharedResourcePointer<PanelArt::Library> art;
-    // At its default position a control's picture matches the panel's own.
+    // Where the panel's picture has a control, the control's own picture matches it. That is
+    // its default, except for Threshold and the two drives: -18 dB and 50 % when the panel
+    // was rendered.
     const auto base = art->image (*art->part ("base"), 0, 2).convertedToFormat (juce::Image::ARGB);
     const std::vector<std::pair<const char*, int>> defaults { { "input", 64 }, { "threshold2", 58 }, { "attack", 85 }, { "makeup", 0 }, { "calibration", 64 },
         { "channelMode", 0 }, { "compMix", 128 }, { "tubeDrive", 64 }, { "xfrmDrive", 64 }, { "key_monitor1", 0 }, { "key_bypass", 0 },
@@ -251,8 +279,17 @@ TEST_CASE ("Knobs read the printed scales and drive their parameters", "[frontpa
         CHECK (panel.stereoLinkActive());
         auto* filter = panel.findKnob ("scFilter2");
         REQUIRE (filter != nullptr);
+        set (processor, CompressorParameters::controlLinkId, 0.0f);
         set (processor, CompressorParameters::scFilter2Id, 6.0f);
+        panel.updateDisplays();
+        CHECK (filter->currentFrame() == 110);
+        filter->setValue (1.0, juce::sendNotificationSync);
         CHECK (filter->currentFrame() == 128);
+        CHECK (processor.getSidechainFilter (1) == SidechainEq::userMode);
+        CHECK_FALSE (panel.isPanelVisible (FrontPanel::FoldOut::sidechainEq)); // USER opens nothing.
+        filter->setValue (1.0 / 7.0, juce::sendNotificationSync);
+        CHECK (processor.getSidechainFilter (1) == 1);
+        CHECK (processor.getSidechainFilter (0) == 0);
     }
 
     SECTION ("Per-channel Calibration has its own trim")
@@ -317,7 +354,7 @@ TEST_CASE ("Switches and the top bar drive the plugin", "[frontpanel]")
             CAPTURE (id);
             auto* knob = panel.findKnob (id);
             REQUIRE (knob != nullptr);
-            CHECK (knob->getValue() == Catch::Approx (juce::String (id) == "compMix" ? 1.0 : 0.5));
+            CHECK (knob->getValue() == Catch::Approx (juce::String (id) == "compMix" ? 1.0 : 0.0).margin (1.0e-6));
             knob->setValue (0.25, juce::sendNotificationSync);
             CHECK (get (processor, id) == Catch::Approx (25.0f).margin (0.1f));
         }

@@ -111,6 +111,102 @@
    "circle": 62.0,
    "feather": 4
   },
+  "dim_eqFreq": {
+   "file": "dim_eqFreq.frames",
+   "rect": [
+    745,
+    1017,
+    36,
+    22
+   ],
+   "feather": 3
+  },
+  "dim_eqGain": {
+   "file": "dim_eqGain.frames",
+   "rect": [
+    923,
+    1017,
+    36,
+    22
+   ],
+   "feather": 3
+  },
+  "dim_eqQ": {
+   "file": "dim_eqQ.frames",
+   "rect": [
+    1101,
+    1017,
+    36,
+    22
+   ],
+   "feather": 3
+  },
+  "eqFreq": {
+   "file": "eqFreq.frames",
+   "rect": [
+    779,
+    1000,
+    56,
+    56
+   ],
+   "circle": 28.0,
+   "feather": 3
+  },
+  "eqFreqOff": {
+   "file": "eqFreqOff.frames",
+   "rect": [
+    779,
+    1000,
+    56,
+    56
+   ],
+   "circle": 28.0,
+   "feather": 3
+  },
+  "eqGain": {
+   "file": "eqGain.frames",
+   "rect": [
+    957,
+    1000,
+    56,
+    56
+   ],
+   "circle": 28.0,
+   "feather": 3
+  },
+  "eqGainOff": {
+   "file": "eqGainOff.frames",
+   "rect": [
+    957,
+    1000,
+    56,
+    56
+   ],
+   "circle": 28.0,
+   "feather": 3
+  },
+  "eqQ": {
+   "file": "eqQ.frames",
+   "rect": [
+    1135,
+    1000,
+    56,
+    56
+   ],
+   "circle": 28.0,
+   "feather": 3
+  },
+  "eqQOff": {
+   "file": "eqQOff.frames",
+   "rect": [
+    1135,
+    1000,
+    56,
+    56
+   ],
+   "circle": 28.0,
+   "feather": 3
+  },
   "fbff": {
    "file": "fbff.frames",
    "rect": [
@@ -132,6 +228,24 @@
    ],
    "circle": 45.0,
    "feather": 2
+  },
+  "fold_sidechainEq": {
+   "file": "fold_sidechainEq.frames",
+   "rect": [
+    0,
+    836,
+    1320,
+    220
+   ]
+  },
+  "fold_visualizer": {
+   "file": "fold_visualizer.frames",
+   "rect": [
+    0,
+    672,
+    1320,
+    164
+   ]
   },
   "input": {
    "file": "input.frames",
@@ -171,6 +285,141 @@
     241,
     30,
     22
+   ]
+  },
+  "key_eqBand1": {
+   "file": "key_eqBand1.frames",
+   "rect": [
+    122,
+    1015,
+    58,
+    26
+   ]
+  },
+  "key_eqBand2": {
+   "file": "key_eqBand2.frames",
+   "rect": [
+    187,
+    1015,
+    58,
+    26
+   ]
+  },
+  "key_eqBand3": {
+   "file": "key_eqBand3.frames",
+   "rect": [
+    252,
+    1015,
+    58,
+    26
+   ]
+  },
+  "key_eqBand4": {
+   "file": "key_eqBand4.frames",
+   "rect": [
+    317,
+    1015,
+    58,
+    26
+   ]
+  },
+  "key_eqBand5": {
+   "file": "key_eqBand5.frames",
+   "rect": [
+    382,
+    1015,
+    58,
+    26
+   ]
+  },
+  "key_eqBand6": {
+   "file": "key_eqBand6.frames",
+   "rect": [
+    447,
+    1015,
+    58,
+    26
+   ]
+  },
+  "key_eqBandHp": {
+   "file": "key_eqBandHp.frames",
+   "rect": [
+    57,
+    1015,
+    58,
+    26
+   ]
+  },
+  "key_eqBandLp": {
+   "file": "key_eqBandLp.frames",
+   "rect": [
+    512,
+    1015,
+    58,
+    26
+   ]
+  },
+  "key_eqChannel1": {
+   "file": "key_eqChannel1.frames",
+   "rect": [
+    260,
+    842,
+    48,
+    26
+   ]
+  },
+  "key_eqChannel2": {
+   "file": "key_eqChannel2.frames",
+   "rect": [
+    344,
+    842,
+    48,
+    26
+   ]
+  },
+  "key_eqLink": {
+   "file": "key_eqLink.frames",
+   "rect": [
+    309,
+    842,
+    34,
+    26
+   ]
+  },
+  "key_eqMode": {
+   "file": "key_eqMode.frames",
+   "rect": [
+    145,
+    842,
+    100,
+    26
+   ]
+  },
+  "key_eqShapeHigh": {
+   "file": "key_eqShapeHigh.frames",
+   "rect": [
+    687,
+    1015,
+    42,
+    26
+   ]
+  },
+  "key_eqShapeLow": {
+   "file": "key_eqShapeLow.frames",
+   "rect": [
+    603,
+    1015,
+    42,
+    26
+   ]
+  },
+  "key_eqShapePeak": {
+   "file": "key_eqShapePeak.frames",
+   "rect": [
+    645,
+    1015,
+    42,
+    26
    ]
   },
   "key_headroom": {
@@ -269,6 +518,42 @@
     348,
     11,
     90,
+    26
+   ]
+  },
+  "key_panels": {
+   "file": "key_panels.frames",
+   "rect": [
+    250,
+    11,
+    90,
+    26
+   ]
+  },
+  "key_visualizerChannel0": {
+   "file": "key_visualizerChannel0.frames",
+   "rect": [
+    1126,
+    678,
+    48,
+    26
+   ]
+  },
+  "key_visualizerChannel1": {
+   "file": "key_visualizerChannel1.frames",
+   "rect": [
+    1173,
+    678,
+    48,
+    26
+   ]
+  },
+  "key_visualizerChannel2": {
+   "file": "key_visualizerChannel2.frames",
+   "rect": [
+    1220,
+    678,
+    48,
     26
    ]
   },
@@ -371,6 +656,26 @@
     361,
     36,
     28
+   ],
+   "feather": 3
+  },
+  "lit_panelsSidechainEq": {
+   "file": "lit_panelsSidechainEq.frames",
+   "rect": [
+    258,
+    102,
+    16,
+    16
+   ],
+   "feather": 3
+  },
+  "lit_panelsVisualizer": {
+   "file": "lit_panelsVisualizer.frames",
+   "rect": [
+    258,
+    75,
+    16,
+    16
    ],
    "feather": 3
   },
@@ -496,6 +801,16 @@
    ],
    "feather": 3
   },
+  "plate_eqMenu": {
+   "file": "plate_eqMenu.frames",
+   "rect": [
+    145,
+    586,
+    120,
+    250
+   ],
+   "corner": 6
+  },
   "plate_knob": {
    "file": "plate_knob.frames",
    "rect": [
@@ -514,6 +829,16 @@
     43,
     120,
     196
+   ],
+   "corner": 6
+  },
+  "plate_panelsMenu": {
+   "file": "plate_panelsMenu.frames",
+   "rect": [
+    250,
+    43,
+    178,
+    88
    ],
    "corner": 6
   },

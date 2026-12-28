@@ -1,8 +1,8 @@
 # Building the panel art
 
 The front panel's pictures are rendered from Codex's Blender scene, `Lumiere-default.blend`
-in `Lumiere-UI-Studio-Recessed-Tubes-v01.zip` (kept with the other Codex handoffs, not in this
-repository; SHA-256 `562542a9bcf1509141027b05a8ac64c47ad3be0e9cae90b2901983bc8c1eebd3`).
+in `Lumiere-UI-Fold-Out-Panels-v01.zip` (kept with the other Codex handoffs, not in this
+repository; SHA-256 `8b785d8a2c4079bd52787593b4d24c429f22ed8d5d03fffc300a8f8fa294da12`).
 You need Blender 5.2. Nothing else has to be installed.
 
 1. **Print the words.** The plugin writes the legends from `panel-layout.json` as stencils,
@@ -13,7 +13,8 @@ You need Blender 5.2. Nothing else has to be installed.
    LUMIERE_PANEL_INK=<ink folder> Builds/Debug/Tests "[.panel-ink]"
    ```
 
-2. **Render the parts.** About 2,600 crops, 30 to 40 minutes on an M2 Pro. It skips crops
+2. **Render the parts.** About 3,700 crops, most of an hour on an M2 Pro. Run one at a time:
+   several at once run the graphics memory out. It skips crops
    that exist, so delete a part's folder to render it again. Part names at the end limit it
    to those (`input tube key`).
 

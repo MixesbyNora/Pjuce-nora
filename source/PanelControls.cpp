@@ -70,6 +70,7 @@ DialAttachment::DialAttachment (juce::RangedAudioParameter& parameter, PanelKnob
 DialAttachment::~DialAttachment()
 {
     knob.removeListener (this);
+    if (inGesture) attachment.endGesture(); // Let go of mid-drag.
 }
 
 void DialAttachment::setDial (float value)
@@ -83,15 +84,23 @@ void DialAttachment::sliderValueChanged (juce::Slider*)
 {
     if (updating) return;
     const auto value = toValue (knob.getValue());
-    if (knob.isMouseButtonDown())
+    if (inGesture)
         attachment.setValueAsPartOfGesture (value);
     else
         attachment.setValueAsCompleteGesture (value);
     knob.repaint();
 }
 
-void DialAttachment::sliderDragStarted (juce::Slider*) { attachment.beginGesture(); }
-void DialAttachment::sliderDragEnded (juce::Slider*) { attachment.endGesture(); }
+void DialAttachment::sliderDragStarted (juce::Slider*)
+{
+    inGesture = true;
+    attachment.beginGesture();
+}
+
+void DialAttachment::sliderDragEnded (juce::Slider*)
+{
+    if (std::exchange (inGesture, false)) attachment.endGesture();
+}
 
 std::unique_ptr<DialAttachment> DialAttachment::forScale (juce::RangedAudioParameter& parameter, PanelKnob& knob, const PanelArt::ControlSpec& spec,
     std::function<float (float printed)> display)
@@ -224,10 +233,24 @@ void PanelToggle::timerCallback()
 }
 
 //==============================================================================
-PanelButton::PanelButton (PanelArt::Library& library, const juce::String& id) : juce::Button (id), art (library)
+PanelButton::PanelButton (PanelArt::Library& library, const juce::String& id, juce::Point<int> originOnCanvas)
+    : juce::Button (id), art (library), origin (originOnCanvas)
 {
     setComponentID (id);
-    placeOverPart (*this, art, "key_" + id);
+    placeOverPart (*this, art, "key_" + id, origin);
+}
+
+void PanelButton::setLamp (bool on)
+{
+    // Off, lit and hovered with the lamp dark, then the same with it on.
+    if (firstFrame == (on ? 3 : 0)) return;
+    firstFrame = on ? 3 : 0;
+    repaint();
+}
+
+void PanelButton::setInactive (bool shouldBeInactive)
+{
+    setEnabled (! shouldBeInactive); // Repaints when it changes.
 }
 
 void PanelButton::setLit (bool shouldBeLit)
@@ -248,20 +271,100 @@ void PanelButton::setChoice (int choice, int count)
 
 void PanelButton::paintButton (juce::Graphics& g, bool highlighted, bool)
 {
-    art.draw (g, "key_" + getComponentID(), firstFrame + framesPerState * (lit ? 1 : highlighted ? 2 : 0), getPosition());
+    const auto part = "key_" + getComponentID();
+    const auto* p = art.part (part);
+    if (p == nullptr) return;
+    art.draw (g, part, isEnabled() ? firstFrame + framesPerState * (lit ? 1 : highlighted ? 2 : 0) : p->frames.back().number, getPosition() + origin);
 }
 
 //==============================================================================
-PanelPatch::PanelPatch (PanelArt::Library& library, const juce::String& part) : art (library)
+PanelPatch::PanelPatch (PanelArt::Library& library, const juce::String& part, juce::Point<int> originOnCanvas) : art (library), origin (originOnCanvas)
 {
     setComponentID (part);
     setInterceptsMouseClicks (false, false);
-    placeOverPart (*this, art, part);
+    placeOverPart (*this, art, part, origin);
 }
 
 void PanelPatch::paint (juce::Graphics& g)
 {
-    art.draw (g, getComponentID(), 0, getPosition());
+    art.draw (g, getComponentID(), 0, getPosition() + origin);
+}
+
+//==============================================================================
+PanelMenu::PanelMenu (PanelArt::Library& library, const juce::String& id, Spec specToUse, std::function<void (int)> onChoose)
+    : art (library), spec (std::move (specToUse)), choose (std::move (onChoose)), lit (static_cast<std::size_t> (spec.rows.size()), false)
+{
+    setComponentID (id);
+    if (const auto* plate = art.part (spec.plate))
+        setBounds (plate->bounds.withPosition (spec.position));
+}
+
+void PanelMenu::setSelected (int row)
+{
+    if (row == selected) return;
+    selected = row;
+    repaint();
+}
+
+void PanelMenu::setLamp (int row, bool on)
+{
+    if (lit[static_cast<std::size_t> (row)] == on) return;
+    lit[static_cast<std::size_t> (row)] = on;
+    repaint();
+}
+
+juce::Point<float> PanelMenu::rowCentre (int row) const
+{
+    return { static_cast<float> (getWidth()) * 0.5f, spec.rowTop + spec.rowPitch * static_cast<float> (row) + (spec.rowPitch - 1.0f) * 0.5f };
+}
+
+int PanelMenu::rowAt (float y) const
+{
+    const auto row = static_cast<int> (std::floor ((y - spec.rowTop) / spec.rowPitch));
+    return juce::isPositiveAndBelow (row, spec.rows.size()) ? row : -1;
+}
+
+void PanelMenu::setHovered (int row)
+{
+    if (row == hovered) return;
+    hovered = row;
+    repaint();
+}
+
+void PanelMenu::mouseUp (const juce::MouseEvent& e)
+{
+    if (e.mods.isPopupMenu()) return;
+    if (const auto row = rowAt (e.position.y); row >= 0 && getLocalBounds().toFloat().contains (e.position)) choose (row);
+}
+
+void PanelMenu::paint (juce::Graphics& g)
+{
+    const auto* plate = art.part (spec.plate);
+    if (plate == nullptr) return;
+    const auto origin = plate->bounds.getPosition();
+    art.draw (g, spec.plate, 0, origin);
+    PanelArt::Op text;
+    text.kind = PanelArt::Op::Kind::text;
+    text.text = spec.header;
+    text.size = 11.0f;
+    text.position = { static_cast<float> (getWidth()) * 0.5f, 15.0f };
+    art.drawText (g, text, PanelArt::dim);
+    text.size = 12.0f;
+    text.leftAligned = spec.rowsLeft >= 0.0f;
+    for (int row = 0; row < spec.rows.size(); ++row)
+    {
+        const auto centre = rowCentre (row);
+        if (row == hovered)
+        {
+            g.setColour (PanelArt::ivory.withAlpha (0.09f));
+            g.fillRoundedRectangle (getLocalBounds().toFloat().reduced (5.0f, 0.0f).withY (centre.y - (spec.rowPitch - 1.0f) * 0.5f).withHeight (spec.rowPitch - 1.0f), 3.0f);
+        }
+        text.text = spec.rows[row];
+        text.position = { text.leftAligned ? spec.rowsLeft : centre.x, centre.y };
+        art.drawText (g, text, row == selected ? PanelArt::amber : PanelArt::ivory);
+        if (lit[static_cast<std::size_t> (row)] && row < spec.lamps.size())
+            art.draw (g, spec.lamps[row], 0, origin);
+    }
 }
 
 //==============================================================================

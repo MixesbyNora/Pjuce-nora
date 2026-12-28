@@ -22,7 +22,7 @@ Air frequency at 16 kHz.
 **MEASUREMENT** (Release, stereo, 5 kHz at -6 dBFS, 11 dB of gain reduction, every stage in,
 AIR 50 %, Tube Drive 100 %; aliasing is everything under 20 kHz that is not a harmonic; CPU
 is one core of the owner's Mac; `Tests "[.oversampling-report]"`). CPU is the default
-settings, then with AIR and heavy compression:
+settings of the time (both drives at 50 %, Headroom 14), then with AIR and heavy compression:
 
 | Host rate | Choice | Latency (samples) | Aliasing | CPU |
 |---|---|---:|---:|---:|

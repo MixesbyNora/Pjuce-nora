@@ -1,7 +1,6 @@
 #include "FrontPanel.h"
 #include "BaParameters.h"
 #include "CompressorParameters.h"
-#include <stdexcept>
 
 namespace
 {
@@ -90,79 +89,35 @@ private:
 };
 
 //==============================================================================
-// The oversampling dropdown's list.
-class FrontPanel::OversamplingMenu : public juce::Component
+namespace
 {
-public:
-    OversamplingMenu (PanelArt::Library& library, std::function<void (int)> onChoose) : art (library), choose (std::move (onChoose))
-    {
-        setComponentID ("oversamplingMenu");
-        const auto& spec = art.layout()["menu"];
-        const auto at = [&spec] (const char* key, int i) { return static_cast<float> (static_cast<double> (spec[key][i])); };
-        setBounds (juce::roundToInt (at ("bounds_logical", 0)), juce::roundToInt (at ("bounds_logical", 1)),
-            juce::roundToInt (at ("bounds_logical", 2)), juce::roundToInt (at ("bounds_logical", 3)));
-        rowTop = static_cast<float> (static_cast<double> (spec["row_top"]));
-        rowPitch = static_cast<float> (static_cast<double> (spec["row_pitch"]));
-        if (const auto* texts = spec["texts"].getArray())
-            for (const auto& t : *texts)
-            {
-                Op op;
-                op.kind = Op::Kind::text;
-                op.text = t["text"].toString();
-                op.size = static_cast<float> (static_cast<double> (t["size"]));
-                op.position = { static_cast<float> (static_cast<double> (t["anchor"][0])), static_cast<float> (static_cast<double> (t["anchor"][1])) };
-                rows.push_back (op);
-            }
-        header.kind = Op::Kind::text;
-        header.text = spec["header"]["text"].toString();
-        header.size = static_cast<float> (static_cast<double> (spec["header"]["size"]));
-        header.position = { static_cast<float> (static_cast<double> (spec["header"]["anchor"][0])), static_cast<float> (static_cast<double> (spec["header"]["anchor"][1])) };
-    }
+PanelMenu::Spec menuSpec (const juce::var& spec, const juce::String& plate, juce::StringArray rows, juce::Point<int> parentOrigin = {})
+{
+    const auto number = [] (const juce::var& v) { return static_cast<float> (static_cast<double> (v)); };
+    PanelMenu::Spec made;
+    made.plate = plate;
+    const auto& bounds = spec.hasProperty ("bounds") ? spec["bounds"] : spec["bounds_logical"];
+    made.position = parentOrigin + juce::Point<float> (number (bounds[0]), number (bounds[1])).roundToInt();
+    made.header = spec["header"].isString() ? spec["header"].toString() : spec["header"]["text"].toString();
+    made.rows = std::move (rows);
+    made.rowTop = number (spec["row_top"]);
+    made.rowPitch = number (spec["row_pitch"]);
+    if (spec.hasProperty ("rows_left")) made.rowsLeft = number (spec["rows_left"]);
+    if (const auto* lamps = spec["lamps"].getArray())
+        for (const auto& lamp : *lamps) made.lamps.add (lamp.toString());
+    return made;
+}
 
-    void setSelected (int index) { selected = index; repaint(); }
-
-    void paint (juce::Graphics& g) override
-    {
-        art.draw (g, "plate_menu", 0, getPosition());
-        art.drawText (g, header, PanelArt::dim);
-        for (std::size_t i = 0; i < rows.size(); ++i)
-        {
-            if (static_cast<int> (i) == hovered)
-            {
-                g.setColour (PanelArt::ivory.withAlpha (0.09f));
-                g.fillRoundedRectangle (getLocalBounds().toFloat().reduced (5.0f, 0.0f).withY (rowTop + rowPitch * static_cast<float> (i)).withHeight (rowPitch - 1.0f), 3.0f);
-            }
-            art.drawText (g, rows[i], static_cast<int> (i) == selected ? PanelArt::amber : PanelArt::ivory);
-        }
-    }
-
-    void mouseMove (const juce::MouseEvent& e) override { setHovered (rowAt (e.position.y)); }
-    void mouseExit (const juce::MouseEvent&) override { setHovered (-1); }
-    void mouseUp (const juce::MouseEvent& e) override
-    {
-        if (const auto row = rowAt (e.position.y); row >= 0) choose (row);
-    }
-
-private:
-    int rowAt (float y) const
-    {
-        const auto row = static_cast<int> (std::floor ((y - rowTop) / rowPitch));
-        return juce::isPositiveAndBelow (row, static_cast<int> (rows.size())) ? row : -1;
-    }
-    void setHovered (int row)
-    {
-        if (row == hovered) return;
-        hovered = row;
-        repaint();
-    }
-
-    PanelArt::Library& art;
-    std::function<void (int)> choose;
-    std::vector<Op> rows;
-    Op header;
-    float rowTop = 27.0f, rowPitch = 27.0f;
-    int hovered = -1, selected = 0;
-};
+juce::StringArray rowsOf (const juce::var& spec)
+{
+    juce::StringArray rows;
+    if (const auto* names = spec["rows"].getArray())
+        for (const auto& name : *names) rows.add (name.toString());
+    else if (const auto* texts = spec["texts"].getArray())
+        for (const auto& text : *texts) rows.add (text["text"].toString());
+    return rows;
+}
+}
 
 //==============================================================================
 FrontPanel::FrontPanel (PluginProcessor& processorToUse) : processor (processorToUse)
@@ -182,7 +137,7 @@ FrontPanel::FrontPanel (PluginProcessor& processorToUse) : processor (processorT
         addKnob ("threshold" + s, "threshold" + s, [] (float dial) { return -4.0f * dial; });
         addKnob ("attack" + s, "attack" + s);
         addKnob ("release" + s, "release" + s);
-        addKnob ("scFilter" + s, s.isEmpty() ? juce::String (CompressorParameters::scFilterId) : juce::String (CompressorParameters::scFilter2Id));
+        addFilterKnob (s.isEmpty() ? 0 : 1);
         addKnob ("fbff" + s, "fbff" + s);
         addKnob ("makeup" + s, "makeup" + s);
         addKnob ("calibration" + s, "calibration" + s);
@@ -217,13 +172,34 @@ FrontPanel::FrontPanel (PluginProcessor& processorToUse) : processor (processorT
 
     popover = std::make_unique<ValuePopover> (*art);
     addChildComponent (*popover);
-    menu = std::make_unique<OversamplingMenu> (*art, [this] (int choice)
+    const auto& folds = art->layout()["fold_outs"];
+    visualizer = std::make_unique<VisualizerPanel> (*art, processor);
+    addChildComponent (*visualizer);
+    sidechainEq = std::make_unique<SidechainEqPanel> (*art, processor, [this] { toggleMenu (*eqMenu); });
+    addChildComponent (*sidechainEq);
+
+    const auto& oversampling = art->layout()["menu"];
+    menu = std::make_unique<PanelMenu> (*art, "oversamplingMenu", menuSpec (oversampling, "plate_menu", rowsOf (oversampling)), [this] (int choice)
     {
         processor.setOversampling (choice);
-        menu->setVisible (false);
-        updateDisplays();
+        closeMenus();
     });
-    addChildComponent (*menu);
+    const auto& panels = folds["panels_menu"];
+    // Its rows are switches, so it stays open.
+    panelsMenu = std::make_unique<PanelMenu> (*art, "panelsMenu", menuSpec (panels, panels["plate"], rowsOf (panels)), [this] (int row)
+    {
+        const auto panel = static_cast<FoldOut> (row);
+        setPanelVisible (panel, ! isPanelVisible (panel));
+    });
+    // It opens upward from the EQ, which moves with the Visualizer.
+    const auto& filters = folds["sidechainEq"]["menu"];
+    eqMenu = std::make_unique<PanelMenu> (*art, "eqMenu", menuSpec (filters, filters["plate"], rowsOf (filters)), [this] (int position)
+    {
+        sidechainEq->chooseFilter (position);
+        closeMenus();
+    });
+    eqMenuOffset = eqMenu->getPosition();
+    for (auto* m : { menu.get(), panelsMenu.get(), eqMenu.get() }) addChildComponent (m);
 
     // Clicks anywhere else close an open popover or menu.
     addMouseListener (this, true);
@@ -235,15 +211,89 @@ FrontPanel::~FrontPanel()
 {
     stopTimer();
     removeMouseListener (this);
+    // A slider closed mid-drag never says it was let go.
+    for (int ch = 0; ch < 2; ++ch) processor.holdSidechainFilter (ch, false);
 }
 
 juce::RangedAudioParameter& FrontPanel::parameter (const juce::String& id) const
 {
-    for (auto* candidate : processor.getParameters())
-        if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (candidate); ranged != nullptr && ranged->paramID == id)
-            return *ranged;
-    jassertfalse; // A control names a parameter the plugin doesn't have.
-    throw std::invalid_argument ("Unknown parameter: " + id.toStdString());
+    return processor.getRangedParameter (id);
+}
+
+// Eight positions over two parameters: the seven fixed filters, then USER's own switch.
+void FrontPanel::addFilterKnob (int channel)
+{
+    const juce::String id (channel == 0 ? "scFilter" : "scFilter2");
+    const auto* spec = art->control (id);
+    jassert (spec != nullptr && spec->scale.size() == static_cast<std::size_t> (SidechainEq::userMode) + 1);
+    auto* knob = knobs.add (new PanelKnob (*art, id, id));
+    knob->setTitle (spec->label);
+    std::vector<int> frames;
+    for (const auto& point : spec->scale) frames.push_back (point.frame);
+    knob->setDetentFrames (std::move (frames));
+    knob->setDoubleClickReturnValue (true, 0.0);
+    knob->setValue (static_cast<double> (processor.getSidechainFilter (channel)) / SidechainEq::userMode, juce::dontSendNotification);
+    knob->onDragStart = [this, channel] { processor.holdSidechainFilter (channel, true); };
+    knob->onDragEnd = [this, channel] { processor.holdSidechainFilter (channel, false); };
+    knob->onValueChange = [this, knob, channel]
+    {
+        processor.setSidechainFilter (channel, juce::roundToInt (knob->getValue() * SidechainEq::userMode));
+    };
+    addAndMakeVisible (knob);
+    filterKnobs[static_cast<std::size_t> (channel)] = knob;
+}
+
+//==============================================================================
+namespace
+{
+const std::array<const char*, 2> panelSettings { "visualizerShown", "sidechainEqShown" };
+}
+
+bool FrontPanel::isPanelVisible (FoldOut panel) const
+{
+    return static_cast<bool> (processor.getPanelSetting (panelSettings[static_cast<std::size_t> (panel)], false));
+}
+
+void FrontPanel::setPanelVisible (FoldOut panel, bool shouldShow)
+{
+    processor.setPanelSetting (panelSettings[static_cast<std::size_t> (panel)], shouldShow);
+    updateDisplays();
+}
+
+void FrontPanel::arrangePanels()
+{
+    const auto showVisualizer = isPanelVisible (FoldOut::visualizer), showEq = isPanelVisible (FoldOut::sidechainEq);
+    if (! showEq) eqMenu->setVisible (false);
+    visualizer->setVisible (showVisualizer);
+    sidechainEq->setVisible (showEq);
+    auto bottom = art->canvas().y;
+    for (auto* panel : { static_cast<juce::Component*> (visualizer.get()), static_cast<juce::Component*> (sidechainEq.get()) })
+        if (panel->isVisible())
+        {
+            panel->setTopLeftPosition (0, bottom);
+            bottom += panel->getHeight();
+        }
+    eqMenu->setTopLeftPosition (sidechainEq->getPosition() + eqMenuOffset);
+    panelsMenu->setLamp (0, showVisualizer);
+    panelsMenu->setLamp (1, showEq);
+    setSize (art->canvas().x, bottom);
+}
+
+void FrontPanel::toggleMenu (PanelMenu& wanted)
+{
+    const auto open = ! wanted.isVisible();
+    popover->close();
+    for (auto* m : { menu.get(), panelsMenu.get(), eqMenu.get() }) m->setVisible (open && m == &wanted);
+    menu->setSelected (processor.getOversampling());
+    eqMenu->setSelected (sidechainEq->filterPosition());
+    wanted.toFront (false);
+    updateDisplays();
+}
+
+void FrontPanel::closeMenus()
+{
+    for (auto* m : { menu.get(), panelsMenu.get(), eqMenu.get() }) m->setVisible (false);
+    updateDisplays();
 }
 
 void FrontPanel::addKnob (const juce::String& id, const juce::String& parameterId, std::function<float (float)> display)
@@ -342,14 +392,8 @@ PanelButton& FrontPanel::addButton (const juce::String& id)
 
 void FrontPanel::addTopBar()
 {
-    addButton ("oversampling").onClick = [this]
-    {
-        popover->close();
-        menu->setSelected (processor.getOversampling());
-        menu->setVisible (! menu->isVisible());
-        menu->toFront (false);
-        updateDisplays();
-    };
+    addButton ("panels").onClick = [this] { toggleMenu (*panelsMenu); };
+    addButton ("oversampling").onClick = [this] { toggleMenu (*menu); };
 
     const auto popoverButton = [this] (const juce::String& id, const juce::String& parameterId, const juce::String& title)
     {
@@ -388,7 +432,7 @@ void FrontPanel::addTopBar()
 
 void FrontPanel::togglePopover (PanelButton& button, const juce::String& parameterId, const juce::String& title)
 {
-    menu->setVisible (false);
+    closeMenus();
     auto& p = parameter (parameterId);
     if (popover->isVisible() && popover->parameter() == &p)
         popover->close();
@@ -416,11 +460,13 @@ void FrontPanel::mouseDown (const juce::MouseEvent& e)
         popover->close();
         updateDisplays();
     }
-    if (menu->isVisible() && ! inside (*menu) && ! onButton ({ "oversampling" }))
+    const auto closesOutside = [&] (PanelMenu& m, const juce::Component* key)
     {
-        menu->setVisible (false);
-        updateDisplays();
-    }
+        if (m.isVisible() && ! inside (m) && key != e.eventComponent) closeMenus();
+    };
+    closesOutside (*menu, findButton ("oversampling"));
+    closesOutside (*panelsMenu, findButton ("panels"));
+    closesOutside (*eqMenu, sidechainEq->findKey ("eqMode"));
 }
 
 PanelKnob* FrontPanel::findKnob (const juce::String& id) const
@@ -451,6 +497,19 @@ juce::String FrontPanel::channelName (int channel) const
 
 void FrontPanel::updateDisplays()
 {
+    arrangePanels();
+    if (visualizer->isVisible()) visualizer->update();
+    if (sidechainEq->isVisible()) sidechainEq->update();
+    for (int ch = 0; ch < 2; ++ch)
+    {
+        auto& knob = *filterKnobs[static_cast<std::size_t> (ch)];
+        const auto dial = static_cast<double> (processor.getSidechainFilter (ch)) / SidechainEq::userMode;
+        if (! juce::approximatelyEqual (knob.getValue(), dial))
+        {
+            knob.setValue (dial, juce::dontSendNotification);
+            knob.repaint();
+        }
+    }
     const auto now = juce::Time::getMillisecondCounterHiRes();
     const auto dt = lastUpdateMs > 0.0 ? juce::jlimit (0.0, 0.25, (now - lastUpdateMs) * 0.001) : 1.0;
     lastUpdateMs = now;
@@ -490,6 +549,7 @@ void FrontPanel::updateDisplays()
         vus[i]->setLit (! bypassed);
         // Saturation LED: how hard the input drives the stages, relative to the
         // 18 dB headroom they were calibrated at. Unlit below -24 dBFS, red from -6.
+        // A stand-in: it does not know Tube Drive or Xfrm Drive.
         const auto drive = levels[i] + (static_cast<float> (BaParameters::calibratedHeadroomDb) - headroom);
         heat[i] = bypassed ? 0.0f : std::max (juce::jlimit (0.0f, 3.0f, (drive + 24.0f) / 6.0f), heat[i] - heatFallPerSecond * static_cast<float> (dt));
         leds[i]->setHeat (heat[i]);
@@ -510,6 +570,8 @@ void FrontPanel::updateDisplays()
     auto* oversampling = findButton ("oversampling");
     oversampling->setLit (menu->isVisible());
     oversampling->setChoice (processor.getOversampling(), OversamplingChoice::count);
+    findButton ("panels")->setLit (panelsMenu->isVisible());
+    sidechainEq->setMenuOpen (eqMenu->isVisible());
 }
 
 void FrontPanel::paint (juce::Graphics& g)

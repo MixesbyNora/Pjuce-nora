@@ -20,6 +20,8 @@ public:
     int currentFrame() const;
     // Another picture of the same knob (Stereo Link's with its legend lit).
     void setPart (const juce::String& part);
+    // How far from its centre the mouse takes hold of it, when the layout doesn't say.
+    void setHitRadius (float radius) noexcept { hitRadius = radius; }
 
     bool hitTest (int x, int y) override;
     void paint (juce::Graphics&) override;
@@ -59,7 +61,7 @@ private:
     Mapping toValue;
     Inverse toDial;
     juce::ParameterAttachment attachment;
-    bool updating = false;
+    bool updating = false, inGesture = false;
 };
 
 // A toggle with 9 positions (frame 0 UP, 8 DOWN) and a short throw.
@@ -90,18 +92,24 @@ private:
 class PanelButton : public juce::Button
 {
 public:
-    PanelButton (PanelArt::Library&, const juce::String& id);
+    // `origin` is where the parent's top left sits on the canvas its art was rendered for.
+    PanelButton (PanelArt::Library&, const juce::String& id, juce::Point<int> origin = {});
 
     void setLit (bool);
     bool isLit() const noexcept { return lit; }
-    // The oversampling key's caption: which of its `count` choices it shows.
+    // A dropdown's caption: which of its `count` choices it shows.
     void setChoice (int choice, int count);
+    // A band key's lamp, on or off.
+    void setLamp (bool);
+    // Out of use: dimmed and not clickable. Its picture is the one after all the others.
+    void setInactive (bool);
 
 protected:
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
 
 private:
     PanelArt::Library& art;
+    juce::Point<int> origin;
     int firstFrame = 0, framesPerState = 1;
     bool lit = false;
 };
@@ -111,11 +119,46 @@ private:
 class PanelPatch : public juce::Component
 {
 public:
-    PanelPatch (PanelArt::Library&, const juce::String& part);
+    PanelPatch (PanelArt::Library&, const juce::String& part, juce::Point<int> origin = {});
     void paint (juce::Graphics&) override;
 
 private:
     PanelArt::Library& art;
+    juce::Point<int> origin;
+};
+
+// A dropdown's list: a blank plate with rows, one of them the choice in use or each with
+// its own lamp.
+class PanelMenu : public juce::Component
+{
+public:
+    struct Spec
+    {
+        juce::String plate, header;
+        juce::Point<int> position; // On the parent.
+        juce::StringArray rows, lamps; // Each row's lit lamp, if it has one.
+        float rowTop = 27.0f, rowPitch = 27.0f, rowsLeft = -1.0f; // Centred unless a left edge is given.
+    };
+    PanelMenu (PanelArt::Library&, const juce::String& id, Spec, std::function<void (int)> onChoose);
+
+    void setSelected (int row);
+    void setLamp (int row, bool);
+    juce::Point<float> rowCentre (int row) const;
+
+    void paint (juce::Graphics&) override;
+    void mouseMove (const juce::MouseEvent& e) override { setHovered (rowAt (e.position.y)); }
+    void mouseExit (const juce::MouseEvent&) override { setHovered (-1); }
+    void mouseUp (const juce::MouseEvent&) override;
+
+private:
+    int rowAt (float y) const;
+    void setHovered (int row);
+
+    PanelArt::Library& art;
+    Spec spec;
+    std::function<void (int)> choose;
+    std::vector<bool> lit;
+    int hovered = -1, selected = -1;
 };
 
 // A VU meter's needle, and the meter's unlit picture while the plugin is bypassed.

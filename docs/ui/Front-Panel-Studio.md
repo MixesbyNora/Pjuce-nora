@@ -1,21 +1,22 @@
 # The studio front panel
 
-**Status:** live (2026-12-26; recessed tubes and switch interiors 2026-12-27). It replaces the November panel (`Front-Panel-*`,
+**Status:** live (2026-12-26; recessed tubes, switch interiors and [fold-out panels](Fold-Out-Panels.md) 2026-12-27). It replaces the November panel (`Front-Panel-*`,
 `Production-Export-*` in this folder), whose pieces were drawn separately and stacked.
 
-**Look:** Codex's studio scene, `Lumiere-UI-Studio-Recessed-Tubes-v01`: one Blender model of
+**Look:** Codex's studio scene, `Lumiere-UI-Fold-Out-Panels-v01`: one Blender model of
 the whole unit, lit and photographed as a real one.
 
 **How it moves:** the panel is one picture (`base`): everything off, dials at their
-defaults, no needles. Everything that moves or lights is a crop of the same scene from
+defaults (Threshold still at −18 dB and the two drives at 50 %, always covered by their
+own pictures), no needles. Everything that moves or lights is a crop of the same scene from
 the same camera, rendered in every position in its own place, so light, shadow and
 perspective are right for each control, and it lies over the picture without a seam.
 
 | Part | Pictures |
 |---|---|
-| Knobs and trims | 129 positions each (Filter 7, CH Mode 6), a set per control |
+| Knobs and trims | 129 positions each (Filter 8, CH Mode 6), a set per control |
 | Switches | 9 positions each |
-| Keys | off, lit, hovered; the oversampling key for each choice |
+| Keys | off, lit, hovered; a dropdown for each choice, an EQ band also with its lamp on and out of use |
 | Lamps, lit captions, M/S, Stereo Link's legend | one lit picture each |
 | Tubes | 5 glow steps, crossfaded |
 | Saturation LEDs | green, orange, red, crossfaded |
@@ -23,13 +24,15 @@ perspective are right for each control, and it lies over the picture without a s
 | VU meters | an unlit picture for bypass; the needle turns as its own piece |
 
 - **Words are printed in the render,** from `panel-layout.json`, so they catch the light.
-  Only the pop-ups' text is drawn by the plugin.
+  The plugin draws only the
+  pop-ups' text and the Sidechain EQ's readouts.
 - **Our changes to Codex's scene:** TUBE DRIVE and XFRM DRIVE (it had the older MIX
   names), and a brighter top end for the tubes: idle and working looked the same, so the
   compression could not be seen in them. Idle is Codex's.
 - **Not modelled:** light a tube, lamp or needle casts on its neighbours, beyond its own
   crop; the needle's own soft shadow.
 - **Memory:** pictures are decoded when first needed and the recent ones kept, up to
-  48 MB shared by every open editor.
+  32 MB shared by every open editor. The panels' own pictures come on top (about 11 MB, or
+  43 MB on a high-density screen) and stay, so they never push the moving ones out.
 
 Rebuilding: `tools/panel-art/README.md`.

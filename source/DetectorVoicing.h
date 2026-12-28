@@ -19,7 +19,7 @@ struct Schema
         Descriptor { "detector", "Detector", "", 0.0, 1.0, 1.0, 0.0, 1.0, "12AL5|Digital law" },
         // The sidechain amplifier's gain, 12AL5 only: how hard the control voltage
         // moves with level, so how steeply it compresses. 0 dB follows the Digital
-        // law's 4:1 near the default threshold with the 5670; -12 dB is gentle
+        // law's 4:1 near a threshold of -18 dB with the 5670; -12 dB is gentle
         // (Manley Compress), +12 dB limits.
         Descriptor { "sidechainGainDb", "Sidechain gain", "dB", -12.0, 12.0, 0.1, 0.0, 1.0 }
     };

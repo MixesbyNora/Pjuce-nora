@@ -1,3 +1,4 @@
+#include "helpers/FullDrive.h"
 #include <PluginProcessor.h>
 #include <dsp/SoftKneeGainComputer.h>
 #include "helpers/CompressorUnderTest.h"
@@ -74,7 +75,7 @@ bool bufferIsFinite (const juce::AudioBuffer<float>& buffer)
 TEST_CASE ("Compressor and BA bar expose stable parameters and persist state", "[compressor][state]")
 {
     PluginProcessor processor;
-    REQUIRE (processor.getParameters().size() == 41);
+    REQUIRE (processor.getParameters().size() == 116);
     CHECK (findParameter (processor, "gain") == nullptr);
 
     struct Expected
@@ -86,7 +87,7 @@ TEST_CASE ("Compressor and BA bar expose stable parameters and persist state", "
     };
     for (const auto& expected : std::array {
              Expected { "input", -12.0f, 12.0f, 0.0f },
-             Expected { "threshold", -40.0f, 0.0f, -18.0f },
+             Expected { "threshold", -40.0f, 0.0f, 0.0f },
              Expected { "attack", 0.2f, 30.0f, 5.0f },
              Expected { "release", 50.0f, 2000.0f, 200.0f },
              Expected { "makeup", 0.0f, 24.0f, 0.0f },
@@ -379,6 +380,7 @@ TEST_CASE ("Output stays finite at all parameter endpoint combinations", "[compr
         {
             CAPTURE (sampleRate, combination);
             PluginProcessor processor;
+            setFullDrive (processor);
             unsigned int bit = 1;
             for (const auto& spec : CompressorParameters::specifications)
             {
@@ -410,6 +412,7 @@ TEST_CASE ("Meter reports a within-block peak and audio is invariant to block pa
         PluginProcessor sampleProcessor;
         for (auto* processor : { &blockProcessor, &sampleProcessor })
         {
+            setFullDriveAndThreshold (*processor);
             setParameter (*processor, "attack", 0.2f);
             processor->prepareToPlay (sampleRate, 4096);
         }

@@ -1,3 +1,4 @@
+#include "helpers/FullDrive.h"
 #include <PluginProcessor.h>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -155,7 +156,7 @@ TEST_CASE ("AIR is appended, its workbench round-trips, and automating it is smo
     auto* air = parameter (processor, "air");
     REQUIRE (air != nullptr);
     CHECK (air->getName (16) == "AIR");
-    CHECK (processor.getParameters().indexOf (air) == processor.getParameters().size() - 7);
+    CHECK (processor.getParameters().indexOf (air) == processor.getParameters().size() - 82);
     CHECK (air->getVersionHint() == 13);
     CHECK (air->convertFrom0to1 (air->getDefaultValue()) == Catch::Approx (0.0f).margin (0.0));
     processor.getAirVoicing().setCurrent ({ 12000.0f, 8.0f, 1.0f, 0.5f, -30.0f });
@@ -179,6 +180,7 @@ TEST_CASE ("AIR is appended, its workbench round-trips, and automating it is smo
     const auto render = [] (bool sweep)
     {
         PluginProcessor p;
+        setFullDriveAndThreshold (p);
         p.prepareToPlay (48000.0, 512);
         juce::MidiBuffer midi;
         float largest = 0;

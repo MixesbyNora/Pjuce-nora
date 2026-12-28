@@ -34,11 +34,13 @@ public:
     }
 
     // The law tests describe the Digital law's feedforward curve, FB/FF's default
-    // before the analog detector made it FB (docs/Detector.md).
+    // before the analog detector made it FB (docs/Detector.md), at the default threshold
+    // of the time.
     CompressorParameters::Values values = []
     {
         CompressorParameters::Values v;
         v.fbffPercent = 100.0f;
+        v.thresholdDb = -18.0f;
         return v;
     }();
 

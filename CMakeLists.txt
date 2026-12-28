@@ -168,6 +168,8 @@ set(SourceFiles
     source/ControlLinkController.h
     source/ControlLinkController.cpp
     source/CompressorParameters.h
+    source/SidechainEq.h
+    source/LevelHistory.h
     source/Voicing.h
     source/VoicingState.h
     source/VoicingPanel.h
@@ -188,6 +190,8 @@ set(SourceFiles
     source/PanelArt.h
     source/PanelArt.cpp
     source/PanelControls.h
+    source/FoldOutPanels.h
+    source/FoldOutPanels.cpp
     source/PanelControls.cpp
     source/FrontPanel.h
     source/FrontPanel.cpp
@@ -227,6 +231,8 @@ set(SourceFiles
     source/dsp/SidechainFilterSettings.h
     source/dsp/SidechainFilter.h
     source/dsp/SidechainFilter.cpp
+    source/dsp/SidechainEqFilter.h
+    source/dsp/SidechainEqFilter.cpp
     source/dsp/SoftKneeGainComputer.h
     source/dsp/StereoCompressor.h
     source/dsp/StereoCompressor.cpp)

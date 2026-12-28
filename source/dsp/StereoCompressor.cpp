@@ -11,6 +11,7 @@ void StereoCompressor::prepare (double sampleRate, const CompressorParameters::V
     compMix.setCurrentAndTargetValue (values.mixPercent * 0.01f);
     analogGain = { 1.0, 1.0 };
     for (auto& filter : sidechainFilters) filter.prepare (sampleRate);
+    for (auto& eq : sidechainEqs) eq.prepare (sampleRate);
     headroomDriveDb.reset (sampleRate, 0.02);
     ampDriveDb.reset (sampleRate, 0.02);
     elementFade.reset (sampleRate, 0.02);
@@ -57,7 +58,11 @@ void StereoCompressor::setParameters (const CompressorParameters::Values& values
         gainComputers[i].setThresholdDb (c.thresholdDb);
         envelopes[i].setTimes (c.attackMs, c.releaseMs);
         envelopes[i].setReleaseMod (values.releaseModPercent * 0.01f);
-        sidechainFilters[i].setMode (c.scFilterMode);
+        const auto user = c.scFilterMode == SidechainEq::userMode;
+        if (user && ! userEq[i]) sidechainEqs[i].restart(); // As a fixed mode's filters are.
+        userEq[i] = user;
+        if (user) sidechainEqs[i].set (values.eq[i]);
+        sidechainFilters[i].setMode (user ? SidechainFilterSettings::defaultMode : c.scFilterMode);
         analogSettings[i] = { c.thresholdDb, c.attackMs, c.releaseMs, values.releaseModPercent * 0.01, sidechainGainDb };
         detector.configure (ch, analogSettings[i]);
     }
@@ -143,7 +148,7 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
     const auto numChannels = juce::jmin (numInputChannels, buffer.getNumChannels(), 2);
     auto* const* channels = buffer.getArrayOfWritePointers();
     auto blockPeakDb = 0.0f;
-    blockPeaks = {};
+    blockPeaks = sidechainPeaks = {};
 
     for (int sample = 0; sample < buffer.getNumSamples(); ++sample)
     {
@@ -154,13 +159,16 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
         {
             const auto ch = static_cast<std::size_t> (channel);
             clean[ch] = static_cast<double> (channels[channel][sample]);
-            channels[channel][sample] *= juce::Decibels::decibelsToGain (inputDb[ch].getNextValue());
+            const auto inputLevel = juce::Decibels::decibelsToGain (inputDb[ch].getNextValue());
+            channels[channel][sample] *= inputLevel;
             // Filter only a detector copy. Off returns the original sample
             // exactly, preserving the previous float peak/log calculation.
             // Each channel drives the detector through its own parts (exactly 1 when nominal).
-            detection[ch] = static_cast<float> (sidechainFilters[ch].processSample (channel, channels[channel][sample]))
+            detection[ch] = static_cast<float> (userEq[ch] ? sidechainEqs[ch].processSample (channels[channel][sample])
+                                                           : sidechainFilters[ch].processSample (channel, channels[channel][sample]))
                 * static_cast<float> (requested.channels[ch].sidechain);
             sidechain[ch] = static_cast<double> (detection[ch]);
+            sidechainPeaks[ch] = juce::jmax (sidechainPeaks[ch], std::abs (detection[ch]) / inputLevel);
         }
 
         // Calibration moves only the level each channel's detector sees.
@@ -231,6 +239,7 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
         {
             reduction[1] = reduction[0];
             applied[1] = applied[0];
+            sidechainPeaks[1] = sidechainPeaks[0];
         }
         blockPeakDb = juce::jmax (blockPeakDb, reductionDb[0], reductionDb[1]);
         for (std::size_t ch = 0; ch < 2; ++ch) blockPeaks[ch] = juce::jmax (blockPeaks[ch], applied[ch]);

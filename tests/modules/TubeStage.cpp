@@ -1,3 +1,4 @@
+#include "../helpers/FullDrive.h"
 #include "ShuntAnalysis.h"
 #include "TubeCouplingCircuit.h"
 #include "TubeCurveData.h"
@@ -672,6 +673,7 @@ void writeGainTubeReport (const juce::File& root)
     for (const auto& [tubeIn, choice, ampIn] : { std::tuple { false, 0.0f, false }, std::tuple { true, 0.0f, false }, std::tuple { true, 1.0f, false }, std::tuple { true, 0.0f, true } })
     {
         PluginProcessor processor;
+        setFullDrive (processor);
         for (auto* p : processor.getParameters())
             if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (p))
             {
@@ -829,7 +831,7 @@ std::vector<double> renderPlugin (const std::vector<std::pair<const char*, float
     PluginProcessor processor;
     // At the stages' calibration reference (Headroom 18 dB), so results compare
     // with the first diagnosis run; settings may override it.
-    setAll (processor, { { "headroom", 18.0f } });
+    setAll (processor, { { "headroom", 18.0f }, { "tubeDrive", 50.0f }, { "xfrmDrive", 50.0f }, { "threshold", -18.0f } });
     setAll (processor, settings);
     processor.prepareToPlay (ShuntResearch::rate, 512);
     juce::MidiBuffer midi;

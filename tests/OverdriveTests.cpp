@@ -1,3 +1,4 @@
+#include "helpers/FullDrive.h"
 #include <PluginProcessor.h>
 #include <dsp/AmpTube.h>
 #include <dsp/GainTube.h>
@@ -73,16 +74,17 @@ TEST_CASE ("Release Mod is appended with version hint 10 and defaults to 50%", "
     CHECK (mod->getName (32) == "Release Mod");
     CHECK (mod->convertFrom0to1 (mod->getDefaultValue()) == Catch::Approx (50.0f));
     CHECK (mod->getVersionHint() == 10);
-    CHECK (processor.getParameters().indexOf (mod) == processor.getParameters().size() - 19);
+    CHECK (processor.getParameters().indexOf (mod) == processor.getParameters().size() - 94);
 }
 
 TEST_CASE ("Headroom sets every saturating stage's reference and keeps the level", "[overdrive][headroom]")
 {
-    // Default 14 dB: 0 dBu = -14 dBFS. More headroom, less saturation at the same
+    // Default 18 dB: 0 dBu = -18 dBFS. More headroom, less saturation at the same
     // level; the level itself is compensated stage by stage.
     const auto render = [] (float headroomDb)
     {
         PluginProcessor processor;
+        setFullDrive (processor);
         for (auto* p : processor.getParameters())
             if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (p))
             {
@@ -114,17 +116,17 @@ TEST_CASE ("Headroom sets every saturating stage's reference and keeps the level
     for (auto* p : defaults.getParameters())
         if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (p); ranged != nullptr && ranged->paramID == "headroom")
         {
-            CHECK (ranged->convertFrom0to1 (ranged->getDefaultValue()) == Catch::Approx (14.0f));
+            CHECK (ranged->convertFrom0to1 (ranged->getDefaultValue()) == Catch::Approx (18.0f));
             CHECK (ranged->getVersionHint() == 11);
-            CHECK (defaults.getParameters().indexOf (ranged) == defaults.getParameters().size() - 18);
+            CHECK (defaults.getParameters().indexOf (ranged) == defaults.getParameters().size() - 93);
         }
     const auto [tightLevel, tightDistortion] = render (8.0f);
-    const auto [defaultLevel, defaultDistortion] = render (14.0f);
+    const auto [middleLevel, middleDistortion] = render (14.0f);
     const auto [roomyLevel, roomyDistortion] = render (26.0f);
-    CHECK (tightDistortion > defaultDistortion + 3.0); // About 5 dB for 6 dB less headroom here.
-    CHECK (defaultDistortion > roomyDistortion + 3.0);
-    CHECK (tightLevel == Catch::Approx (defaultLevel).margin (0.3));
-    CHECK (roomyLevel == Catch::Approx (defaultLevel).margin (0.3));
+    CHECK (tightDistortion > middleDistortion + 3.0); // About 5 dB for 6 dB less headroom here.
+    CHECK (middleDistortion > roomyDistortion + 3.0);
+    CHECK (tightLevel == Catch::Approx (middleLevel).margin (0.3));
+    CHECK (roomyLevel == Catch::Approx (middleLevel).margin (0.3));
 }
 
 // ---- Output grid current (owner decision 2026-10-24: a workbench choice, Ideal by default) ----
@@ -296,6 +298,7 @@ TEST_CASE ("Automating Headroom ramps every stage without a step", "[overdrive][
                 if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (p); ranged != nullptr && ranged->paramID == id)
                     ranged->setValueNotifyingHost (ranged->convertTo0to1 (value));
         };
+        setFullDrive (processor);
         set ("threshold", -20.0f);
         set ("headroom", headroomAt (0));
         processor.prepareToPlay (48000.0, 128);

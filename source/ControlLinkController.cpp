@@ -67,8 +67,14 @@ void ControlLinkController::parameterChanged (const juce::String& id, float valu
             const auto other = 1 - side;
             if (isChoice (pair))
             {
-                pending[other][pair].store (value, std::memory_order_relaxed);
-                copy[other][pair].store (true, std::memory_order_release);
+                // The filter and its USER switch are one knob position, so they go together:
+                // leaving USER for the filter already under it changes only the switch.
+                for (std::size_t half = 0; half < pairs; ++half)
+                    if (isChoice (half))
+                    {
+                        pending[other][half].store (half == pair ? value : values[side][half]->load (std::memory_order_relaxed), std::memory_order_relaxed);
+                        copy[other][half].store (true, std::memory_order_release);
+                    }
             }
             else
                 pending[other][pair].fetch_add (delta, std::memory_order_relaxed);

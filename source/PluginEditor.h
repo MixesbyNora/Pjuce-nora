@@ -16,6 +16,8 @@ public:
 
     void paint (juce::Graphics& graphics) override;
     void resized() override;
+    // The front panel grows and shrinks with its fold-out panels, and the window with it.
+    void childBoundsChanged (juce::Component*) override;
 
     // Dev's strip under the panel, holding All parameters and the workbench buttons.
     static constexpr int devBarHeight = 36, workbenchWidth = 340;
@@ -23,6 +25,7 @@ public:
 private:
     void timerCallback() override;
     void addDevTools();
+    void fitToPanel();
 
     const bool devTools;
     FrontPanel frontPanel;

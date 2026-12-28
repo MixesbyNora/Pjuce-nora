@@ -1,5 +1,6 @@
 #pragma once
 
+#include "FoldOutPanels.h"
 #include "PanelControls.h"
 #include "PluginProcessor.h"
 
@@ -34,13 +35,24 @@ public:
     int meterSource (int channel) const;
     juce::Component* openPopover() const;
 
+    // The panels that fold out below; the PANELS menu's rows, in its order. Hidden, they
+    // are gone and the front panel is shorter.
+    enum class FoldOut { visualizer, sidechainEq };
+    bool isPanelVisible (FoldOut) const;
+    void setPanelVisible (FoldOut, bool);
+    VisualizerPanel& getVisualizer() const { return *visualizer; }
+    SidechainEqPanel& getSidechainEq() const { return *sidechainEq; }
+
 private:
     class ValuePopover;
-    class OversamplingMenu;
 
     void timerCallback() override { updateDisplays(); }
     juce::RangedAudioParameter& parameter (const juce::String& id) const;
     void addKnob (const juce::String& id, const juce::String& parameterId, std::function<float (float)> display = {});
+    void addFilterKnob (int channel);
+    void arrangePanels();
+    void toggleMenu (PanelMenu&);
+    void closeMenus();
     void addSettingKnob (const juce::String& id, double defaultDial);
     void addParameterToggle (const juce::String& id, const juce::String& parameterId);
     void addMeterSwitches (int channel);
@@ -64,7 +76,11 @@ private:
     std::unique_ptr<LedBay> bay;
     juce::OwnedArray<PanelPatch> patches;
     std::unique_ptr<ValuePopover> popover;
-    std::unique_ptr<OversamplingMenu> menu;
+    std::unique_ptr<PanelMenu> menu, panelsMenu, eqMenu;
+    std::unique_ptr<VisualizerPanel> visualizer;
+    std::unique_ptr<SidechainEqPanel> sidechainEq;
+    juce::Point<int> eqMenuOffset;
+    std::array<PanelKnob*, 2> filterKnobs {};
 
     // Meter ballistics, per channel or LED row.
     std::array<float, 2> vuReading { -20.0f, -20.0f }, heat {};

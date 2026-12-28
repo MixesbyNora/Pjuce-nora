@@ -19,8 +19,18 @@ PluginEditor::PluginEditor (PluginProcessor& processorToUse, Edition edition)
     if (devTools)
         addDevTools();
     setResizable (false, false);
-    setSize (frontPanel.getWidth(), frontPanel.getHeight() + (devTools ? devBarHeight : 0));
+    fitToPanel();
     startTimerHz (30);
+}
+
+void PluginEditor::fitToPanel()
+{
+    setSize (frontPanel.getWidth(), frontPanel.getHeight() + (devTools ? devBarHeight : 0));
+}
+
+void PluginEditor::childBoundsChanged (juce::Component* child)
+{
+    if (child == &frontPanel && getHeight() > 0) fitToPanel();
 }
 
 void PluginEditor::addDevTools()

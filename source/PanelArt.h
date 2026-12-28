@@ -6,7 +6,7 @@
 // one picture of the whole panel plus, for everything that moves or lights, crops of the
 // same scene that lie over it exactly: panel-parts.json lists them. panel-layout.json
 // holds the scales, the words and where each control sits, in logical pixels on a
-// 1320 x 672 canvas.
+// 1320 x 672 canvas. The fold-out panels' pictures lie below it, both open.
 namespace PanelArt
 {
 inline const juce::Colour ivory { 0xffe8dcc0 }, amber { 0xffe5a652 }, dim { 0xff7a6d59 };
@@ -35,7 +35,7 @@ struct Op
     juce::Point<float> position; // centre, or a text's anchor
     float size = 0.0f, radius = 0.0f, width = 1.0f, rotation = 0.0f;
     juce::Colour colour;
-    bool rightAligned = false;
+    bool rightAligned = false, leftAligned = false;
     std::vector<juce::Point<float>> points;
 };
 
@@ -72,8 +72,10 @@ public:
     // Draws the frame nearest to `frame` where it belongs on the canvas, for a component
     // whose top left is at `origin` on the canvas.
     void draw (juce::Graphics&, const juce::String& partId, int frame, juce::Point<int> origin, float opacity = 1.0f);
+    // The moving and lit art, beside the panels' own pictures. At 2x one paint of
+    // everything needs about 12 MB; the rest keeps a knob's positions while it turns.
     std::size_t cachedBytes() const noexcept { return cacheBytes; }
-    static constexpr std::size_t cacheLimitBytes = 48 * 1024 * 1024;
+    static constexpr std::size_t cacheLimitBytes = 32 * 1024 * 1024;
     // A text op in its own colour, or in another (lit and dimmed captions).
     void drawText (juce::Graphics& g, const Op& op) const { drawText (g, op, op.colour); }
     void drawText (juce::Graphics&, const Op&, juce::Colour) const;

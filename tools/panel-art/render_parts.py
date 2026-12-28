@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import bpy
+import numpy as np
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
@@ -25,10 +26,20 @@ objects = scene.objects
 W, H, MARGIN, SAMPLES = 2640, 1344, 8, 128  # Crops get a margin the denoiser can use.
 TOP_SPEC = {"pill": (46, 26, 13), "pill_wide": (58, 26, 13), "segment": (47, 26, 2), "link": (34, 26, 5),
             "power": (34, 34, 17), "dropdown": (90, 26, 5), "ctrl_link": (29, 21, 2)}
+VISUALIZER_TOP, EQ_TOP, STACK = 672, 836, 1056  # The fold-out panels below the unit, both shown.
 RENAMED = {"tubeDrive": "tubeMix", "xfrmDrive": "xfrmMix"}  # The scene's names for them.
 
 
 # ---- The renderer --------------------------------------------------------------------
+def use_height(height):
+    """Frames the picture this tall: what was there already stays exactly where it was."""
+    global H
+    H = 2 * height
+    scene.render.resolution_y = H
+    scene.camera.data.sensor_fit = "HORIZONTAL"
+    scene.camera.data.shift_y = -(height - 672) / 2640
+
+
 def use_gpu():
     prefs = bpy.context.preferences.addons["cycles"].preferences
     try:
@@ -174,6 +185,13 @@ def set_meter_light(index, lit):
             o.hide_render = not lit
 
 
+def show(root, visible):
+    """A fold-out panel or a pop-up's plate, with everything on it."""
+    for o in [objects[root], *objects[root].children_recursive]:
+        o.driver_remove("hide_render")
+        o.hide_render = not visible
+
+
 def images(control):
     return [o for o in ops if o.get("control") == control and o["op"] in ("image", "lamp", "vu") and "shadow" not in o.get("resource", "")]
 
@@ -215,6 +233,7 @@ LAMPS += [("stereoLink", o["radius"]) for o in images("stereoLink") if o["op"] =
 KEYS = [(o["control"], o["resource"][7:].rsplit("_", 1)[0], *o["centre"]) for o in ops if o.get("resource", "").startswith("button_")]
 
 # The panel picture: everything off, switches down, dials at the plugin's defaults, no needles.
+# (Threshold still stands at -18 dB and both drives at 50 % in it; the plugin draws each dial over it anyway.)
 set_ink("AUTO-off")
 for control, radius in LAMPS:
     set_lamp(control, "off", radius)
@@ -226,6 +245,9 @@ for c in RENAMED:
     set_dial(c, 64)
 for i in (1, 2):
     set_needle(i, False)
+for root in ("Popup • panels", "Popup • eq", "PANEL visualizer", "PANEL sidechainEq"):
+    show(root, False)
+use_height(672)
 if wanted("base"):
     render("base", 0, (0, 0, 1320, 672))
 
@@ -234,7 +256,7 @@ SMALL, POINTER = 46, 62
 for channel in ("", "2"):
     for c in ("input", "threshold", "fbff", "makeup"):
         dial(c + channel, c + channel, 45)
-    dial("scFilter" + channel, "scFilter" + channel, 45, [0, 21, 43, 64, 85, 107, 128])
+    dial("scFilter" + channel, "scFilter" + channel, 45, [round(128 * i / 7) for i in range(8)])
     for c in ("attack", "release"):
         dial(c + channel, c + channel, SMALL)
     dial("calibration" + channel, "calibration" + channel, 14)
@@ -333,6 +355,184 @@ if wanted("key_oversampling"):
         render("key_oversampling", 6 + i, box)
 for control, radius in LAMPS:
     set_lamp(control, "off", radius)
+
+# The fold-out panels, both shown, and the PANELS key and menu. Their words are Codex's own
+# stencils, one image per panel, recolored here key by key.
+FOLDS = {"PANEL visualizer": ("visualizer", "visualizer.png", VISUALIZER_TOP), "PANEL sidechainEq": ("sidechainEqDefault", "eq-default.png", EQ_TOP),
+         "Panels • print origin": ("front", "front-key.png", 0)}
+IVORY, AMBER, DIM = (232, 220, 192), (229, 166, 82), (122, 109, 89)
+
+
+class Stencil:
+    """A panel's lettering image. Only its colour changes; its outline is in the alpha."""
+
+    def __init__(self, image, root=None):
+        self.image, self.root, self.saves, self.changed, (self.w, self.h) = image, root, 0, True, image.size
+        self.pixels = np.empty(self.w * self.h * 4, np.float32)
+        image.pixels.foreach_get(self.pixels)
+        self.view = self.pixels.reshape(self.h, self.w, 4)[::-1]
+
+    def area(self, x, y, w, h):
+        self.changed = True
+        return self.view[max(0, round(4 * (y - h / 2))):round(4 * (y + h / 2)), max(0, round(4 * (x - w / 2))):round(4 * (x + w / 2))]
+
+    def store(self):
+        """Prints it on its panel. Always from a new image: the renderer keeps an old one's pixels."""
+        if not self.changed:
+            return
+        self.changed = False
+        self.saves += 1
+        path = OUT / f"{self.image.name}-{self.saves}.ink.png"
+        copy = bpy.data.images.new("ink", self.w, self.h, alpha=True)
+        copy.colorspace_settings.name = self.image.colorspace_settings.name
+        copy.alpha_mode = self.image.alpha_mode
+        copy.pixels.foreach_set(self.pixels)
+        copy.file_format = "PNG"
+        copy.save(filepath=str(path))
+        bpy.data.images.remove(copy)
+        fresh = bpy.data.images.load(str(path))
+        fresh.colorspace_settings.name, fresh.alpha_mode = self.image.colorspace_settings.name, self.image.alpha_mode
+        fresh.pack()
+        path.unlink()
+        for m in bpy.data.materials:
+            if m.node_tree and m.name.endswith("| " + self.root):
+                for n in m.node_tree.nodes:
+                    if n.type == "TEX_IMAGE":
+                        n.image = fresh
+
+
+if wanted_group("fold") or wanted_group("eq") or wanted_group("key_") or wanted_group("lit_eq") or wanted_group("dim_") or wanted_group("plate_"):
+    specs = json.loads(bpy.data.texts["panels.json"].as_string())
+    stencils = {root: Stencil(bpy.data.images[FOLDS[root][1]], root) for root in FOLDS}
+
+    def box_of(root, name):
+        x, y = specs[FOLDS[root][0]]["controls"][name]["center"]
+        w, h = specs[FOLDS[root][0]]["controls"][name]["size"]
+        return x, y, w, h
+
+    def paint(root, name, colour):
+        stencils[root].area(*box_of(root, name))[..., :3] = [c / 255 for c in colour]
+
+    def fold_key(root, name, colour, material):
+        paint(root, name, colour)
+        objects["Recess • " + name].data.materials[0] = material
+
+    def key_rect(root, name):
+        x, y, w, h = box_of(root, name)
+        top = FOLDS[root][2]
+        return (math.floor(x - w / 2), math.floor(y - h / 2) + top, math.ceil(w) + (math.ceil(w) % 2), math.ceil(h) + (math.ceil(h) % 2))
+
+    def lens(band, on):
+        o = objects["Lens • " + band]
+        o.data.materials[0] = bpy.data.materials[o["onMaterial"] if on else "Indicator • off"]
+
+    VIS, EQ, TOP = FOLDS
+    BANDS = ["eqBandHp", *(f"eqBand{i}" for i in range(1, 7)), "eqBandLp"]
+    SHAPES, KNOBS = ["eqShapeLow", "eqShapePeak", "eqShapeHigh"], ["eqFreq", "eqGain", "eqQ"]
+    PLAIN = [(VIS, f"visualizerChannel{i}") for i in range(3)] + [(EQ, n) for n in ("eqChannel1", "eqLink", "eqChannel2", *SHAPES)] + [(TOP, "panels")]
+    label_right = {t["owner"]: t["anchor"] for t in specs["sidechainEqDefault"]["text"] if t.get("owner") in KNOBS}
+
+    def caption(knob, colour):
+        x, y = label_right[knob]
+        stencils[EQ].area(x - 20, y, 44, 22)[..., :3] = [c / 255 for c in colour]
+
+    def store():
+        for s in stencils.values():
+            s.store()
+
+    for root in (VIS, EQ):
+        show(root, True)
+    show("Popup • eq", False)
+    objects[EQ].location.y = 336 - EQ_TOP
+    use_height(STACK)
+    # At rest: nothing lit, every lamp off, the knobs straight up.
+    for root, name in PLAIN + [(EQ, n) for n in BANDS] + [(EQ, "eqMode")]:
+        fold_key(root, name, IVORY, steel)
+    for band in BANDS:
+        lens(band, False)
+    for k in KNOBS:
+        set_dial(k, 64)
+    store()
+    render("fold_visualizer", 0, (0, VISUALIZER_TOP, 1320, EQ_TOP - VISUALIZER_TOP))
+    render("fold_sidechainEq", 0, (0, EQ_TOP, 1320, STACK - EQ_TOP))
+    for k in KNOBS:
+        x, y = specs["sidechainEqDefault"]["controls"][k]["center"]
+        if wanted(k):
+            for f in range(129):
+                set_dial(k, f)
+                render(k, f, around(x, y + EQ_TOP, 28))
+            set_dial(k, 64)
+
+    # Keys: off, lit, hovered, and for the EQ's own also inactive. A band's key has a lamp
+    # beside its name: off, lit and hovered with it dark, then with it on, then inactive.
+    STATES = [(IVORY, steel), (AMBER, brass), (IVORY, hover), (DIM, steel)]
+    for state, (colour, material) in enumerate(STATES):
+        for root, name in PLAIN + [(EQ, n) for n in BANDS]:
+            fold_key(root, name, colour, material)
+        store()
+        for root, name in PLAIN:
+            if state < 3 or name in SHAPES:
+                render("key_" + name, state, key_rect(root, name))
+        for on in (False, True):
+            for band in BANDS:
+                lens(band, on)
+            if state < 3 or not on:
+                for band in BANDS:
+                    render("key_" + band, 6 if state == 3 else state + 3 * on, key_rect(EQ, band))
+    for root, name in PLAIN + [(EQ, n) for n in BANDS]:
+        fold_key(root, name, IVORY, steel)
+    for band in BANDS:
+        lens(band, False)
+
+    # Inactive knobs: dim captions and pointers, resting straight up.
+    inlays = {o: o.material_slots[0] for k in KNOBS for o in objects[k].children_recursive if "inlay" in o.name}
+    for slot in inlays.values():
+        slot.link, slot.material = "OBJECT", bpy.data.materials["Muted index"]
+    for k in KNOBS:
+        caption(k, DIM)
+    store()
+    for k in KNOBS:
+        x, y = specs["sidechainEqDefault"]["controls"][k]["center"]
+        render(k + "Off", 0, around(x, y + EQ_TOP, 28))
+        cx, cy = label_right[k]
+        render("dim_" + k, 0, (int(cx) - 34, int(cy) - 11 + EQ_TOP, 36, 22))
+        caption(k, IVORY)
+    for slot in inlays.values():
+        slot.link = "DATA"
+
+    # The filter dropdown's captions, one stencil each from Codex's own state images.
+    eq = stencils[EQ]
+    x, y, w, h = box_of(EQ, "eqMode")
+    at_rest = eq.area(x, y, w, h).copy()
+    presets = [Stencil(bpy.data.images[f"preset-{i}.png"]).area(x, y, w, h).copy() for i in range(7)]
+    for i, _ in enumerate(specs["eqLogic"]["modes"]):
+        eq.area(x, y, w, h)[:] = presets[i] if i < 7 else at_rest
+        for state, (colour, material) in enumerate(STATES[:3]):
+            fold_key(EQ, "eqMode", colour, material)
+            store()
+            render("key_eqMode", 8 + 8 * state + i, key_rect(EQ, "eqMode"))
+    eq.area(x, y, w, h)[:] = at_rest
+    fold_key(EQ, "eqMode", IVORY, steel)
+    store()
+
+    # The two menus' plates, blank: the plugin writes the rows, which light and change.
+    for image, root in (("eqMenu.png", "Popup • eq"), ("panelsMenu.png", "Popup • panels")):
+        words = Stencil(bpy.data.images[image], root)
+        words.area(0, 0, 2 * words.w, 2 * words.h)[:] = 0
+        words.store()
+    show("Popup • eq", True)
+    menu = layout["fold_outs"]["sidechainEq"]["menu"]["bounds"]
+    render("plate_eqMenu", 0, (int(menu[0]), int(menu[1]) + EQ_TOP, int(menu[2]), int(menu[3])))
+    show("Popup • eq", False)
+    show("Popup • panels", True)
+    render("plate_panelsMenu", 0, tuple(int(v) for v in layout["fold_outs"]["panels_menu"]["bounds"]))
+    for i, name in enumerate(("lit_panelsVisualizer", "lit_panelsSidechainEq")):
+        objects[f"Status • {i}"].data.materials[0] = bpy.data.materials["Indicator • on"]
+        render(name, 0, around(*specs["front"]["controls"][f"visible{i}"]["center"], 8))
+    show("Popup • panels", False)
+    for root in (VIS, EQ):
+        show(root, False)
+    use_height(672)
 
 # The needle, twice as fine: seen through the cover, and alone for its outline.
 if wanted_group("needle"):

@@ -53,6 +53,15 @@ PluginProcessor::PluginProcessor()
        tubeDrive (parameters.getRawParameterValue (BaParameters::tubeDrive.id)),
        xfrmDrive (parameters.getRawParameterValue (BaParameters::xfrmDrive.id))
 {
+    for (std::size_t ch = 0; ch < 2; ++ch)
+    {
+        scUser[ch] = parameters.getRawParameterValue (SidechainEq::userIds[ch]);
+        for (std::size_t band = 0; band < SidechainEq::bandCount; ++band)
+            for (std::size_t field = 0; field < SidechainEq::fieldIds.size(); ++field)
+                if (SidechainEq::hasField (band, static_cast<SidechainEq::Field> (field)))
+                    scEq[ch][band][field] = parameters.getRawParameterValue (SidechainEq::parameterId (ch, band, static_cast<SidechainEq::Field> (field)));
+    }
+    scEqLink = parameters.getRawParameterValue (SidechainEq::linkId);
     gainLink = std::make_unique<GainLinkController> (parameters);
     controlLink = std::make_unique<ControlLinkController> (parameters);
 }
@@ -218,6 +227,64 @@ juce::AudioProcessorValueTreeState::ParameterLayout PluginProcessor::createParam
     // Tube Drive and Xfrm Drive, appended with version hint 16.
     addAmount (BaParameters::tubeDrive, 16);
     addAmount (BaParameters::xfrmDrive, 16);
+    // The USER sidechain EQ (docs/SidechainEq.md), appended with version hint 17. USER is
+    // a switch of its own: an eighth Filter choice would move the seven recorded in a
+    // host's automation.
+    const auto addSwitch = [&layout] (const juce::String& id, const juce::String& name, bool initial, juce::String offText, juce::String onText)
+    {
+        layout.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { id, 17 }, name, initial,
+            juce::AudioParameterBoolAttributes()
+                .withStringFromValueFunction ([offText, onText] (bool value, int) { return value ? onText : offText; })
+                .withValueFromStringFunction ([onText] (const juce::String& text)
+                {
+                    return text.trim().equalsIgnoreCase (onText) || text.getIntValue() != 0;
+                })));
+    };
+    addSwitch (SidechainEq::userIds[0], "SC Filter USER", false, "Off", "On");
+    addSwitch (SidechainEq::userIds[1], "SC Filter USER 2", false, "Off", "On");
+    addSwitch (SidechainEq::linkId, "SC EQ Link", true, "Unlinked", "Linked");
+    const auto logRange = [] (float low, float high)
+    {
+        return juce::NormalisableRange<float> { low, high,
+            [] (float start, float end, float v) { return juce::jlimit (start, end, start * std::pow (end / start, v)); },
+            [] (float start, float end, float v) { return juce::jlimit (0.0f, 1.0f, std::log (v / start) / std::log (end / start)); },
+            [] (float start, float end, float v) { return juce::jlimit (start, end, v); } };
+    };
+    for (std::size_t ch = 0; ch < 2; ++ch)
+        for (std::size_t i = 0; i < SidechainEq::bandCount; ++i)
+        {
+            const auto& initial = SidechainEq::defaults[i];
+            const auto id = [&] (SidechainEq::Field field) { return juce::ParameterID { SidechainEq::parameterId (ch, i, field), 17 }; };
+            const auto name = [&] (SidechainEq::Field field)
+            {
+                return juce::String (ch == 0 ? "SC EQ L/M " : "SC EQ R/S ") + SidechainEq::bandNames[i] + " " + SidechainEq::fieldNames[static_cast<std::size_t> (field)];
+            };
+            addSwitch (id (SidechainEq::on).getParamID(), name (SidechainEq::on), initial.on, "Off", "On");
+            if (! SidechainEq::isCut (i))
+            {
+                juce::StringArray shapes;
+                for (const auto* shape : SidechainEq::shapeNames) shapes.add (shape);
+                layout.add (std::make_unique<juce::AudioParameterChoice> (id (SidechainEq::shape), name (SidechainEq::shape), shapes, initial.shape));
+                layout.add (std::make_unique<juce::AudioParameterFloat> (id (SidechainEq::gain), name (SidechainEq::gain),
+                    juce::NormalisableRange<float> { -SidechainEq::maximumGainDb, SidechainEq::maximumGainDb, 0.1f }, initial.gainDb,
+                    juce::AudioParameterFloatAttributes().withLabel ("dB").withStringFromValueFunction (
+                        [] (float value, int) { return (value > 0.05f ? "+" : "") + juce::String (std::abs (value) < 0.05f ? 0.0f : value, 1); })));
+            }
+            layout.add (std::make_unique<juce::AudioParameterFloat> (id (SidechainEq::frequency), name (SidechainEq::frequency),
+                logRange (SidechainEq::minimumHz, SidechainEq::maximumHz), initial.frequencyHz,
+                juce::AudioParameterFloatAttributes()
+                    .withStringFromValueFunction ([] (float value, int)
+                    {
+                        return value < 999.5f ? juce::String (juce::roundToInt (value)) + " Hz" : juce::String (value * 0.001f, value < 9995.0f ? 2 : 1) + " kHz";
+                    })
+                    .withValueFromStringFunction ([] (const juce::String& text)
+                    {
+                        return text.getFloatValue() * (text.containsIgnoreCase ("k") ? 1000.0f : 1.0f);
+                    })));
+            layout.add (std::make_unique<juce::AudioParameterFloat> (id (SidechainEq::q), name (SidechainEq::q),
+                logRange (SidechainEq::minimumQ, SidechainEq::maximumQ), initial.q,
+                juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float value, int) { return juce::String (value, 2); })));
+        }
     return layout;
 }
 
@@ -255,7 +322,7 @@ CompressorParameters::Values PluginProcessor::readParameters() const noexcept
         attack->load (std::memory_order_relaxed),
         release->load (std::memory_order_relaxed),
         makeup->load (std::memory_order_relaxed),
-        juce::roundToInt (scFilter->load (std::memory_order_relaxed)),
+        getSidechainFilter (0),
         fbff->load (std::memory_order_relaxed),
         calibration->load (std::memory_order_relaxed),
         releaseMod->load (std::memory_order_relaxed) };
@@ -275,13 +342,113 @@ CompressorParameters::Values PluginProcessor::readParameters() const noexcept
     else
         values.second = { input2->load (std::memory_order_relaxed), threshold2->load (std::memory_order_relaxed),
             attack2->load (std::memory_order_relaxed), release2->load (std::memory_order_relaxed),
-            makeup2->load (std::memory_order_relaxed), juce::roundToInt (scFilter2->load (std::memory_order_relaxed)),
+            makeup2->load (std::memory_order_relaxed), getSidechainFilter (1),
             fbff2->load (std::memory_order_relaxed), calibration2->load (std::memory_order_relaxed) };
     values.channelMode = juce::roundToInt (channelMode->load (std::memory_order_relaxed));
     values.stereoLinkPercent = stereoLink->load (std::memory_order_relaxed);
     for (std::size_t ch = 0; ch < 2; ++ch) values.off[ch] = compOff[ch]->load (std::memory_order_relaxed) >= 0.5f;
     values.mixPercent = compMix->load (std::memory_order_relaxed);
+    if (values.scFilterMode == SidechainEq::userMode || values.second.scFilterMode == SidechainEq::userMode)
+        values.eq = { readSidechainEq (0), readSidechainEq (isSidechainEqLinked() ? 0 : 1) };
     return values;
+}
+
+SidechainEq::Settings PluginProcessor::readSidechainEq (std::size_t channel) const noexcept
+{
+    SidechainEq::Settings settings;
+    for (std::size_t i = 0; i < settings.size(); ++i)
+    {
+        const auto value = [&] (SidechainEq::Field field, float otherwise)
+        {
+            const auto* source = scEq[channel][i][static_cast<std::size_t> (field)];
+            return source != nullptr ? source->load (std::memory_order_relaxed) : otherwise;
+        };
+        settings[i] = { value (SidechainEq::on, 1.0f) >= 0.5f, juce::roundToInt (value (SidechainEq::shape, SidechainEq::peak)),
+            value (SidechainEq::frequency, 1000.0f), value (SidechainEq::gain, 0.0f), value (SidechainEq::q, 1.0f) };
+    }
+    return settings;
+}
+
+float PluginProcessor::getThresholdAtInput (int channel) const noexcept
+{
+    const auto c = readParameters().controls (channel);
+    return c.thresholdDb - c.inputDb - c.calibrationDb;
+}
+
+int PluginProcessor::getSidechainFilter (int channel) const noexcept
+{
+    const auto ch = static_cast<std::size_t> (channel);
+    return scUser[ch]->load (std::memory_order_relaxed) >= 0.5f ? SidechainEq::userMode
+        : juce::roundToInt ((channel == 0 ? scFilter : scFilter2)->load (std::memory_order_relaxed));
+}
+
+namespace
+{
+void setAsGesture (juce::RangedAudioParameter& parameter, float value, bool held = false)
+{
+    const auto normalized = parameter.convertTo0to1 (value);
+    if (juce::approximatelyEqual (normalized, parameter.getValue())) return;
+    if (! held) parameter.beginChangeGesture();
+    parameter.setValueNotifyingHost (normalized);
+    if (! held) parameter.endChangeGesture();
+}
+}
+
+juce::RangedAudioParameter& PluginProcessor::getRangedParameter (const juce::String& id) const
+{
+    if (auto* found = parameters.getParameter (id)) return *found;
+    jassertfalse; // A control names a parameter the plugin doesn't have.
+    throw std::invalid_argument ("Unknown parameter: " + id.toStdString());
+}
+
+void PluginProcessor::holdSidechainFilter (int channel, bool held)
+{
+    const auto ch = static_cast<std::size_t> (channel);
+    if (filterHeld[ch] == held) return;
+    filterHeld[ch] = held;
+    for (const juce::String id : { channel == 0 ? CompressorParameters::scFilterId : CompressorParameters::scFilter2Id, SidechainEq::userIds[ch] })
+    {
+        if (held) getRangedParameter (id).beginChangeGesture();
+        else getRangedParameter (id).endChangeGesture();
+    }
+}
+
+void PluginProcessor::setSidechainFilter (int channel, int position)
+{
+    const auto user = position >= SidechainEq::userMode;
+    const auto held = filterHeld[static_cast<std::size_t> (channel)];
+    // The fixed position stays where it was under USER, and comes first otherwise, so
+    // neither order passes through a filter that was not chosen.
+    if (! user)
+        setAsGesture (*parameters.getParameter (channel == 0 ? CompressorParameters::scFilterId : CompressorParameters::scFilter2Id), static_cast<float> (position), held);
+    setAsGesture (*parameters.getParameter (SidechainEq::userIds[static_cast<std::size_t> (channel)]), user ? 1.0f : 0.0f, held);
+}
+
+void PluginProcessor::copySidechainEq (std::size_t from, std::size_t to)
+{
+    for (std::size_t band = 0; band < SidechainEq::bandCount; ++band)
+        for (std::size_t field = 0; field < SidechainEq::fieldIds.size(); ++field)
+            if (const auto f = static_cast<SidechainEq::Field> (field); SidechainEq::hasField (band, f))
+                setAsGesture (*parameters.getParameter (SidechainEq::parameterId (to, band, f)),
+                    parameters.getRawParameterValue (SidechainEq::parameterId (from, band, f))->load());
+}
+
+void PluginProcessor::setSidechainEqLinked (bool linked, int shown)
+{
+    if (linked == isSidechainEqLinked()) return;
+    if (linked)
+    {
+        if (shown == 1) copySidechainEq (1, 0);
+        setSidechainFilter (1 - shown, getSidechainFilter (shown));
+    }
+    else copySidechainEq (0, 1);
+    setAsGesture (*parameters.getParameter (SidechainEq::linkId), linked ? 1.0f : 0.0f);
+}
+
+double PluginProcessor::getDetectorRate() const noexcept
+{
+    const auto rate = getSampleRate() > 0.0 ? getSampleRate() : 48000.0;
+    return rate * OversamplingChoice::factorFor (getOversampling(), rate);
 }
 
 PluginProcessor::~PluginProcessor()
@@ -361,6 +528,7 @@ void PluginProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     currentGainReductionDb.store (0.0f, std::memory_order_relaxed);
     for (auto& reduction : channelGainReductionDb) reduction.store (0.0f, std::memory_order_relaxed);
     levelPeaks.reset();
+    levelHistory.prepare (sampleRate);
 }
 
 void PluginProcessor::releaseResources()
@@ -422,7 +590,7 @@ void PluginProcessor::processAudio (juce::AudioBuffer<float>& buffer, juce::Midi
 
     auto baValues = readBaParameters();
     baValues.bypassed = baValues.bypassed || forceBypass;
-    const auto blockPeakDb = signalPath.process (buffer, totalNumInputChannels, readParameters(), baValues, &levelPeaks);
+    const auto blockPeakDb = signalPath.process (buffer, totalNumInputChannels, readParameters(), baValues, &levelPeaks, &levelHistory);
     currentGainReductionDb.store (blockPeakDb, std::memory_order_relaxed);
     for (int ch = 0; ch < 2; ++ch)
         channelGainReductionDb[static_cast<std::size_t> (ch)].store (signalPath.getChannelReductionDb (ch), std::memory_order_relaxed);
@@ -508,6 +676,12 @@ void PluginProcessor::applyOversampling()
         setLatencySamples (*latency);
 }
 
+namespace
+{
+constexpr std::array<std::pair<const char*, float>, 5> earlierDefaults { { { CompressorParameters::threshold.id, -18.0f },
+    { CompressorParameters::threshold2.id, -18.0f }, { BaParameters::headroom.id, 14.0f }, { BaParameters::tubeDrive.id, 50.0f }, { BaParameters::xfrmDrive.id, 50.0f } } };
+}
+
 void PluginProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = parameters.copyState();
@@ -526,6 +700,7 @@ void PluginProcessor::getStateInformation (juce::MemoryBlock& destData)
     state.addChild (juce::ValueTree ("AIR_VOICING",
         { { "json", airVoicing.toJson() } }), -1, nullptr);
     state.addChild (controlLink->saveOffsets(), -1, nullptr);
+    state.setProperty (BaParameters::defaultsVersionId, BaParameters::defaultsVersion, nullptr);
     if (auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
 }
@@ -589,6 +764,20 @@ void PluginProcessor::setStateInformation (const void* data, int sizeInBytes)
             const auto hasSecondChannel = state.getChildWithProperty ("id", CompressorParameters::threshold2.id).isValid();
             // Sessions before per-channel Calibration: channel 2 takes channel 1's.
             const auto hasSecondCalibration = state.getChildWithProperty ("id", CompressorParameters::calibration2.id).isValid();
+            // Sessions before Threshold, Headroom and the drives got new defaults open as they did
+            // before that. One can lack the parameter, or have it with no value: that is how the state tree
+            // saves a parameter an even older session didn't have.
+            if (static_cast<int> (state.getProperty (BaParameters::defaultsVersionId, 1)) < BaParameters::defaultsVersion)
+                for (const auto& [id, value] : earlierDefaults)
+                {
+                    auto saved = state.getChildWithProperty ("id", id);
+                    if (! saved.isValid())
+                    {
+                        saved = juce::ValueTree ("PARAM", { { "id", id } });
+                        state.appendChild (saved, nullptr);
+                    }
+                    if (! saved.hasProperty ("value")) saved.setProperty ("value", value, nullptr);
+                }
             const auto linkOffsets = state.getChildWithName ("CONTROL_LINK").createCopy();
             state.removeChild (state.getChildWithName ("CONTROL_LINK"), nullptr);
             gainLink->beginStateRestore();

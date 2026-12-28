@@ -1,3 +1,4 @@
+#include "helpers/FullDrive.h"
 #include <PluginProcessor.h>
 #include <dsp/VtbOutputTransformer.h>
 #include <catch2/catch_approx.hpp>
@@ -226,6 +227,7 @@ TEST_CASE ("Input transformer is always in circuit and Digital IN drives it", "[
     const auto thirdAt = [] (float inGainDb)
     {
         PluginProcessor processor;
+        setFullDrive (processor);
         set (processor, "threshold", 0.0f);
         set (processor, "xfrmOut", 1.0f);
         set (processor, "outputTubeOut", 1.0f);
@@ -254,6 +256,7 @@ TEST_CASE ("Input transformer voicing reaches the audio and round-trips through 
         set (processor, "gainTubeOut", 1.0f);
         set (processor, "ampTubeOut", 1.0f);
         set (processor, "headroom", 18.0f); // The iron's calibration reference.
+        set (processor, "xfrmDrive", 50.0f);
         set (processor, "inGain", 12.0f);
         if (voiced) processor.getInputTransformerVoicing().setCurrent ({ -12.0f, 24.0f });
         return renderProcessor (processor, 30.0, -12.0, 48000 + 4800);
@@ -295,12 +298,13 @@ TEST_CASE ("Input XFRM bypass is appended and removes the input iron; Output XFR
     CHECK (parameter (processor, "inputXfrmOut")->getText (1.0f, 32) == "Out");
     CHECK_FALSE (input->get());
     // Appended before Output Tube (6), Tube Amount (7), Calibration and Gain Tube (8), Amp Tube (9), Release Mod (10), Headroom (11).
-    CHECK (processor.getParameters().indexOf (input) == processor.getParameters().size() - 25);
+    CHECK (processor.getParameters().indexOf (input) == processor.getParameters().size() - 100);
     CHECK (input->getVersionHint() > parameter (processor, "xfrmAmount")->getVersionHint());
     // Driven 30 Hz with the output iron out: only the input iron adds H3.
     const auto thirdWith = [] (bool inputOut)
     {
         PluginProcessor p;
+        setFullDrive (p);
         set (p, "threshold", 0.0f);
         set (p, "xfrmOut", 1.0f);
         set (p, "outputTubeOut", 1.0f);
@@ -327,6 +331,7 @@ TEST_CASE ("Input XFRM bypass is appended and removes the input iron; Output XFR
 TEST_CASE ("Toggling Input XFRM mid-stream ramps without a step", "[vtb][input][smoothing]")
 {
     PluginProcessor processor;
+    setFullDrive (processor);
     set (processor, "threshold", 0.0f);
     processor.prepareToPlay (48000.0, 256);
     const auto dry = sine (48000.0, 110.0, -6.0, 256 * 64);

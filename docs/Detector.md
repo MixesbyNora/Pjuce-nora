@@ -8,7 +8,7 @@
 - **12AL5 is the default.** The previous law stays as a choice, **Digital law**.
 - **No ratio knob:** ratio and knee emerge. A workbench **Sidechain gain**
   sets how steeply it compresses. Its default is matched to the Digital law's
-  4:1 near the default threshold.
+  4:1 near a threshold of −18 dB.
 - **Release Mod becomes a real dual time constant,** not the digital speed-up
   toward 20 ms.
 - **FB/FF now defaults to FB,** and the blend is kept (decided after the

@@ -67,7 +67,8 @@ void SwitchableSignalPath::freeRetired() noexcept
 }
 
 float SwitchableSignalPath::process (juce::AudioBuffer<float>& buffer, int channels,
-    const CompressorParameters::Values& compressorValues, const BaParameters::Values& values, LevelMeterPeaks* meters) noexcept
+    const CompressorParameters::Values& compressorValues, const BaParameters::Values& values, LevelMeterPeaks* meters,
+    LevelHistory* history) noexcept
 {
     const auto samplesFor = [this] (double seconds) { return juce::roundToInt (seconds * audioRate); };
     if (stopped.exchange (false, std::memory_order_acquire))
@@ -84,7 +85,7 @@ float SwitchableSignalPath::process (juce::AudioBuffer<float>& buffer, int chann
     heard = true;
     if (stage == Stage::running)
     {
-        const auto peakDb = active->path.process (buffer, channels, compressorValues, values, meters);
+        const auto peakDb = active->path.process (buffer, channels, compressorValues, values, meters, history);
         channelPeaks = { active->path.getChannelReductionDb (0), active->path.getChannelReductionDb (1) };
         return peakDb;
     }
@@ -98,7 +99,7 @@ float SwitchableSignalPath::process (juce::AudioBuffer<float>& buffer, int chann
         for (int ch = 0; ch < channels; ++ch)
             pointers[static_cast<std::size_t> (ch)] = buffer.getWritePointer (ch, start);
         juce::AudioBuffer<float> part (pointers.data(), channels, count); // Non-owning: no allocation.
-        peakDb = juce::jmax (peakDb, active->path.process (part, channels, compressorValues, values, meters));
+        peakDb = juce::jmax (peakDb, active->path.process (part, channels, compressorValues, values, meters, history));
         for (int ch = 0; ch < 2; ++ch)
             channelPeaks[static_cast<std::size_t> (ch)] = juce::jmax (channelPeaks[static_cast<std::size_t> (ch)], active->path.getChannelReductionDb (ch));
         start += count;

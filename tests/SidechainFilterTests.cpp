@@ -1,3 +1,4 @@
+#include "helpers/FullDrive.h"
 #include <PluginProcessor.h>
 #include <dsp/SidechainFilter.h>
 #include "data/UnfilteredAudioReference.h"
@@ -188,6 +189,7 @@ TEST_CASE ("SC Filter choice changes detection and never filters the output dire
     const auto render = [] (int mode)
     {
         PluginProcessor processor;
+        setFullDriveAndThreshold (processor);
         for (auto* parameter : processor.getParameters())
             if (auto* choice = dynamic_cast<juce::AudioParameterChoice*> (parameter))
                 if (choice->paramID == "scFilter")

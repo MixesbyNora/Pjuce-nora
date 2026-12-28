@@ -9,7 +9,7 @@
   voicing, it turned "spiky" and didn't react the way analog should. The
   drive points were Digital IN, Makeup, and both Amounts at 100% with IN +2.
 - The agreed plan: diagnose each stage, finish the missing physics, then add
-  **Headroom** with **0 dBu = −14 dBFS** as its default.
+  **Headroom** with **0 dBu = −14 dBFS** as its default (−18 dBFS since 2026-12-27).
 
 ## Diagnosis
 
@@ -178,14 +178,20 @@ default**, to judge by ear.
 
 ## Headroom
 
-`headroom`: 6–30 dB, default **14**, version hint 11.
+`headroom`: 6–30 dB, default **18** (owner, 2026-12-27; 14 before), version hint 11.
 - H dB means 0 dBu = −H dBFS (0 dBFS = +H dBu).
 - **Which stages:** the input iron, the gain tube's grid level, the 5751, and
   the output stage (tube and iron). Not the compressor law or Calibration.
 - **How:** every stage was calibrated at 18 dB, so each gets 18 − H dB of
   extra drive and is level-compensated.
-- **The default drives everything 4 dB softer than before.** The level stays
-  within 0.02 dB from 8 to 26 dB of Headroom, while distortion falls steadily.
+- **More is cleaner.** The default adds no drive to the calibration; the earlier 14
+  drove everything 4 dB harder. The VU meters' IN and OUT read against it: 0 VU is
+  +4 dBu, −14 dBFS at the default.
+- **Sessions saved before the change open as they did,** at 14 where they have no value:
+  their state has no `defaultsVersion`. The same goes for both drives at 50% and
+  Threshold at −18 dB (0 dB, the dial's 0, since the same day).
+- **Level:** it stays within 0.02 dB from 8 to 26 dB of Headroom, while distortion
+  falls steadily.
 - **Automation** (2026-10-24): Headroom ramps over 20 ms everywhere, like
   Makeup.
   - **Before:** it reached the gain tube and the 5751 through the gain

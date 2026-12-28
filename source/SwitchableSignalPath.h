@@ -26,7 +26,8 @@ public:
 
     // Audio thread.
     float process (juce::AudioBuffer<float>& buffer, int channels,
-        const CompressorParameters::Values&, const BaParameters::Values&, LevelMeterPeaks* meters = nullptr) noexcept;
+        const CompressorParameters::Values&, const BaParameters::Values&, LevelMeterPeaks* meters = nullptr,
+        LevelHistory* history = nullptr) noexcept;
     float getChannelReductionDb (int channel) const noexcept { return channelPeaks[static_cast<std::size_t> (channel)]; }
     // The path in use; a change under way counts once it has swapped.
     int getOversamplingFactor() const noexcept { return active->path.getOversamplingFactor(); }

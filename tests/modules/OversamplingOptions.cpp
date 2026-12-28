@@ -1,3 +1,4 @@
+#include "../helpers/FullDrive.h"
 #include "ShuntAnalysis.h"
 #include <dsp/VtbTransformerCore.h>
 #include <PluginProcessor.h>
@@ -404,6 +405,7 @@ void liveReport (const juce::File& root)
             reference.render (twoTone, static_cast<int> (sineSize), static_cast<int> (sampleRate)), sampleRate);
         // Whole plugin at nominal Amount, threshold -24 dB.
         PluginProcessor processor;
+        setFullDrive (processor);
         for (auto* p : processor.getParameters())
             if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (p))
             {

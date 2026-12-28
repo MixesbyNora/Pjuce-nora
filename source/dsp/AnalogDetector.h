@@ -48,7 +48,7 @@ public:
     std::array<double, 2> process (const double* sidechain, int channels, std::array<double, 2> calibrationGain) noexcept;
     double controlVolts (int channel = 0) const noexcept { return networks[static_cast<std::size_t> (channel)].fast + networks[static_cast<std::size_t> (channel)].slow; }
     // Sidechain volts per full-scale unit at 0 dB sidechain gain: matched so the
-    // 5670's static curve follows the Digital law's 4:1 near the default threshold
+    // 5670's static curve follows the Digital law's 4:1 near a threshold of -18 dB
     // (owner decision; task detector-match, docs/Detector.md).
     static constexpr double sidechainVolts = 40.0;
     static constexpr double timingFarads = 1.0e-6;

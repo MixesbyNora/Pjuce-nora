@@ -66,6 +66,31 @@ public:
     int getOversampling() const { return OversamplingChoice::bounded (static_cast<int> (getPanelSetting ("oversampling", 0))); }
     void setOversampling (int choice);
 
+    // The Compression Visualizer's last 30 seconds.
+    const LevelHistory& getLevelHistory() const noexcept { return levelHistory; }
+
+    // Where a channel starts to compress, on the visualizer's input scale: Threshold, less
+    // what Input Level and Calibration add on the way to the detector (dBFS). The workbench's
+    // Sidechain gain moves the diodes' bias along with the signal, so it isn't in it.
+    float getThresholdAtInput (int channel) const noexcept;
+
+    // The USER sidechain EQ's link, from the panel: `shown` is the channel on screen.
+    // Linked, channel 1's EQ serves both, so linking first gives it the one on screen,
+    // and unlinking leaves both channels with it. Message thread.
+    void setSidechainEqLinked (bool linked, int shown);
+    // A channel's Filter position: the seven fixed ones, then USER.
+    int getSidechainFilter (int channel) const noexcept;
+    void setSidechainFilter (int channel, int position);
+    // Held around a drag of the Filter knob, as one gesture for the host.
+    void holdSidechainFilter (int channel, bool held);
+    // One of the host parameters, by its ID.
+    juce::RangedAudioParameter& getRangedParameter (const juce::String& id) const;
+    // A channel's own EQ settings. Linked, channel 1's serve both.
+    SidechainEq::Settings readSidechainEq (std::size_t channel) const noexcept;
+    bool isSidechainEqLinked() const noexcept { return scEqLink->load (std::memory_order_relaxed) >= 0.5f; }
+    // The rate the detector's filters run at.
+    double getDetectorRate() const noexcept;
+
     // Front panel positions that have no parameter yet (DC Threshold,
     // the meter views), saved with the session. Message thread only.
     juce::var getPanelSetting (const juce::Identifier& name, const juce::var& fallback) const;
@@ -140,12 +165,18 @@ private:
     const std::atomic<float>* compMix = nullptr;
     const std::atomic<float>* tubeDrive = nullptr;
     const std::atomic<float>* xfrmDrive = nullptr;
+    std::array<const std::atomic<float>*, 2> scUser {};
+    const std::atomic<float>* scEqLink = nullptr;
+    std::array<std::array<std::array<const std::atomic<float>*, SidechainEq::fieldIds.size()>, SidechainEq::bandCount>, 2> scEq {};
+    std::array<bool, 2> filterHeld {};
+    void copySidechainEq (std::size_t from, std::size_t to);
     SwitchableSignalPath signalPath;
     std::unique_ptr<GainLinkController> gainLink;
     std::unique_ptr<ControlLinkController> controlLink;
     std::atomic<float> currentGainReductionDb { 0.0f };
     std::array<std::atomic<float>, 2> channelGainReductionDb {};
     LevelMeterPeaks levelPeaks;
+    LevelHistory levelHistory;
     TransformerVoicingState transformerVoicing, inputTransformerVoicing;
     TubeVoicingState tubeVoicing;
     GainTubeVoicingState gainTubeVoicing;

@@ -6,6 +6,7 @@
 #include "VtbOutputTransformer.h"
 #include "AirStage.h"
 #include "../OversamplingChoice.h"
+#include "../LevelHistory.h"
 #include "../PeakAccumulator.h"
 
 class BaSignalPath
@@ -29,7 +30,7 @@ public:
     }
     float process (juce::AudioBuffer<float>& buffer, int channels,
         const CompressorParameters::Values& compressorValues, const BaParameters::Values& values,
-        LevelMeterPeaks* meters = nullptr) noexcept;
+        LevelMeterPeaks* meters = nullptr, LevelHistory* history = nullptr) noexcept;
     int getLatencySamples() const noexcept { return latency; }
     // Each channel's largest gain reduction in the last block (0 when bypassed):
     // Left/Right, or Mid/Side in the M/S modes.
@@ -40,6 +41,8 @@ public:
     const VtbTransformerCore& getOutputTransformer() const noexcept { return outputTransformer; }
 
 private:
+    // Each channel's peak, or Mid's and Side's as the M/S modes make them.
+    static std::array<float, 2> channelLevels (const std::array<float*, 2>& audio, int channels, int samples, bool midSide) noexcept;
     static float crossfade (float dry, float wet, float amount) noexcept;
     static VtbTransformerCore::Tube outputStage (const BaParameters::Values&) noexcept;
     static bool outputEngaged (const BaParameters::Values&) noexcept;
@@ -65,7 +68,7 @@ private:
     juce::SmoothedValue<float> outputActive, inputActive;
     // The M/S matrix around the analog region (docs/ChannelMode.md): 0 is L/R, 1 is
     // M/S; in between a rotation, so a mode change crossfades and stays invertible.
-    std::array<float, 2> channelPeaks {};
+    std::array<float, 2> channelPeaks {}, sidechainPeaks {};
     juce::SmoothedValue<double> midSide;
     // Each input sample's matrix angle, so the decoder uses the angle its (delayed)
     // audio was encoded with: exact even during a mode change.

@@ -2,7 +2,7 @@
 
 #include "DbGainEnvelope.h"
 #include "SoftKneeGainComputer.h"
-#include "SidechainFilter.h"
+#include "SidechainEqFilter.h"
 #include "GainTube.h"
 #include "AmpTube.h"
 #include "AnalogDetector.h"
@@ -59,6 +59,9 @@ public:
     float getGainReductionDb (int channel) const noexcept { return applied[static_cast<std::size_t> (channel)]; }
     // Each channel's largest reduction in the last processed block (its meter).
     float getBlockPeakDb (int channel) const noexcept { return blockPeaks[static_cast<std::size_t> (channel)]; }
+    // The highest level each detector heard over the last block, after the sidechain filter
+    // and as it would be without Input Level: on the same scale as the unit's input.
+    float getBlockSidechainPeak (int channel) const noexcept { return sidechainPeaks[static_cast<std::size_t> (channel)]; }
 
 private:
     struct Element
@@ -93,13 +96,16 @@ private:
     bool analog = false;
     // `reduction` is what each detector asks for, `applied` what reaches the audio:
     // the same unless that channel's compression is off (engaged 0) or fading.
-    std::array<float, 2> reduction {}, applied {}, blockPeaks {};
+    std::array<float, 2> reduction {}, applied {}, blockPeaks {}, sidechainPeaks {};
     std::array<juce::SmoothedValue<float>, 2> engaged;
     juce::SmoothedValue<float> compMix;
     std::array<double, 2> analogGain { 1.0, 1.0 };
     std::array<double, 2> calibrationGain { 1.0, 1.0 };
     std::array<std::uint32_t, 2> calibrationBits {}; // Each cached gain's Calibration (0 dB).
     std::array<SidechainFilter, 2> sidechainFilters;
+    // The USER sidechain EQ, in place of the fixed filter while that is chosen.
+    std::array<SidechainEqFilter, 2> sidechainEqs;
+    std::array<bool, 2> userEq {};
     std::array<juce::SmoothedValue<float>, 2> inputDb, makeupDb, feedbackAmount;
     juce::SmoothedValue<double> headroomDriveDb, ampDriveDb;
 };

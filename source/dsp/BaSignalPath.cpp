@@ -117,7 +117,11 @@ float BaSignalPath::processAnalog (juce::AudioBuffer<float>& wet, int channels) 
         juce::AudioBuffer<float> view (compressorBlock.getArrayOfWritePointers(), channels, 0, highCount);
         peakDb = juce::jmax (peakDb, compressor.process (view, channels));
         for (int ch = 0; ch < 2; ++ch)
-            channelPeaks[static_cast<std::size_t> (ch)] = juce::jmax (channelPeaks[static_cast<std::size_t> (ch)], compressor.getBlockPeakDb (ch));
+        {
+            const auto i = static_cast<std::size_t> (ch);
+            channelPeaks[i] = juce::jmax (channelPeaks[i], compressor.getBlockPeakDb (ch));
+            sidechainPeaks[i] = juce::jmax (sidechainPeaks[i], compressor.getBlockSidechainPeak (ch));
+        }
         // AIR: after the 5751 (inside the compressor's element), before the output stage.
         air.process (view, channels);
         for (int n = 0; n < highCount; ++n)
@@ -239,9 +243,24 @@ float BaSignalPath::crossfade (float dryValue, float wet, float amount) noexcept
     return dryValue * (1.0f - amount) + wet * amount;
 }
 
+std::array<float, 2> BaSignalPath::channelLevels (const std::array<float*, 2>& audio, int channels, int samples, bool midSide) noexcept
+{
+    if (channels < 2)
+        return { PeakAccumulator::findPeak (audio[0], samples), PeakAccumulator::findPeak (audio[0], samples) };
+    if (! midSide)
+        return { PeakAccumulator::findPeak (audio[0], samples), PeakAccumulator::findPeak (audio[1], samples) };
+    std::array<float, 2> peaks {};
+    for (int n = 0; n < samples; ++n)
+    {
+        peaks[0] = std::max (peaks[0], std::abs (audio[0][n] + audio[1][n]) * 0.5f);
+        peaks[1] = std::max (peaks[1], std::abs (audio[1][n] - audio[0][n]) * 0.5f);
+    }
+    return peaks;
+}
+
 float BaSignalPath::process (juce::AudioBuffer<float>& buffer, int channels,
     const CompressorParameters::Values& compressorValues, const BaParameters::Values& values,
-    LevelMeterPeaks* meters) noexcept
+    LevelMeterPeaks* meters, LevelHistory* history) noexcept
 {
     compressor.setParameters (compressorValues);
     midSide.setTargetValue (CompressorParameters::isMidSide (compressorValues.channelMode) ? 1.0 : 0.0);
@@ -268,8 +287,14 @@ float BaSignalPath::process (juce::AudioBuffer<float>& buffer, int channels,
         monitor[i].setTargetValue (static_cast<int> (i) == values.monitor ? 1.0f : 0.0f);
 
     auto peakDb = 0.0f;
-    channelPeaks = {};
+    channelPeaks = sidechainPeaks = {};
     std::array<float, 2> inputPeaks {}, outputPeaks {};
+    LevelHistory::Moment moment;
+    const auto asMidSide = CompressorParameters::isMidSide (compressorValues.channelMode);
+    const auto raise = [] (std::array<float, 2>& highest, const std::array<float, 2>& now)
+    {
+        for (std::size_t ch = 0; ch < 2; ++ch) highest[ch] = juce::jmax (highest[ch], now[ch]);
+    };
     for (int start = 0; start < buffer.getNumSamples(); start += chunkCapacity)
     {
         const auto samples = juce::jmin (chunkCapacity, buffer.getNumSamples() - start);
@@ -292,6 +317,7 @@ float BaSignalPath::process (juce::AudioBuffer<float>& buffer, int channels,
             for (int channel = 0; channel < channels; ++channel)
                 inputPeaks[static_cast<std::size_t> (channel)] = juce::jmax (inputPeaks[static_cast<std::size_t> (channel)],
                     PeakAccumulator::findPeak (pointers[static_cast<std::size_t> (channel)], samples));
+        if (history != nullptr) raise (moment.input, channelLevels (pointers, channels, samples, asMidSide));
         peakDb = juce::jmax (peakDb, processAnalog (wet, channels));
         for (int sample = 0; sample < samples; ++sample)
         {
@@ -332,6 +358,7 @@ float BaSignalPath::process (juce::AudioBuffer<float>& buffer, int channels,
             for (int channel = 0; channel < channels; ++channel)
                 outputPeaks[static_cast<std::size_t> (channel)] = juce::jmax (outputPeaks[static_cast<std::size_t> (channel)],
                     PeakAccumulator::findPeak (pointers[static_cast<std::size_t> (channel)], samples));
+        if (history != nullptr) raise (moment.output, channelLevels (pointers, channels, samples, asMidSide));
     }
     if (meters != nullptr)
     {
@@ -341,5 +368,11 @@ float BaSignalPath::process (juce::AudioBuffer<float>& buffer, int channels,
         PeakAccumulator::publish (meters->outR, outputPeaks[channels > 1 ? 1u : 0u]);
     }
     if (values.bypassed) channelPeaks = {};
+    if (history != nullptr)
+    {
+        moment.reductionDb = channelPeaks;
+        moment.sidechain = sidechainPeaks;
+        history->add (buffer.getNumSamples(), moment);
+    }
     return values.bypassed ? 0.0f : peakDb;
 }

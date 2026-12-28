@@ -223,12 +223,15 @@ juce::Image Library::image (const Part& p, int number, int density)
    #endif
     const auto bytes = static_cast<std::size_t> (image.getWidth()) * static_cast<std::size_t> (image.getHeight()) * 4 * copies;
     cache.push_front ({ &p, frame->number, density, image, bytes });
+    // The panels' own pictures are needed by every paint: they stay, and don't take room
+    // from the moving ones.
+    const auto stays = [] (const Part& kept) { return kept.id == "base" || kept.id.startsWith ("fold_"); };
+    if (stays (p)) return image;
     cacheBytes += bytes;
-    // The panel picture is needed by every paint, so it stays.
     for (auto old = std::prev (cache.end()); cacheBytes > cacheLimitBytes && old != cache.begin();)
     {
         const auto next = std::prev (old);
-        if (old->part->id != "base")
+        if (! stays (*old->part))
         {
             cacheBytes -= old->bytes;
             cache.erase (old);
@@ -270,8 +273,9 @@ void Library::drawText (juce::Graphics& g, const Op& op, juce::Colour c) const
     for (const auto& line : lines)
     {
         constexpr auto width = 400.0f;
-        const juce::Rectangle<float> box { op.rightAligned ? op.position.x - width : op.position.x - width * 0.5f, top, width, f.getHeight() };
-        g.drawText (line, box, op.rightAligned ? juce::Justification::centredRight : juce::Justification::centred, false);
+        const auto left = op.position.x - (op.rightAligned ? width : op.leftAligned ? 0.0f : width * 0.5f);
+        g.drawText (line, juce::Rectangle<float> { left, top, width, f.getHeight() },
+            op.rightAligned ? juce::Justification::centredRight : op.leftAligned ? juce::Justification::centredLeft : juce::Justification::centred, false);
         top += pitch;
     }
 }

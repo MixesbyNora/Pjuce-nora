@@ -7,8 +7,8 @@
 // The control link (owner decision 2026-10-24, docs/ChannelMode.md): with Control
 // Link on, moving one channel's compressor control moves the other channel's by
 // the same amount, so an offset between them is kept (clamped at the ends). SC
-// Filter, a choice, is copied. Parameter callbacks only record deltas in lock-free
-// atomics; a message-thread timer moves the partners with host gestures, as the
+// Filter, a choice, is copied together with its USER switch. Parameter callbacks only
+// record deltas in lock-free atomics; a message-thread timer moves the partners with host gestures, as the
 // IN/OUT link does. The audio thread does not wait for it: while linked it takes
 // channel 2 as channel 1 plus the kept offset (offset()), so linking is immediate
 // and deterministic, also offline. The offset is captured when the link is turned
@@ -20,7 +20,7 @@ public:
     ~ControlLinkController() override;
     void beginStateRestore() noexcept;
     void endStateRestore() noexcept;
-    // Channel 2 minus channel 1 for a pair (0 for the SC Filter choice).
+    // Channel 2 minus channel 1 for a pair (0 for the choices).
     float offset (std::size_t pair) const noexcept { return offsets[pair].load (std::memory_order_relaxed); }
     // The offsets are saved with the session, so a reload links exactly as before
     // even if channel 2's displayed values had not caught up.
@@ -32,7 +32,7 @@ private:
     void parameterChanged (const juce::String& id, float value) override;
     void timerCallback() override;
     void captureOffsets() noexcept;
-    bool isChoice (std::size_t pair) const noexcept { return pair == 5; } // scFilter
+    bool isChoice (std::size_t pair) const noexcept { return pair == 5 || pair == 8; } // scFilter, scUser
 
     juce::AudioProcessorValueTreeState& parameters;
     std::array<std::array<juce::RangedAudioParameter*, pairs>, 2> controls {};

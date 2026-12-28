@@ -1,3 +1,4 @@
+#include "../helpers/FullDrive.h"
 #include "ShuntAnalysis.h"
 #include <PluginProcessor.h>
 #include <juce_audio_formats/juce_audio_formats.h>
@@ -866,6 +867,7 @@ void chainCpuReport (const juce::File& root, bool tubeColumn = false)
         {
             if (tubeIn && ! tubeColumn) continue;
             PluginProcessor processor;
+            setFullDrive (processor);
             for (const auto& [id, value] : { std::pair { "xfrmAmount", amount }, std::pair { "threshold", -24.0f }, std::pair { "outputTubeOut", tubeIn ? 0.0f : 1.0f } })
             {
                 for (auto* p : processor.getParameters())

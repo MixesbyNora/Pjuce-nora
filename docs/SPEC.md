@@ -179,11 +179,9 @@ and up to three stages, with no allocation or locking during processing.
 The existing generic parameter controls and gain-reduction meter remain in use.
 Program-dependent release, the gain computer, and audio gain staging are unchanged.
 
-The future [USER sidechain EQ](ProjectLumiereVision.md#user-sidechain-eq) is
-documented in the product vision: an additional USER choice opens a bottom EQ
-graph with one HP band, one LP band and six peak/shelf bands. It retains all
-existing choices, including the fixed Custom preset. USER and its editor are
-not implemented; the current seven-choice parameter and DSP remain unchanged.
+The knobs' eighth position is the [USER sidechain EQ](SidechainEq.md): one HP band, one LP band
+and six peak/shelf bands per channel. It is a separate switch (`scUser`, `scUser2`) over this
+choice, so the seven keep their place in recorded automation.
 
 ## BA bar
 

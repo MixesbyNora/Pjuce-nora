@@ -69,16 +69,17 @@ for folder in sorted(p for p in RAW.iterdir() if (p / "crop.json").exists() and 
     half = info["rect"][2] / 2
     x, y, w, h = info["rect"]
     part = {"file": name + ".frames", "rect": [x, y, w, h - below_window(name)]}
-    is_dial = len(frames) > 24 or name.startswith(("scFilter", "channelMode"))
+    is_dial = len(frames) > 24 or name.startswith(("scFilter", "channelMode", "eqFreq", "eqGain", "eqQ"))
     if is_dial:
         # The pop-up's plate has no knob in it, so there the shadow fades out before the words.
-        part["circle"], part["feather"] = half, 10 if name == "plate_knob" else 4 if half in (46, 62) else 2
-        print(f"{name}: {len(frames)} frames, turning reaches {reach(folder, frames)} of {half - part['feather']}")
+        part["circle"], part["feather"] = half, 10 if name == "plate_knob" else 4 if half in (46, 62) else 3 if half == 28 else 2
+        if len(frames) > 1:
+            print(f"{name}: {len(frames)} frames, turning reaches {reach(folder, frames)} of {half - part['feather']}")
     elif name in LEDS:
         part["circle"], part["feather"] = 12, 5
     elif name.startswith("plate_"):
         part["corner"] = 6
-    elif not name.startswith((KEYS, "base", "bars")):
+    elif not name.startswith((KEYS, "base", "bars", "fold_")):
         part["feather"] = 5 if name.startswith(("tube", "vu")) else 1 if name.startswith("lit_channel") else 3
     jpeg = is_dial or name.startswith(("tube", "vu"))
     blobs = [encode(crop(folder, f), jpeg) for f in frames]

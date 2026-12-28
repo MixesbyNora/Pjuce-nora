@@ -46,17 +46,23 @@ inline constexpr BoolSpecification ampTubeOut { "ampTubeOut", "Amp Tube", false 
 // Headroom (owner decision, 2026-10-24; docs/Overdrive.md): the analog reference
 // for every saturating stage, both irons and all three tubes, but not the
 // compressor law or Calibration. H dB means 0 dBu = -H dBFS (0 dBFS = +H dBu).
-// The stages were calibrated at 18 dB; the default 14 drives them all 4 dB softer.
-inline constexpr FloatSpecification headroom { "headroom", "Headroom", "dB", 6.0f, 30.0f, 0.1f, 14.0f };
+// More is cleaner. The stages were calibrated at 18 dB, the default since 2026-12-27
+// (owner; 14 before, which drove them all 4 dB harder).
+inline constexpr FloatSpecification headroom { "headroom", "Headroom", "dB", 6.0f, 30.0f, 0.1f, 18.0f };
 // AIR (owner decisions 2026-10-25, docs/Air.md): how much of the 6BA6 bloom stage is
 // mixed in after the 5751; 0 % leaves the audio untouched. Version hint 13.
 inline constexpr FloatSpecification air { "air", "AIR", "%", 0.0f, 100.0f, 0.1f, 0.0f };
 // Tube Drive and Xfrm Drive (owner decision 2026-12-26, docs/TubeStage.md): how hard
 // the 5751 and 12BH7 (never the gain tubes), and both irons, are driven, with the
 // level compensated. 50 % is the calibrated drive, exactly the sound without the
-// knobs; the ends are driveRangeDb below and above it. Version hint 16.
-inline constexpr FloatSpecification tubeDrive { "tubeDrive", "Tube Drive", "%", 0.0f, 100.0f, 0.1f, 50.0f };
-inline constexpr FloatSpecification xfrmDrive { "xfrmDrive", "Xfrm Drive", "%", 0.0f, 100.0f, 0.1f, 50.0f };
+// knobs; the ends are driveRangeDb below and above it. They start at 0 %, the cleanest
+// (owner, 2026-12-27; 50 % before). Version hint 16.
+inline constexpr FloatSpecification tubeDrive { "tubeDrive", "Tube Drive", "%", 0.0f, 100.0f, 0.1f, 0.0f };
+inline constexpr FloatSpecification xfrmDrive { "xfrmDrive", "Xfrm Drive", "%", 0.0f, 100.0f, 0.1f, 0.0f };
+// Marks a session saved since Threshold, Headroom and the drives got new defaults
+// (2026-12-27); without it, what it has no value for takes the earlier ones.
+inline constexpr const char* defaultsVersionId = "defaultsVersion";
+inline constexpr int defaultsVersion = 2;
 inline constexpr double driveRangeDb = 18.0;
 inline double stageDriveDb (float percent) noexcept { return (static_cast<double> (percent) - 50.0) / 50.0 * driveRangeDb; }
 inline constexpr double calibratedHeadroomDb = 18.0;

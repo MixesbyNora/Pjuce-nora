@@ -4,7 +4,7 @@
 
 namespace SidechainFilterSettings
 {
-enum class Type { bypass, highPass, bandPass, lowShelf, highShelf, peak };
+enum class Type { bypass, highPass, lowPass, bandPass, lowShelf, highShelf, peak };
 inline constexpr std::size_t maxStages = 3;
 inline constexpr int defaultMode = 0;
 

@@ -1,3 +1,4 @@
+#include "helpers/FullDrive.h"
 #include <PluginProcessor.h>
 #include <TransformerVoicingPanel.h>
 #include <dsp/VtbOutputTransformer.h>
@@ -244,12 +245,12 @@ TEST_CASE ("Output Tube and Tube Amount are appended and the tube workbench roun
     CHECK (tube->getName (32) == "Output Tube");
     CHECK (parameter (processor, "outputTubeOut")->getText (0.0f, 32) == "In");
     CHECK_FALSE (tube->get());
-    CHECK (processor.getParameters().indexOf (tube) == processor.getParameters().size() - 24);
+    CHECK (processor.getParameters().indexOf (tube) == processor.getParameters().size() - 99);
     CHECK (tube->getVersionHint() == 6);
     auto* amount = parameter (processor, "tubeAmount");
     REQUIRE (amount != nullptr);
     CHECK (amount->getName (32) == "Tube Amount");
-    CHECK (processor.getParameters().indexOf (amount) == processor.getParameters().size() - 23);
+    CHECK (processor.getParameters().indexOf (amount) == processor.getParameters().size() - 98);
     CHECK (amount->getVersionHint() == 7);
     // Both Amounts default to the calibrated 0 dB drive (57.1% on the 0.1 grid).
     for (const auto* id : { "tubeAmount", "xfrmAmount" })
@@ -303,6 +304,7 @@ TEST_CASE ("Output tube workbench is a third stage with one slider per control",
 TEST_CASE ("Toggling Output Tube and Output XFRM in the plugin ramps without a step", "[tube][smoothing][processor]")
 {
     PluginProcessor processor;
+    setFullDrive (processor);
     set (processor, "threshold", 0.0f);
     set (processor, "xfrmAmount", 57.1f);
     processor.prepareToPlay (48000.0, 256);
@@ -378,6 +380,7 @@ TEST_CASE ("Tube Amount sweeps in the plugin ramp without a step", "[tube][amoun
     const auto grid = GENERATE (0.0f, 2.0f);
     CAPTURE (grid);
     PluginProcessor processor;
+    setFullDrive (processor);
     set (processor, "threshold", 0.0f);
     TubeVoicing::Values voicing;
     voicing[TubeVoicing::outputGrid] = grid;

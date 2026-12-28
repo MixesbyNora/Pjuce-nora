@@ -1,3 +1,4 @@
+#include "helpers/FullDrive.h"
 #include <PluginProcessor.h>
 #include <dsp/VtbOutputTransformer.h>
 #include <catch2/catch_approx.hpp>
@@ -288,6 +289,7 @@ TEST_CASE ("Transformer and processor remain finite through loud DC noise block 
                 VtbOutputTransformer stage;
                 stage.prepare (sampleRate, 100.0f, false);
                 PluginProcessor processor;
+                setFullDriveAndThreshold (processor);
                 if (channels == 1)
                 {
                     auto layout = processor.getBusesLayout();

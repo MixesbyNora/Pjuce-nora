@@ -134,6 +134,11 @@ documentation update.
 
 ## USER sidechain EQ
 
+**Built (2026-12-27):** see [SidechainEq.md](SidechainEq.md) and
+[the panel](ui/Fold-Out-Panels.md). What follows is the original requirement. Two things
+differ by later decision: choosing USER does not open the panel, and automation is kept by
+making USER a switch of its own.
+
 Keep all seven existing sidechain choices and their current preset behavior:
 **Off**, **HP 80 Hz**, **HP 120 Hz**, **Tilt Wide**, **Tilt Focused**,
 **Band 730 Hz** and **Custom**. Add a separate future choice named **USER**.
@@ -219,8 +224,6 @@ meters and development panels remain the current implementation.
   preserve the user's choices? Which non-component controls appear in each view?
 - How does the analog component view interact with Easy/Expert mode, and what
   artwork, selection gestures and view transitions make it clear and enjoyable?
-- What are the USER EQ band's ranges/defaults, cut slopes and enable behavior,
-  and how does its bottom panel coexist with the meters and other views?
 - How will future model choices preserve automation, saved projects, CPU budgets
   and latency consistency?
 

@@ -178,6 +178,9 @@ TEST_CASE ("Level taps never alter the pre-meter signal path output", "[meters][
         BaSignalPath reference, metered;
         CompressorParameters::Values settings;
         BaParameters::Values values;
+        settings.thresholdDb = -18.0f; // Compressing and saturating, not the clean defaults.
+        values.headroomDb = 14.0f;
+        values.tubeDrivePercent = values.transformerDrivePercent = 50.0f;
         reference.prepare (48000.0, 17, settings, values);
         metered.prepare (48000.0, 17, settings, values);
         LevelMeterPeaks peaks;

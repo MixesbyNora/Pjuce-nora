@@ -122,7 +122,7 @@ void dispatchLink()
 TEST_CASE ("BA parameter types ranges defaults skew text and host bypass are exposed", "[ba][parameters]")
 {
     PluginProcessor processor;
-    REQUIRE (processor.getParameters().size() == 41);
+    REQUIRE (processor.getParameters().size() == 116);
     CHECK (processor.getBypassParameter() == parameter (processor, "bypass"));
     CHECK (dynamic_cast<juce::AudioParameterBool*> (parameter (processor, "bypass")) != nullptr);
     CHECK (dynamic_cast<juce::AudioParameterBool*> (parameter (processor, "ioLink")) != nullptr);
@@ -561,6 +561,8 @@ TEST_CASE ("BA parameter extremes remain finite for mono stereo sample rates and
                 BaSignalPath path;
                 auto settings = neutral();
                 BaParameters::Values values;
+                values.headroomDb = 14.0f; // Every stage driven, not the clean defaults.
+                values.tubeDrivePercent = values.transformerDrivePercent = 50.0f;
                 path.prepare (sampleRate, 64, settings, values);
                 juce::AudioBuffer<float> audio (channels, size);
                 for (int combination = 0; combination < 128; ++combination)
@@ -643,7 +645,7 @@ TEST_CASE ("All other parameter text is correct at minimum default and maximum",
     };
     for (const auto& expected : std::array {
              ExpectedText { "input", { "-12.00 dB", "0.00 dB", "12.00 dB" } },
-             ExpectedText { "threshold", { "-40.00 dB", "-18.00 dB", "0.00 dB" } },
+             ExpectedText { "threshold", { "-40.00 dB", "0.00 dB", "0.00 dB" } },
              ExpectedText { "attack", { "0.2 ms", "5.0 ms", "30.0 ms" } },
              ExpectedText { "release", { "50 ms", "200 ms", "2000 ms" } },
              ExpectedText { "makeup", { "0.00 dB", "0.00 dB", "24.00 dB" } },
