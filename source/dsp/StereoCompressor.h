@@ -50,6 +50,8 @@ public:
         double sidechainGainDb = 0.0;
     };
     void setDetector (Detector) noexcept;
+    // Carry another compressor's present gain reduction on, at any sample rate.
+    void continueFrom (const StereoCompressor& other) noexcept;
 
     // The larger of the two channels' present gain reduction, or one channel's, as
     // applied to the audio (0 while that channel's compression is off).

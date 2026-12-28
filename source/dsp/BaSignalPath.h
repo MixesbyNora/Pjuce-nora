@@ -5,13 +5,28 @@
 #include "MagneticOversampling.h"
 #include "VtbOutputTransformer.h"
 #include "AirStage.h"
+#include "../OversamplingChoice.h"
 #include "../PeakAccumulator.h"
 
 class BaSignalPath
 {
 public:
     void prepare (double sampleRate, int maximumBlockSize,
-        const CompressorParameters::Values& compressorValues, const BaParameters::Values& values);
+        const CompressorParameters::Values& compressorValues, const BaParameters::Values& values,
+        int oversamplingChoice = OversamplingChoice::automatic);
+    // Take over from another path mid-audio (an oversampling change): the detectors'
+    // present gain reduction, AIR's bloom and the workbench's level matching, so they
+    // go on where they were.
+    void continueFrom (const BaSignalPath& other) noexcept
+    {
+        compressor.continueFrom (other.compressor);
+        air.continueFrom (other.air);
+        inputTransformer.continueFrom (other.inputTransformer);
+        outputTransformer.continueFrom (other.outputTransformer);
+        // A stage that is out by now resets on its first sample.
+        inputWasProcessing = other.inputWasProcessing;
+        outputWasProcessing = other.outputWasProcessing;
+    }
     float process (juce::AudioBuffer<float>& buffer, int channels,
         const CompressorParameters::Values& compressorValues, const BaParameters::Values& values,
         LevelMeterPeaks* meters = nullptr) noexcept;
@@ -36,7 +51,7 @@ private:
     static std::array<UnitTolerance::Channel, 2> unitChannels (const BaParameters::Values&) noexcept;
     void setUnit (const BaParameters::Values&) noexcept;
     static AirStage::Settings airSettings (const BaParameters::Values&) noexcept;
-    // Digital IN, then one shared oversampled region (4/2/1): input transformer
+    // Digital IN, then one shared oversampled region (OversamplingChoice): input transformer
     // (VTB9046, Input XFRM) -> Analog Input + compressor -> output stage: 12BH7
     // follower (Output Tube, Tube Amount) and VTB1148 (Output XFRM, Xfrm Amount),
     // solved jointly. Then LF Mono and Digital OUT at the base rate.

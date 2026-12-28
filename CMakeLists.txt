@@ -195,6 +195,9 @@ set(SourceFiles
     source/GainReductionMeter.cpp
     source/PluginEditor.h
     source/PluginEditor.cpp
+    source/OversamplingChoice.h
+    source/SwitchableSignalPath.h
+    source/SwitchableSignalPath.cpp
     source/PluginProcessor.h
     source/PluginProcessor.cpp
     source/dsp/DbGainEnvelope.h

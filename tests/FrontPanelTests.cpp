@@ -352,6 +352,30 @@ TEST_CASE ("Switches and the top bar drive the plugin", "[frontpanel]")
         CHECK (get (processor, CompressorParameters::controlLinkId) < 0.5f);
     }
 
+    SECTION ("The oversampling menu sets the engine's oversampling")
+    {
+        processor.prepareToPlay (48000.0, 512);
+        PanelArt::Library art;
+        const auto& spec = art.layout()["menu"];
+        REQUIRE (spec["texts"].size() == OversamplingChoice::count);
+        for (int i = 0; i < OversamplingChoice::count; ++i)
+            CHECK (spec["texts"][i]["text"].toString() == OversamplingChoice::names[static_cast<std::size_t> (i)]);
+        auto* menu = panel.findChildWithID ("oversamplingMenu");
+        REQUIRE (menu != nullptr);
+        for (const auto& [row, latency] : { std::pair { 5, 52 }, { 1, 0 }, { 0, 48 } })
+        {
+            CAPTURE (row);
+            click (*panel.findButton ("oversampling"));
+            CHECK (menu->isVisible());
+            const juce::Point<float> at { 60.0f, static_cast<float> (static_cast<double> (spec["row_top"]) + static_cast<double> (spec["row_pitch"]) * (row + 0.5)) };
+            const auto now = juce::Time::getCurrentTime();
+            menu->mouseUp ({ juce::Desktop::getInstance().getMainMouseSource(), at, {}, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, menu, menu, now, at, now, 1, false });
+            CHECK_FALSE (menu->isVisible());
+            CHECK (processor.getOversampling() == row);
+            CHECK (processor.getLatencySamples() == latency);
+        }
+    }
+
     SECTION ("IN opens a popover with its own knob")
     {
         CHECK (panel.openPopover() == nullptr);

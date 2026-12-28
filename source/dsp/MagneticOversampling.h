@@ -15,23 +15,27 @@ inline constexpr std::array downWidths { 0.04, 0.07731219348552776, 0.0716768867
 // Live design (owner decision 2026-10-23, docs/OversamplingOptions.md): relaxed
 // linear-phase half-band FIRs, -100 dB stopband, flat to 20 kHz at every
 // supported rate. Anything that folds back on decimation lands above 20 kHz.
-// Down widths are narrowed slightly so each round trip is a whole base-rate
-// sample, keeping dry, Mix and Delta sample-exact. Factors follow
-// vtb1148OutputFactor: 4x / 2x / 1x.
+// Down widths are narrowed slightly so each stage's round trip is a whole
+// base-rate sample, keeping dry, Mix and Delta sample-exact at every factor.
+// Only the first stage depends on the rate: from 88.2 kHz up it is short, since
+// 20 kHz is far from Nyquist. The later stages (4x, 8x, 16x) pass everything the
+// first lets through, so they are shorter each time (docs/Oversampling.md).
 inline constexpr float relaxedStopbandDb = -100.0f;
-struct RelaxedStage { float upWidth, downWidth; };
+struct RelaxedStage { float upWidth, downWidth; int latency; };
 struct RelaxedDesign
 {
     double rate;
-    int latency;
-    std::array<RelaxedStage, 2> stages; // Unused stages have zero width.
+    RelaxedStage first; // 2x.
 };
 inline constexpr std::array relaxedDesigns {
-    RelaxedDesign { 44100.0, 78, { RelaxedStage { 0.046485260770975034f, 0.046485260770975034f }, RelaxedStage { 0.2f, 0.181f } } },
-    RelaxedDesign { 48000.0, 48, { RelaxedStage { 0.083333333333333315f, 0.083333333333333315f }, RelaxedStage { 0.2f, 0.181f } } },
-    RelaxedDesign { 88200.0, 11, { RelaxedStage { 0.27324263038548752f, 0.27324263038548752f }, RelaxedStage { 0.0f, 0.0f } } },
-    RelaxedDesign { 96000.0, 11, { RelaxedStage { 0.29166666666666663f, 0.29166666666666663f }, RelaxedStage { 0.0f, 0.0f } } },
+    RelaxedDesign { 44100.0, { 0.046485260770975034f, 0.046485260770975034f, 69 } },
+    RelaxedDesign { 48000.0, { 0.083333333333333315f, 0.083333333333333315f, 39 } },
+    RelaxedDesign { 88200.0, { 0.27324263038548752f, 0.27324263038548752f, 11 } },
+    RelaxedDesign { 96000.0, { 0.29166666666666663f, 0.29166666666666663f, 11 } },
+    RelaxedDesign { 176400.0, { 0.27324263038548752f, 0.27324263038548752f, 11 } },
+    RelaxedDesign { 192000.0, { 0.29166666666666663f, 0.29166666666666663f, 11 } },
 };
+inline constexpr std::array laterStages { RelaxedStage { 0.2f, 0.181f, 9 }, RelaxedStage { 0.3f, 0.25f, 3 }, RelaxedStage { 0.35f, 0.42f, 1 } };
 inline const RelaxedDesign* relaxedDesignFor (double sampleRate) noexcept
 {
     for (const auto& design : relaxedDesigns)
@@ -54,8 +58,8 @@ inline void prepareFilters (juce::dsp::Oversampling<double>& filters, int factor
     filters.setUsingIntegerLatency (false);
     filters.initProcessing (capacity);
 }
-// Live filters for a sample rate: the relaxed design at 44.1/48/88.2/96 kHz,
-// the original design at other rates (176.4 kHz and up run at 1x either way).
+// Live filters for a sample rate and any factor up to 16: the relaxed design at
+// the standard rates, the original design at others. 1x has no filters at all.
 inline void prepareLiveFilters (juce::dsp::Oversampling<double>& filters, int factor, double sampleRate)
 {
     const auto* design = relaxedDesignFor (sampleRate);
@@ -65,17 +69,19 @@ inline void prepareLiveFilters (juce::dsp::Oversampling<double>& filters, int fa
         return;
     }
     filters.clearOversamplingStages();
+    auto expected = 0;
     std::size_t index = 0;
     for (int stage = 1; stage < factor; stage *= 2, ++index)
     {
-        const auto& s = design->stages[index];
-        jassert (s.upWidth > 0.0f);
+        const auto& s = index == 0 ? design->first : laterStages[index - 1];
+        expected += s.latency;
         filters.addOversamplingStage (juce::dsp::Oversampling<double>::filterHalfBandFIREquiripple,
             s.upWidth, relaxedStopbandDb, s.downWidth, relaxedStopbandDb);
     }
     filters.setUsingIntegerLatency (false);
     filters.initProcessing (capacity);
-    jassert (juce::roundToInt (filters.getLatencyInSamples()) == design->latency);
+    jassert (std::abs (filters.getLatencyInSamples() - expected) < 1.0e-9);
+    juce::ignoreUnused (expected);
 }
 
 // Exact integer delay, including signed-zero samples; fixed storage, no locks.

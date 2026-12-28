@@ -43,6 +43,13 @@ public:
     // AIR in percent, ramped over 20 ms.
     void setMix (double percent, bool immediately = false) noexcept;
     void reset() noexcept;
+    // Take another stage's present bloom, at any sample rate. `active` comes along, so
+    // that if AIR is off by now the next block returns the stage to rest.
+    void continueFrom (const AirStage& other) noexcept
+    {
+        detector.continueFrom (other.detector);
+        active = other.active;
+    }
     // In place, at the internal rate. AIR at 0 % leaves the block untouched.
     void process (juce::AudioBuffer<float>& block, int channels) noexcept;
     // This channel's warmed transconductance above rest, relative to full bloom

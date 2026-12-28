@@ -1,7 +1,8 @@
 # Lower-latency oversampling, linear phase only
 
 **Status:** adopted. **Relaxed 4× at −100 dB** is live as of 2026-10-23, with
-per-rate widths and re-measured at every rate (see "Live design" below).
+per-rate widths and re-measured at every rate (see "Live design" below). Since
+2026-12-27 it is the menu's AUTO; the other choices are in [Oversampling.md](Oversampling.md).
 
 ## Owner brief (2026-10-23)
 

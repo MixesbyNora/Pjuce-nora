@@ -232,7 +232,8 @@ capacity use non-owning mono/stereo views and are processed in bounded chunks,
 without allocating, locking, or logging in the audio callback. The temporary
 generic editor is enlarged to fit all controls beside the gain-reduction meter.
 
-Oversampling and HR (headroom) remain deferred. Stereo CH MODE, DC Threshold,
+HR (headroom) and the oversampling menu came later (docs/Overdrive.md,
+docs/Oversampling.md). Stereo CH MODE, DC Threshold,
 Release Mod controls, and tube saturation remain out of scope. Input/output meters
 are implemented below.
 
@@ -257,4 +258,5 @@ with ticks at -60, -48, -36, -24, -12, -6, 0, and +6. Bars are green below
 `StereoLevelMeter` accepts only two dB values and settable channel labels,
 defaulting to L/R, independently of any processor. `MeterBallistics` is a pure
 display-state class without JUCE UI dependencies. M/S labels and display are
-deferred until CH MODE is built. HR and a user-selectable oversampling control remain deferred; the magnetic transformer uses the fixed internal rate-aware FIR path described above.
+deferred until CH MODE is built. The oversampling
+menu came later (docs/Oversampling.md).

@@ -79,6 +79,16 @@ void AnalogDetector::reset (int channel, double controlVolts) noexcept
     n.diode = 0;
 }
 
+void AnalogDetector::continueFrom (const AnalogDetector& other) noexcept
+{
+    for (std::size_t ch = 0; ch < networks.size(); ++ch)
+    {
+        networks[ch].fast = other.networks[ch].fast;
+        networks[ch].slow = other.networks[ch].slow;
+        networks[ch].diode = other.networks[ch].diode;
+    }
+}
+
 void AnalogDetector::conduct (Network& n, double sidechain, double& current, double& conductance) noexcept
 {
     current = conductance = 0;

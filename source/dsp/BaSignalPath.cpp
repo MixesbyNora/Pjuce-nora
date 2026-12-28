@@ -1,11 +1,11 @@
 #include "BaSignalPath.h"
 
 void BaSignalPath::prepare (double sampleRate, int maximumBlockSize,
-    const CompressorParameters::Values& compressorValues, const BaParameters::Values& values)
+    const CompressorParameters::Values& compressorValues, const BaParameters::Values& values, int oversamplingChoice)
 {
     chunkCapacity = juce::jmax (1, maximumBlockSize);
     dry.setSize (2, chunkCapacity);
-    factor = ModuleSpike::vtb1148OutputFactor (sampleRate);
+    factor = OversamplingChoice::factorFor (oversamplingChoice, sampleRate);
     MagneticAudio::prepareLiveFilters (filters, factor, sampleRate);
     latency = juce::roundToInt (filters.getLatencyInSamples());
     jassert (latency <= MagneticAudio::maximumLatency && std::abs (filters.getLatencyInSamples() - latency) < 1.0e-10);

@@ -5,7 +5,7 @@
 
 // The analog skin's front panel: the picture of the whole unit, with every control and
 // display laid over its own place in it (PanelArt.h).
-// Controls with no parameter yet (DC Threshold, oversampling, the meter switches'
+// Controls with no parameter yet (DC Threshold, the meter switches'
 // views) keep their position in the session's panel settings until
 // their processing exists.
 class FrontPanel : public juce::Component, private juce::Timer

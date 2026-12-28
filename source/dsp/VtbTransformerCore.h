@@ -50,6 +50,13 @@ public:
     void skip (int internalSamples) noexcept { driveGain.skip (internalSamples); ironDriveGain.skip (internalSamples); tubeDriveGain.skip (internalSamples); }
     // Clears circuit history and level match; voicing and drive targets are kept.
     void reset() noexcept;
+    // Take another core's level match, at any sample rate. The circuits start afresh.
+    void continueFrom (const VtbTransformerCore& other) noexcept
+    {
+        inputPower = other.inputPower;
+        outputPower = other.outputPower;
+        matchGain = other.matchGain;
+    }
     void processFrame (std::array<double, 2>& frame, int channels) noexcept;
 
     bool isVoicingTransitioning() const noexcept { return fading || warmRemaining > 0; }

@@ -96,6 +96,7 @@ class FrontPanel::OversamplingMenu : public juce::Component
 public:
     OversamplingMenu (PanelArt::Library& library, std::function<void (int)> onChoose) : art (library), choose (std::move (onChoose))
     {
+        setComponentID ("oversamplingMenu");
         const auto& spec = art.layout()["menu"];
         const auto at = [&spec] (const char* key, int i) { return static_cast<float> (static_cast<double> (spec[key][i])); };
         setBounds (juce::roundToInt (at ("bounds_logical", 0)), juce::roundToInt (at ("bounds_logical", 1)),
@@ -218,7 +219,7 @@ FrontPanel::FrontPanel (PluginProcessor& processorToUse) : processor (processorT
     addChildComponent (*popover);
     menu = std::make_unique<OversamplingMenu> (*art, [this] (int choice)
     {
-        processor.setPanelSetting ("oversampling", choice);
+        processor.setOversampling (choice);
         menu->setVisible (false);
         updateDisplays();
     });
@@ -344,7 +345,7 @@ void FrontPanel::addTopBar()
     addButton ("oversampling").onClick = [this]
     {
         popover->close();
-        menu->setSelected (static_cast<int> (processor.getPanelSetting ("oversampling", 0)));
+        menu->setSelected (processor.getOversampling());
         menu->setVisible (! menu->isVisible());
         menu->toFront (false);
         updateDisplays();
@@ -508,7 +509,7 @@ void FrontPanel::updateDisplays()
         if (auto* segment = findButton ("monitor" + juce::String (i))) segment->setLit (i == monitor);
     auto* oversampling = findButton ("oversampling");
     oversampling->setLit (menu->isVisible());
-    oversampling->setChoice (juce::jlimit (0, 5, static_cast<int> (processor.getPanelSetting ("oversampling", 0))), 6);
+    oversampling->setChoice (processor.getOversampling(), OversamplingChoice::count);
 }
 
 void FrontPanel::paint (juce::Graphics& g)

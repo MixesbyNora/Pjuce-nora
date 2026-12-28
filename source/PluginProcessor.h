@@ -1,7 +1,7 @@
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>
-#include "dsp/BaSignalPath.h"
+#include "SwitchableSignalPath.h"
 #include "GainLinkController.h"
 #include "ControlLinkController.h"
 #include "TransformerVoicingState.h"
@@ -14,6 +14,7 @@ public:
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override;
+    void reset() override;
 
     bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
 
@@ -59,7 +60,13 @@ public:
     // control link is on (docs/ChannelMode.md). Lock-free.
     CompressorParameters::Values readParameters() const noexcept;
 
-    // Front panel positions that have no parameter yet (DC Threshold, oversampling,
+    // The oversampling menu (OversamplingChoice), saved with the session but not a
+    // host parameter: it changes the latency, which hosts cannot automate. Never
+    // call it on the audio thread; the sound changes over in about 40 ms.
+    int getOversampling() const { return OversamplingChoice::bounded (static_cast<int> (getPanelSetting ("oversampling", 0))); }
+    void setOversampling (int choice);
+
+    // Front panel positions that have no parameter yet (DC Threshold,
     // the meter views), saved with the session. Message thread only.
     juce::var getPanelSetting (const juce::Identifier& name, const juce::var& fallback) const;
     void setPanelSetting (const juce::Identifier& name, const juce::var& value);
@@ -90,6 +97,7 @@ public:
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
     BaParameters::Values readBaParameters() const noexcept;
+    void applyOversampling();
     void processAudio (juce::AudioBuffer<float>&, juce::MidiBuffer&, bool forceBypass);
 
     juce::AudioProcessorValueTreeState parameters;
@@ -132,7 +140,7 @@ private:
     const std::atomic<float>* compMix = nullptr;
     const std::atomic<float>* tubeDrive = nullptr;
     const std::atomic<float>* xfrmDrive = nullptr;
-    BaSignalPath signalPath;
+    SwitchableSignalPath signalPath;
     std::unique_ptr<GainLinkController> gainLink;
     std::unique_ptr<ControlLinkController> controlLink;
     std::atomic<float> currentGainReductionDb { 0.0f };

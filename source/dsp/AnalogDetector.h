@@ -39,6 +39,8 @@ public:
     void setLink (double amount) noexcept;
     void reset (double controlVolts = 0.0) noexcept;
     void reset (int channel, double controlVolts) noexcept;
+    // Take another detector's capacitor voltages: the release goes on where it was.
+    void continueFrom (const AnalogDetector& other) noexcept;
     // One sample: each channel's sidechain signal in full-scale units (filtered and
     // FB/FF-blended), with the sidechain amplifier's extra gain (Calibration).
     // Returns both channels' control voltages (volts below the gain tubes'

@@ -357,8 +357,7 @@ void PluginProcessor::changeProgramName (int index, const juce::String& newName)
 //==============================================================================
 void PluginProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    signalPath.prepare (sampleRate, samplesPerBlock, readParameters(), readBaParameters());
-    setLatencySamples (signalPath.getLatencySamples());
+    setLatencySamples (signalPath.prepare (sampleRate, samplesPerBlock, readParameters(), readBaParameters()));
     currentGainReductionDb.store (0.0f, std::memory_order_relaxed);
     for (auto& reduction : channelGainReductionDb) reduction.store (0.0f, std::memory_order_relaxed);
     levelPeaks.reset();
@@ -368,6 +367,12 @@ void PluginProcessor::releaseResources()
 {
     // When playback stops, you can use this as an opportunity to free up any
     // spare memory, etc.
+}
+
+void PluginProcessor::reset()
+{
+    // Hosts call this as audio stops or jumps. The sound's own state carries on.
+    signalPath.interrupted();
 }
 
 bool PluginProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -490,6 +495,19 @@ void PluginProcessor::setPanelSetting (const juce::Identifier& name, const juce:
     parameters.state.getOrCreateChildWithName ("PANEL_SETTINGS", nullptr).setProperty (name, value, nullptr);
 }
 
+void PluginProcessor::setOversampling (int choice)
+{
+    setPanelSetting ("oversampling", OversamplingChoice::bounded (choice));
+    applyOversampling();
+}
+
+void PluginProcessor::applyOversampling()
+{
+    // Outside the path's own lock: a host may prepare the plugin again from in here.
+    if (const auto latency = signalPath.setOversampling (getOversampling(), readParameters(), readBaParameters()))
+        setLatencySamples (*latency);
+}
+
 void PluginProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = parameters.copyState();
@@ -586,6 +604,7 @@ void PluginProcessor::setStateInformation (const void* data, int sizeInBytes)
             controlLink->endStateRestore();
             controlLink->restoreOffsets (linkOffsets);
             gainLink->endStateRestore();
+            applyOversampling();
         }
     }
 }

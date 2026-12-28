@@ -93,6 +93,19 @@ void StereoCompressor::setDetector (Detector d) noexcept
     }
 }
 
+void StereoCompressor::continueFrom (const StereoCompressor& other) noexcept
+{
+    // The detector in use comes along too: if the settings have changed since, the
+    // next setDetector carries the reduction across as for any switch.
+    analog = other.analog;
+    reduction = other.reduction;
+    applied = other.applied;
+    analogGain = other.analogGain;
+    detector.continueFrom (other.detector);
+    for (std::size_t ch = 0; ch < envelopes.size(); ++ch)
+        envelopes[ch].setGainReductionDb (other.envelopes[ch].getGainReductionDb());
+}
+
 void StereoCompressor::Element::configure (GainElement element, double sampleRate) noexcept
 {
     settings = element;
