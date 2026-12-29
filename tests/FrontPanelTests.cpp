@@ -516,6 +516,23 @@ TEST_CASE ("The displays follow gain reduction, levels and the channel mode", "[
     panel.updateDisplays();
     CHECK (panel.channelName (0) == "M");
     CHECK (panel.channelName (1) == "S");
+
+    // The inside view shows the same: the left gain tube's light, and M and S.
+    panel.setInsideVisible (true);
+    const auto shows = [&panel] (const char* part)
+    {
+        const auto* layer = panel.getInside().findChildWithID (part);
+        REQUIRE (layer != nullptr);
+        return layer->isVisible();
+    };
+    CHECK (shows ("inside_glow1"));
+    CHECK_FALSE (shows ("inside_glow2"));
+    CHECK (shows ("inside_ms1"));
+    CHECK (shows ("inside_ms2"));
+    set (processor, "channelMode", 1.0f);
+    panel.updateDisplays();
+    CHECK_FALSE (shows ("inside_ms1"));
+    CHECK_FALSE (shows ("inside_ms2"));
 }
 
 TEST_CASE ("The plugin's built-in data files carry no folder paths from the maker's computer", "[frontpanel]")

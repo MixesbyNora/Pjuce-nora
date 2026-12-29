@@ -255,7 +255,7 @@ juce::Image Library::remember (const Part& p, int frame, int density, juce::Imag
     cache.push_front ({ &p, frame, density, scale, offset, image, bytes });
     // The panels' own pictures are needed by every paint: they stay, and don't take room
     // from the moving ones.
-    const auto stays = [] (const Part& kept) { return kept.id == "base" || kept.id.startsWith ("fold_"); };
+    const auto stays = [] (const Part& kept) { return kept.id == "base" || kept.id == "inside" || kept.id.startsWith ("fold_"); };
     if (stays (p)) return image;
     cacheBytes += bytes;
     for (auto old = std::prev (cache.end()); cacheBytes > cacheLimitBytes && old != cache.begin();)

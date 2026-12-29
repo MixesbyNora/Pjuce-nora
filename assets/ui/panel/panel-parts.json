@@ -673,8 +673,8 @@
   "lit_panelsSidechainEq": {
    "file": "lit_panelsSidechainEq.frames",
    "rect": [
-    258,
-    102,
+    262,
+    104,
     16,
     16
    ],
@@ -683,8 +683,8 @@
   "lit_panelsVisualizer": {
    "file": "lit_panelsVisualizer.frames",
    "rect": [
-    258,
-    75,
+    262,
+    78,
     16,
     16
    ],
@@ -849,7 +849,7 @@
     250,
     43,
     178,
-    88
+    142
    ],
    "corner": 6
   },
@@ -1072,6 +1072,237 @@
      1034.3454337120056,
      376.37798023223877
     ]
+   ]
+  },
+  "inside": {
+   "file": "inside.frames",
+   "rect": [
+    0,
+    48,
+    1320,
+    554
+   ]
+  },
+  "inside_out": {
+   "file": "inside_out.frames",
+   "rect": [
+    400,
+    48,
+    600,
+    554
+   ],
+   "feather": 10
+  },
+  "inside_glow1": {
+   "file": "inside_glow1.frames",
+   "rect": [
+    181,
+    49,
+    264,
+    248
+   ]
+  },
+  "inside_glow2": {
+   "file": "inside_glow2.frames",
+   "rect": [
+    182,
+    320,
+    263,
+    249
+   ]
+  },
+  "inside_line_airTube1": {
+   "file": "inside_line_airTube1.frames",
+   "rect": [
+    448,
+    84,
+    152,
+    160
+   ]
+  },
+  "inside_line_airTube2": {
+   "file": "inside_line_airTube2.frames",
+   "rect": [
+    448,
+    356,
+    152,
+    160
+   ]
+  },
+  "inside_line_ampTube1": {
+   "file": "inside_line_ampTube1.frames",
+   "rect": [
+    342,
+    126,
+    152,
+    159
+   ]
+  },
+  "inside_line_ampTube2": {
+   "file": "inside_line_ampTube2.frames",
+   "rect": [
+    342,
+    398,
+    152,
+    159
+   ]
+  },
+  "inside_line_gainTube1": {
+   "file": "inside_line_gainTube1.frames",
+   "rect": [
+    247,
+    84,
+    137,
+    159
+   ]
+  },
+  "inside_line_gainTube2": {
+   "file": "inside_line_gainTube2.frames",
+   "rect": [
+    246,
+    356,
+    138,
+    159
+   ]
+  },
+  "inside_line_inputIron1": {
+   "file": "inside_line_inputIron1.frames",
+   "rect": [
+    26,
+    54,
+    233,
+    251
+   ]
+  },
+  "inside_line_inputIron2": {
+   "file": "inside_line_inputIron2.frames",
+   "rect": [
+    26,
+    322,
+    233,
+    256
+   ]
+  },
+  "inside_line_outputIron1": {
+   "file": "inside_line_outputIron1.frames",
+   "rect": [
+    684,
+    50,
+    271,
+    271
+   ]
+  },
+  "inside_line_outputIron2": {
+   "file": "inside_line_outputIron2.frames",
+   "rect": [
+    684,
+    312,
+    272,
+    268
+   ]
+  },
+  "inside_line_outputTube1": {
+   "file": "inside_line_outputTube1.frames",
+   "rect": [
+    556,
+    126,
+    140,
+    152
+   ]
+  },
+  "inside_line_outputTube2": {
+   "file": "inside_line_outputTube2.frames",
+   "rect": [
+    556,
+    398,
+    139,
+    157
+   ]
+  },
+  "inside_line_powerSupply": {
+   "file": "inside_line_powerSupply.frames",
+   "rect": [
+    947,
+    48,
+    353,
+    414
+   ]
+  },
+  "inside_line_sidechain": {
+   "file": "inside_line_sidechain.frames",
+   "rect": [
+    947,
+    416,
+    353,
+    186
+   ]
+  },
+  "inside_ms1": {
+   "file": "inside_ms1.frames",
+   "rect": [
+    20,
+    171,
+    18,
+    20
+   ],
+   "feather": 1
+  },
+  "inside_ms2": {
+   "file": "inside_ms2.frames",
+   "rect": [
+    20,
+    446,
+    18,
+    20
+   ],
+   "feather": 1
+  },
+  "key_frontPanel": {
+   "file": "key_frontPanel.frames",
+   "rect": [
+    1110,
+    11,
+    90,
+    26
+   ]
+  },
+  "plate_partClose": {
+   "file": "plate_partClose.frames",
+   "rect": [
+    779,
+    146,
+    22,
+    20
+   ],
+   "corner": 4
+  },
+  "plate_partModel": {
+   "file": "plate_partModel.frames",
+   "rect": [
+    519,
+    198,
+    66,
+    100
+   ],
+   "corner": 3
+  },
+  "lit_panelsInside": {
+   "file": "lit_panelsInside.frames",
+   "rect": [
+    262,
+    158,
+    16,
+    16
+   ],
+   "feather": 3
+  },
+  "plate_partCard": {
+   "file": "plate_partCard.frames",
+   "rect": [
+    488,
+    124,
+    350,
+    221
    ]
   }
  }

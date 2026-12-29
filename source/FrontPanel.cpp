@@ -10,6 +10,7 @@ constexpr auto grForFullGlowDb = 12.0f;
 constexpr auto vuTimeConstantSeconds = 0.065; // 99% in 300 ms.
 constexpr auto ledFallDbPerSecond = 24.0f;
 constexpr auto heatFallPerSecond = 3.0f;
+constexpr auto insideRow = 3; // In the PANELS menu, under its own heading.
 const std::array<const char*, 3> meterSourceNames { "Gr", "In", "Out" };
 
 float toDb (float gain) { return juce::Decibels::gainToDecibels (gain, -100.0f); }
@@ -103,6 +104,8 @@ PanelMenu::Spec menuSpec (const juce::var& spec, const juce::String& plate, juce
     made.rowTop = number (spec["row_top"]);
     made.rowPitch = number (spec["row_pitch"]);
     if (spec.hasProperty ("rows_left")) made.rowsLeft = number (spec["rows_left"]);
+    if (const auto* headings = spec["headings"].getArray())
+        for (const auto& row : *headings) made.headings.push_back (static_cast<int> (row));
     if (const auto* lamps = spec["lamps"].getArray())
         for (const auto& lamp : *lamps) made.lamps.add (lamp.toString());
     return made;
@@ -170,6 +173,8 @@ FrontPanel::FrontPanel (PluginProcessor& processorToUse) : processor (processorT
     addAndMakeVisible (*bay);
 
     addTopBar();
+    inside = std::make_unique<InsidePanel> (*art);
+    addChildComponent (*inside);
 
     valueTag = std::make_unique<ValueTag> (*art);
     addChildComponent (*valueTag);
@@ -192,6 +197,7 @@ FrontPanel::FrontPanel (PluginProcessor& processorToUse) : processor (processorT
     // Its rows are switches, so it stays open.
     panelsMenu = std::make_unique<PanelMenu> (*art, "panelsMenu", menuSpec (panels, panels["plate"], rowsOf (panels)), [this] (int row)
     {
+        if (row == insideRow) return setInsideVisible (! isInsideVisible());
         const auto panel = static_cast<FoldOut> (row);
         setPanelVisible (panel, ! isPanelVisible (panel));
     });
@@ -251,6 +257,7 @@ void FrontPanel::addFilterKnob (int channel)
 namespace
 {
 const std::array<const char*, 2> panelSettings { "visualizerShown", "sidechainEqShown" };
+constexpr auto insideSetting = "insideShown";
 }
 
 bool FrontPanel::isPanelVisible (FoldOut panel) const
@@ -264,8 +271,38 @@ void FrontPanel::setPanelVisible (FoldOut panel, bool shouldShow)
     updateDisplays();
 }
 
+bool FrontPanel::isInsideVisible() const
+{
+    return static_cast<bool> (processor.getPanelSetting (insideSetting, false));
+}
+
+void FrontPanel::setInsideVisible (bool shouldShow)
+{
+    processor.setPanelSetting (insideSetting, shouldShow);
+    updateDisplays();
+}
+
+void FrontPanel::showInsideOrControls()
+{
+    const auto showInside = isInsideVisible();
+    panelsMenu->setLamp (insideRow, showInside);
+    if (showInside == inside->isVisible()) return;
+    if (! showInside) inside->closeCard();
+    valueTag->setVisible (false);
+    inside->setVisible (showInside);
+    findButton ("frontPanel")->setVisible (showInside);
+    // What it covers needn't be drawn, clicked or read out.
+    for (auto* knob : knobs) knob->setVisible (! showInside);
+    for (auto* toggle : toggles) toggle->setVisible (! showInside);
+    findButton ("controlLink")->setVisible (! showInside);
+    for (std::size_t ch = 0; ch < 2; ++ch)
+        for (auto* display : std::initializer_list<juce::Component*> { tubes[ch].get(), leds[ch].get(), vus[ch].get() })
+            display->setVisible (! showInside);
+}
+
 void FrontPanel::arrangePanels()
 {
+    showInsideOrControls();
     const auto showVisualizer = isPanelVisible (FoldOut::visualizer), showEq = isPanelVisible (FoldOut::sidechainEq);
     if (! showEq) eqMenu->setVisible (false);
     visualizer->setVisible (showVisualizer);
@@ -398,6 +435,10 @@ void FrontPanel::addTopBar()
 {
     addButton ("panels").onClick = [this] { toggleMenu (*panelsMenu); };
     addButton ("oversampling").onClick = [this] { toggleMenu (*menu); };
+    auto& back = addButton ("frontPanel"); // Only while the inside is on show.
+    back.setTitle ("Front panel");
+    back.onClick = [this] { setInsideVisible (false); };
+    back.setVisible (false);
 
     const auto popoverButton = [this] (const juce::String& id, const juce::String& parameterId, const juce::String& title)
     {
@@ -452,21 +493,21 @@ juce::Component* FrontPanel::openPopover() const
 
 void FrontPanel::mouseDown (const juce::MouseEvent& e)
 {
-    const auto inside = [&e] (const juce::Component& c) { return &c == e.eventComponent || c.isParentOf (e.eventComponent); };
+    const auto within = [&e] (const juce::Component& c) { return &c == e.eventComponent || c.isParentOf (e.eventComponent); };
     const auto onButton = [this, &e] (std::initializer_list<const char*> ids)
     {
         for (const auto* id : ids)
             if (auto* b = findButton (id); b != nullptr && (b == e.eventComponent || b->isParentOf (e.eventComponent))) return true;
         return false;
     };
-    if (popover->isVisible() && ! inside (*popover) && ! onButton ({ "lfm", "headroom", "inGain", "outGain", "mix" }))
+    if (popover->isVisible() && ! within (*popover) && ! onButton ({ "lfm", "headroom", "inGain", "outGain", "mix" }))
     {
         popover->close();
         updateDisplays();
     }
     const auto closesOutside = [&] (PanelMenu& m, const juce::Component* key)
     {
-        if (m.isVisible() && ! inside (m) && key != e.eventComponent) closeMenus();
+        if (m.isVisible() && ! within (m) && key != e.eventComponent) closeMenus();
     };
     closesOutside (*menu, findButton ("oversampling"));
     closesOutside (*panelsMenu, findButton ("panels"));
@@ -558,6 +599,10 @@ void FrontPanel::updateDisplays()
         leds[i]->setHeat (heat[i]);
     }
 
+    if (inside->isVisible())
+        inside->update ({ { tubes[0]->getGlow(), tubes[1]->getGlow() }, midSide, value (BaParameters::outputTubeOut.id) >= 0.5f, value (BaParameters::xfrmOut.id) >= 0.5f,
+            juce::roundToInt (processor.getUnitVoicing().readAudio().voicing[UnitVoicing::unitNumber]) });
+
     const auto popoverFor = [this] (const juce::String& id) { return popover->isVisible() && popover->parameter() == &parameter (id); };
     findButton ("lfm")->setLit (popoverFor (BaParameters::lfm.id) || value (BaParameters::lfm.id) > 0.0f);
     findButton ("headroom")->setLit (popoverFor (BaParameters::headroom.id) || std::abs (headroom - BaParameters::headroom.initial) > 0.05f);
@@ -581,5 +626,7 @@ void FrontPanel::paint (juce::Graphics& g)
 {
     // The fold-outs can end between two pixels; this is what shows through there.
     g.fillAll (juce::Colour (0xff141312));
+    // The inside view's picture covers most of this one, and its tubes redraw often.
+    if (inside->isVisible()) g.excludeClipRegion (inside->getBounds().reduced (2));
     art->drawPicture (g, "base", {}, background);
 }

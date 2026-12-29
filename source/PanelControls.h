@@ -162,6 +162,7 @@ public:
         juce::String plate, header;
         juce::Point<int> position; // On the parent.
         juce::StringArray rows, lamps; // Each row's lit lamp, if it has one.
+        std::vector<int> headings;     // Rows that only name the section below them.
         float rowTop = 27.0f, rowPitch = 27.0f, rowsLeft = -1.0f; // Centred unless a left edge is given.
     };
     PanelMenu (PanelArt::Library&, const juce::String& id, Spec, std::function<void (int)> onChoose);
@@ -176,7 +177,8 @@ public:
     void mouseUp (const juce::MouseEvent&) override;
 
 private:
-    int rowAt (float y) const;
+    int rowAt (float y) const; // -1 for none, or a heading.
+    bool isHeading (int row) const;
     void setHovered (int row);
 
     PanelArt::Library& art;

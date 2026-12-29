@@ -195,6 +195,8 @@ set(SourceFiles
     source/FoldOutPanels.h
     source/FoldOutPanels.cpp
     source/PanelControls.cpp
+    source/InsidePanel.h
+    source/InsidePanel.cpp
     source/FrontPanel.h
     source/FrontPanel.cpp
     source/GainReductionMeter.h

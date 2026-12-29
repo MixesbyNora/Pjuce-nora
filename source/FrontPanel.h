@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FoldOutPanels.h"
+#include "InsidePanel.h"
 #include "PanelControls.h"
 #include "PluginProcessor.h"
 
@@ -44,6 +45,11 @@ public:
     VisualizerPanel& getVisualizer() const { return *visualizer; }
     SidechainEqPanel& getSidechainEq() const { return *sidechainEq; }
 
+    // The parts picker, in place of the controls; the PANELS menu's INSIDE section opens it.
+    bool isInsideVisible() const;
+    void setInsideVisible (bool);
+    InsidePanel& getInside() const { return *inside; }
+
 private:
     class ValuePopover;
 
@@ -52,6 +58,7 @@ private:
     void addKnob (const juce::String& id, const juce::String& parameterId, std::function<float (float)> display = {});
     void addFilterKnob (int channel);
     void arrangePanels();
+    void showInsideOrControls();
     void toggleMenu (PanelMenu&);
     void closeMenus();
     void addValueTag (const juce::String& id, const juce::String& parameterId);
@@ -82,6 +89,7 @@ private:
     std::unique_ptr<PanelMenu> menu, panelsMenu, eqMenu;
     std::unique_ptr<VisualizerPanel> visualizer;
     std::unique_ptr<SidechainEqPanel> sidechainEq;
+    std::unique_ptr<InsidePanel> inside;
     juce::Point<int> eqMenuOffset;
     std::array<PanelKnob*, 2> filterKnobs {};
 

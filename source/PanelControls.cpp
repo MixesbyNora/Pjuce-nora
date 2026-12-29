@@ -381,7 +381,12 @@ juce::Point<float> PanelMenu::rowCentre (int row) const
 int PanelMenu::rowAt (float y) const
 {
     const auto row = static_cast<int> (std::floor ((y - spec.rowTop) / spec.rowPitch));
-    return juce::isPositiveAndBelow (row, spec.rows.size()) ? row : -1;
+    return juce::isPositiveAndBelow (row, spec.rows.size()) && ! isHeading (row) ? row : -1;
+}
+
+bool PanelMenu::isHeading (int row) const
+{
+    return std::find (spec.headings.begin(), spec.headings.end(), row) != spec.headings.end();
 }
 
 void PanelMenu::setHovered (int row)
@@ -409,11 +414,20 @@ void PanelMenu::paint (juce::Graphics& g)
     text.size = 11.0f;
     text.position = { static_cast<float> (getWidth()) * 0.5f, 15.0f };
     art.drawText (g, text, PanelArt::dim);
-    text.size = 12.0f;
-    text.leftAligned = spec.rowsLeft >= 0.0f;
     for (int row = 0; row < spec.rows.size(); ++row)
     {
         const auto centre = rowCentre (row);
+        if (isHeading (row))
+        {
+            text.text = spec.rows[row];
+            text.size = 11.0f;
+            text.leftAligned = false;
+            text.position = centre.translated (0.0f, 2.0f); // Nearer its own rows.
+            art.drawText (g, text, PanelArt::dim);
+            continue;
+        }
+        text.size = 12.0f;
+        text.leftAligned = spec.rowsLeft >= 0.0f;
         if (row == hovered)
         {
             g.setColour (PanelArt::ivory.withAlpha (0.09f));

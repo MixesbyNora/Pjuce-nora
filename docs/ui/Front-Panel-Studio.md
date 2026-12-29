@@ -35,9 +35,12 @@ perspective are right for each control, and it lies over the picture without a s
 - **Not modelled:** light a tube, lamp or needle casts on its neighbours, beyond its own
   crop; the needle's own soft shadow.
 - **Memory:** pictures are decoded when first needed and the recent ones kept, up to
-  64 MB shared by every open editor. The panels' own pictures come on top (about 11 MB, or
+  96 MB shared by every open editor. The panels' own pictures come on top (about 11 MB, or
   43 MB on a high-density screen or at another size than 100 %) and stay, so they never push
   the moving ones out. A window at another size than 100 % adds its own scaled set of them,
   for as long as it has that size.
+- **The parts picker** takes the controls' place ([Inside-View.md](Inside-View.md)). Its chassis is
+  another picture of the panel's own kind, loaded when it is first opened: about 6 MB more, or
+  23 MB as above.
 
 Rebuilding: `tools/panel-art/README.md`.

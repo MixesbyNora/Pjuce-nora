@@ -541,21 +541,15 @@ if wanted_group("fold") or wanted_group("eq") or wanted_group("key_") or wanted_
     fold_key(EQ, "eqMode", IVORY, steel)
     store()
 
-    # The two menus' plates, blank: the plugin writes the rows, which light and change.
-    for image, root in (("eqMenu.png", "Popup • eq"), ("panelsMenu.png", "Popup • panels")):
-        words = Stencil(bpy.data.images[image], root)
-        words.area(0, 0, 2 * words.w, 2 * words.h)[:] = 0
-        words.store()
+    # The filter menu's plate, blank: the plugin writes the rows, which light and change.
+    # The PANELS menu comes from render_inside.py.
+    words = Stencil(bpy.data.images["eqMenu.png"], "Popup • eq")
+    words.area(0, 0, 2 * words.w, 2 * words.h)[:] = 0
+    words.store()
     show("Popup • eq", True)
     menu = layout["fold_outs"]["sidechainEq"]["menu"]["bounds"]
     render("plate_eqMenu", 0, (int(menu[0]), int(menu[1]) + EQ_TOP, int(menu[2]), int(menu[3])))
     show("Popup • eq", False)
-    show("Popup • panels", True)
-    render("plate_panelsMenu", 0, tuple(int(v) for v in layout["fold_outs"]["panels_menu"]["bounds"]))
-    for i, name in enumerate(("lit_panelsVisualizer", "lit_panelsSidechainEq")):
-        objects[f"Status • {i}"].data.materials[0] = bpy.data.materials["Indicator • on"]
-        render(name, 0, around(*specs["front"]["controls"][f"visible{i}"]["center"], 8))
-    show("Popup • panels", False)
     for root in (VIS, EQ):
         show(root, False)
     use_height(672)

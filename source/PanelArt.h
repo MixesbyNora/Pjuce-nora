@@ -90,10 +90,11 @@ public:
     void drawPicture (juce::Graphics&, const juce::String& partId, juce::Point<int> place, std::shared_ptr<const Picture>& held);
     int picturesHeld() const;
     // The moving and lit art, beside the panels' own pictures. At 2x one paint of
-    // everything needs about 12 MB, at 3x (150 % on a high-density screen) 30; the rest is for
-    // a second window at another size, and a knob's positions while it turns.
+    // everything needs about 12 MB, at 3x (150 % on a high-density screen) 30, and the inside
+    // view with everything lit nearly 70; the rest is for a second window at another size,
+    // and a knob's positions while it turns.
     std::size_t cachedBytes() const noexcept { return cacheBytes; }
-    static constexpr std::size_t cacheLimitBytes = 64 * 1024 * 1024;
+    static constexpr std::size_t cacheLimitBytes = 96 * 1024 * 1024;
     int framesDecoded() const noexcept { return decoded; }
     // A text op in its own colour, or in another (lit and dimmed captions).
     void drawText (juce::Graphics& g, const Op& op) const { drawText (g, op, op.colour); }

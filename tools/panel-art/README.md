@@ -35,3 +35,20 @@ If a legend changes, every part whose crop contains it must be rendered again, a
 
 When Codex changes only some of the scene, render `base` first and compare it with the old one:
 only the parts whose crop differs there need rendering again.
+
+## The inside view
+
+Its scene is `Lumiere-inside.blend` in `Lumiere-UI-Inside-View-v01.zip` (with the other
+handoffs; SHA-256 `c43b8173b0f3fd24fdd475817dce8dc63ee4efda6124629e986c991200e4d6a4`). The PANELS menu is
+rendered here too, since its last row opens the view.
+
+```bash
+blender -b --factory-startup --disable-autoexec Lumiere-inside.blend -P tools/panel-art/render_inside.py -- assets/ui/panel/panel-layout.json <render folder>
+```
+
+```bash
+blender -b --factory-startup --python-exit-code 1 -P tools/panel-art/pack_inside.py -- <render folder> assets/ui/panel/parts
+```
+
+Use a render folder of its own. `pack_parts.py` writes the whole parts list anew, so pack the
+inside again after it. It renders on the processor, about a quarter of an hour.
