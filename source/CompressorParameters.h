@@ -74,8 +74,9 @@ inline constexpr std::array channelModes { "L/R Linked", "L/R Unlinked", "L/R Va
 inline constexpr Specification stereoLink { "stereoLink", "Stereo Link", "%", 0.0f, 100.0f, 100.0f, 0.1f };
 inline constexpr const char* controlLinkId = "controlLink";
 // Each channel's own compression switch, the panel's OFF beside its VU meter (owner
-// decision 2026-11-07, docs/ChannelMode.md). Never linked, so Mid or Side can be
-// compressed alone. Comp Mix blends the compressor with its own clean input.
+// decision 2026-11-07, docs/ChannelMode.md). On the panel, a click moves
+// both while Control Link is on (owner decision 2026-12-29); the parameters themselves are not
+// linked, so sessions and automation with Mid or Side compressed alone stay as they are. Comp Mix blends the compressor with its own clean input.
 // Appended with version hint 15.
 inline constexpr std::array<std::pair<const char*, const char*>, 2> compressionOff { {
     { "compOff", "Compression" }, { "compOff2", "Compression 2" } } };

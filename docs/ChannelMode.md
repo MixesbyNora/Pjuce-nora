@@ -93,7 +93,9 @@ unlinked: its charge is shared with the partner's network, as in hardware.
 - **The channel also leaves the stereo link,** so the other one compresses on its
   own signal alone, exactly as in Unlinked. Mid-only or Side-only compression
   therefore works in every M/S mode.
-- **Control Link does not move it.** Each channel has its own switch.
+- **Control Link moves both** when one is clicked on the panel (owner, 2026-12-29); switch it off
+  to compress only one channel. The parameters themselves are not linked, so sessions and
+  automation with one channel OFF stay as they are.
 - **It fades over 20 ms.** The detector keeps running while OFF, so switching back
   on returns to the right gain reduction at once.
 

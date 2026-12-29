@@ -76,6 +76,8 @@ private:
     void addTopBar();
     void togglePopover (PanelButton&, const juce::String& parameterId, const juce::String& title);
     void setMeterSource (int channel, int source);
+    int savedMeterSource (int channel) const;
+    bool isControlLinked() const;
 
     PluginProcessor& processor;
     juce::SharedResourcePointer<PanelArt::Library> art;
@@ -84,6 +86,7 @@ private:
     juce::OwnedArray<DialAttachment> dials;
     juce::OwnedArray<PanelToggle> toggles;
     juce::OwnedArray<juce::ButtonParameterAttachment> toggleAttachments;
+    std::vector<std::unique_ptr<juce::ParameterAttachment>> offAttachments;
     juce::OwnedArray<PanelButton> buttons;
     std::array<std::unique_ptr<VuDisplay>, 2> vus;
     std::array<std::unique_ptr<TubeDisplay>, 2> tubes;

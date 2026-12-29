@@ -30,6 +30,8 @@ like the rest; the plugin writes only the numbers.
 The needle and the print agree within 0.15 degrees at every number (measured 2026-12-29). GR reads
 down from 0; IN and OUT read +4 dBu as 0 VU.
 
+- **The switches** (GR, IN, OUT and OFF): with Control Link on, a click moves both channels' (owner,
+  2026-12-29). Off, each meter has its own. Linking moves nothing by itself; the next click does.
 - **Nothing is missed:** the panel looks 30 times a second and gets the deepest gain reduction
   since its last look (`readGainReductionDb()`), not only the latest block's. This feeds the
   needle, the tubes' glow and the strip's GR alike.

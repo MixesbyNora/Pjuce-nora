@@ -393,22 +393,49 @@ void FrontPanel::addParameterToggle (const juce::String& id, const juce::String&
 void FrontPanel::addMeterSwitches (int channel)
 {
     const auto n = juce::String (channel + 1);
-    sources[static_cast<std::size_t> (channel)] = juce::jlimit (0, 2, static_cast<int> (processor.getPanelSetting ("meterSource" + n, 0)));
+    sources[static_cast<std::size_t> (channel)] = savedMeterSource (channel);
     for (int source = 0; source < 3; ++source)
     {
         auto* toggle = toggles.add (new PanelToggle (*art, "meter" + juce::String (meterSourceNames[static_cast<std::size_t> (source)]) + n, true));
         showPatch ("lit_" + toggle->getComponentID(), sources[static_cast<std::size_t> (channel)] == source);
         toggle->setClickingTogglesState (false);
+        toggle->setToggleable (true); // For screen readers.
         toggle->setToggleState (sources[static_cast<std::size_t> (channel)] == source, juce::dontSendNotification);
         toggle->snapToState();
-        toggle->onClick = [this, channel, source] { setMeterSource (channel, source); };
+        toggle->onClick = [this, channel, source]
+        {
+            for (int ch = 0; ch < 2; ++ch)
+                if (ch == channel || isControlLinked()) setMeterSource (ch, source);
+        };
         addAndMakeVisible (toggle);
     }
-    // OFF takes the channel's compression out, whichever view the meter shows.
+    // OFF takes the channel's compression out, whichever view the meter shows. Only a click moves
+    // both: a session or automation with one channel OFF stays as it is, linked or not.
     auto* off = toggles.add (new PanelToggle (*art, "meterOff" + n, true));
     addAndMakeVisible (off);
-    toggleAttachments.add (new juce::ButtonParameterAttachment (parameter (CompressorParameters::compressionOff[static_cast<std::size_t> (channel)].first), *off));
+    off->setClickingTogglesState (false);
+    off->setToggleable (true);
+    auto& compressionOff = parameter (CompressorParameters::compressionOff[static_cast<std::size_t> (channel)].first);
+    offAttachments.push_back (std::make_unique<juce::ParameterAttachment> (compressionOff,
+        [off] (float value) { off->setToggleState (value >= 0.5f, juce::dontSendNotification); }));
+    offAttachments.back()->sendInitialUpdate();
+    off->onClick = [this, channel, &compressionOff]
+    {
+        const auto value = compressionOff.getValue() >= 0.5f ? 0.0f : 1.0f;
+        for (std::size_t ch = 0; ch < 2; ++ch)
+            if (static_cast<int> (ch) == channel || isControlLinked()) offAttachments[ch]->setValueAsCompleteGesture (value);
+    };
     off->snapToState();
+}
+
+int FrontPanel::savedMeterSource (int channel) const
+{
+    return juce::jlimit (0, 2, static_cast<int> (processor.getPanelSetting ("meterSource" + juce::String (channel + 1), 0)));
+}
+
+bool FrontPanel::isControlLinked() const
+{
+    return parameter (CompressorParameters::controlLinkId).getValue() >= 0.5f;
 }
 
 void FrontPanel::setMeterSource (int channel, int source)
@@ -581,6 +608,9 @@ void FrontPanel::updateDisplays()
             knob.repaint();
         }
     }
+    // A session may have loaded.
+    for (int ch = 0; ch < 2; ++ch)
+        if (const auto saved = savedMeterSource (ch); saved != meterSource (ch)) setMeterSource (ch, saved);
     const auto now = juce::Time::getMillisecondCounterHiRes();
     const auto dt = lastUpdateMs > 0.0 ? juce::jlimit (0.0, 0.25, (now - lastUpdateMs) * 0.001) : 1.0;
     const auto previousMs = std::exchange (lastUpdateMs, now);

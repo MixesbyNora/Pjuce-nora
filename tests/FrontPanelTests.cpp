@@ -197,6 +197,7 @@ TEST_CASE ("Lit legends show only while they apply", "[frontpanel]")
     CHECK_FALSE (shown ("lit_meterIn1"));
     CHECK_FALSE (shown ("lit_channelName1"));
     CHECK_FALSE (shown ("lit_stereoLink"));
+    set (processor, CompressorParameters::controlLinkId, 0.0f); // Each meter its own view.
     click (*panel.findToggle ("meterIn1"));
     CHECK_FALSE (shown ("lit_meterGr1"));
     CHECK (shown ("lit_meterIn1"));
@@ -413,18 +414,72 @@ TEST_CASE ("Switches and the top bar drive the plugin", "[frontpanel]")
         CHECK (tube->restingFrame() == 0);
     }
 
-    SECTION ("OFF beside each meter takes out that channel's compression alone")
+    SECTION ("OFF beside each meter takes out that channel's compression alone, unlinked")
     {
+        set (processor, CompressorParameters::controlLinkId, 0.0f);
         auto* off = panel.findToggle ("meterOff2");
         REQUIRE (off != nullptr);
         CHECK_FALSE (off->getToggleState());
-        off->setToggleState (true, juce::sendNotificationSync);
-        juce::MessageManager::getInstance()->runDispatchLoopUntil (100);
+        click (*off);
+        CHECK (off->getToggleState());
         CHECK (get (processor, "compOff2") > 0.5f);
-        CHECK (get (processor, "compOff") < 0.5f); // Control Link is on, and leaves it.
+        CHECK (get (processor, "compOff") < 0.5f);
         CHECK (panel.meterSource (1) == 0);
         set (processor, "compOff", 1.0f);
         CHECK (panel.findToggle ("meterOff1")->getToggleState());
+    }
+
+    SECTION ("With Control Link on, a click on a meter's switch moves both channels'")
+    {
+        click (*panel.findToggle ("meterOff2"));
+        for (const auto* id : { "compOff", "compOff2" }) CHECK (get (processor, id) > 0.5f);
+        for (const auto* id : { "meterOff1", "meterOff2" }) CHECK (panel.findToggle (id)->getToggleState());
+        for (const auto* id : { "meterOff1", "meterGr1" }) CHECK (panel.findToggle (id)->isToggleable());
+        click (*panel.findToggle ("meterOff1"));
+        for (const auto* id : { "compOff", "compOff2" }) CHECK (get (processor, id) < 0.5f);
+
+        click (*panel.findToggle ("meterIn1"));
+        CHECK (panel.meterSource (0) == 1);
+        CHECK (panel.meterSource (1) == 1);
+        CHECK (panel.findToggle ("meterIn2")->getToggleState());
+        CHECK (panel.findPatch ("lit_meterIn2")->isVisible());
+
+        // Linking channels that differ moves nothing; the next click brings them together.
+        set (processor, CompressorParameters::controlLinkId, 0.0f);
+        click (*panel.findToggle ("meterOut2"));
+        click (*panel.findToggle ("meterOff2"));
+        CHECK (panel.meterSource (0) == 1);
+        click (*panel.findButton ("controlLink"));
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (100);
+        CHECK (panel.meterSource (0) == 1);
+        CHECK (get (processor, "compOff") < 0.5f);
+        CHECK (get (processor, "compOff2") > 0.5f);
+
+        // Neither does opening a session, nor automating one channel.
+        juce::MemoryBlock block;
+        processor.getStateInformation (block);
+        PluginProcessor restored;
+        FrontPanel restoredPanel (restored);
+        restored.setStateInformation (block.getData(), static_cast<int> (block.getSize()));
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (100);
+        restoredPanel.updateDisplays();
+        CHECK (restoredPanel.meterSource (0) == 1);
+        CHECK (restoredPanel.meterSource (1) == 2);
+        CHECK (restoredPanel.findToggle ("meterOut2")->getToggleState());
+        CHECK (get (restored, "compOff") < 0.5f);
+        CHECK (get (restored, "compOff2") > 0.5f);
+        set (restored, "compOff", 1.0f);
+        set (restored, "compOff2", 0.0f);
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (100);
+        CHECK (get (restored, "compOff") > 0.5f);
+        CHECK (get (restored, "compOff2") < 0.5f);
+        CHECK (restoredPanel.findToggle ("meterOff1")->getToggleState());
+        CHECK_FALSE (restoredPanel.findToggle ("meterOff2")->getToggleState());
+
+        click (*panel.findToggle ("meterOff1"));
+        click (*panel.findToggle ("meterGr1"));
+        for (const auto* id : { "compOff", "compOff2" }) CHECK (get (processor, id) > 0.5f);
+        for (const int ch : { 0, 1 }) CHECK (panel.meterSource (ch) == 0);
     }
 
     SECTION ("Comp Mix, Tube Drive and Xfrm Drive move their parameters")
@@ -442,6 +497,7 @@ TEST_CASE ("Switches and the top bar drive the plugin", "[frontpanel]")
 
     SECTION ("One meter view at a time, saved with the session")
     {
+        set (processor, CompressorParameters::controlLinkId, 0.0f);
         click (*panel.findToggle ("meterOut2"));
         CHECK (panel.meterSource (1) == 2);
         CHECK (panel.findToggle ("meterOut2")->getToggleState());
