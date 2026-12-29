@@ -579,5 +579,7 @@ void FrontPanel::updateDisplays()
 
 void FrontPanel::paint (juce::Graphics& g)
 {
-    art->draw (g, "base", 0, {});
+    // The fold-outs can end between two pixels; this is what shows through there.
+    g.fillAll (juce::Colour (0xff141312));
+    art->drawPicture (g, "base", {}, background);
 }

@@ -31,6 +31,7 @@ private:
     class Graph;
     juce::Rectangle<int> legendArea() const;
     PanelArt::Library& art;
+    std::shared_ptr<const PanelArt::Library::Picture> background; // At this window's size.
     PluginProcessor& processor;
     juce::OwnedArray<PanelButton> keys;
     std::unique_ptr<Graph> graph;
@@ -89,6 +90,7 @@ private:
     juce::Rectangle<int> readoutArea (std::size_t index) const;
 
     PanelArt::Library& art;
+    std::shared_ptr<const PanelArt::Library::Picture> background; // At this window's size.
     PluginProcessor& processor;
     juce::OwnedArray<PanelButton> keys;
     juce::OwnedArray<PanelPatch> dimCaptions;

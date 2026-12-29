@@ -3,6 +3,8 @@
 **Status:** live (2026-12-26; recessed tubes, switch interiors and [fold-out panels](Fold-Out-Panels.md) 2026-12-27). It replaces the November panel (`Front-Panel-*`,
 `Production-Export-*` in this folder), whose pieces were drawn separately and stacked.
 
+**Size:** the whole window scales, 50 to 150 % ([Window-Size.md](Window-Size.md)).
+
 **Look:** Codex's studio scene, `Lumiere-UI-Fold-Out-Panels-v01`: one Blender model of
 the whole unit, lit and photographed as a real one.
 
@@ -33,7 +35,9 @@ perspective are right for each control, and it lies over the picture without a s
 - **Not modelled:** light a tube, lamp or needle casts on its neighbours, beyond its own
   crop; the needle's own soft shadow.
 - **Memory:** pictures are decoded when first needed and the recent ones kept, up to
-  32 MB shared by every open editor. The panels' own pictures come on top (about 11 MB, or
-  43 MB on a high-density screen) and stay, so they never push the moving ones out.
+  64 MB shared by every open editor. The panels' own pictures come on top (about 11 MB, or
+  43 MB on a high-density screen or at another size than 100 %) and stay, so they never push
+  the moving ones out. A window at another size than 100 % adds its own scaled set of them,
+  for as long as it has that size.
 
 Rebuilding: `tools/panel-art/README.md`.

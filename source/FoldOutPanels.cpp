@@ -11,13 +11,6 @@ const std::array<const char*, 3> knobIds { "eqFreq", "eqGain", "eqQ" };
 float number (const juce::var& v) { return static_cast<float> (static_cast<double> (v)); }
 juce::Colour colour (const juce::var& v) { return juce::Colour::fromString ("ff" + v.toString().trimCharactersAtStart ("#")); }
 
-// Where a panel's picture sits among the rendered ones: its children's art is placed by it.
-juce::Point<int> placeOf (const PanelArt::Library& art, const juce::String& picture)
-{
-    const auto* part = art.part (picture);
-    return part != nullptr ? part->bounds.getPosition() : juce::Point<int>();
-}
-
 // A line with an optional wider, fainter one behind it.
 struct Trace
 {
@@ -115,14 +108,32 @@ public:
         stale = false;
 
         const auto split = static_cast<int> (now % static_cast<std::uint64_t> (columns));
-        g.setImageResamplingQuality (juce::Graphics::lowResamplingQuality); // Pixel for pixel.
-        const auto show = [&] (int from, int count, int x)
+        const auto show = [&] (juce::Graphics& to, int from, int count, int x)
         {
             if (count > 0)
-                g.drawImage (strip, x, 0, count, getHeight(), from * density, 0, count * density, strip.getHeight());
+                to.drawImage (strip, x, 0, count, getHeight(), from * density, 0, count * density, strip.getHeight());
         };
-        show (split, columns - split, 0);
-        show (0, split, columns - split);
+        if (PanelArt::isPixelForPixel (g))
+        {
+            g.setImageResamplingQuality (juce::Graphics::lowResamplingQuality); // Pixel for pixel.
+            show (g, split, columns - split, 0);
+            show (g, 0, split, columns - split);
+        }
+        else
+        {
+            // Scaled apart, the two pieces would show where they meet.
+            if (unrolled.getBounds() != strip.getBounds()) unrolled = juce::Image (juce::Image::ARGB, strip.getWidth(), strip.getHeight(), false);
+            unrolled.clear (unrolled.getBounds());
+            {
+                juce::Graphics whole (unrolled);
+                whole.setImageResamplingQuality (juce::Graphics::lowResamplingQuality);
+                whole.addTransform (juce::AffineTransform::scale (static_cast<float> (density)));
+                show (whole, split, columns - split, 0);
+                show (whole, 0, split, columns - split);
+            }
+            g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
+            g.drawImageTransformed (unrolled, juce::AffineTransform::scale (1.0f / static_cast<float> (density)));
+        }
         for (std::size_t i = 0; i < thresholds.size(); ++i)
             if (thresholds[i].shown) drawThreshold (g, thresholds[i], i == 1);
     }
@@ -229,7 +240,7 @@ private:
     juce::var inputStyle;
     Trace output, sidechain, reduction;
     bool sidechainShown = false;
-    juce::Image strip;
+    juce::Image strip, unrolled; // The second only for a scaled window.
     std::uint64_t drawn = 0; // How many moments the strip has.
     bool stale = true;
     int view = both;
@@ -239,7 +250,6 @@ private:
 VisualizerPanel::VisualizerPanel (PanelArt::Library& library, PluginProcessor& processorToUse) : art (library), processor (processorToUse)
 {
     setComponentID ("visualizerPanel");
-    setOpaque (true);
     const auto* picture = art.part ("fold_visualizer");
     setSize (picture->bounds.getWidth(), picture->bounds.getHeight());
     graph = std::make_unique<Graph> (art, processor.getLevelHistory());
@@ -320,7 +330,7 @@ std::vector<std::pair<juce::String, float>> VisualizerPanel::thresholdLines() co
 
 void VisualizerPanel::paint (juce::Graphics& g)
 {
-    art.draw (g, "fold_visualizer", 0, placeOf (art, "fold_visualizer"));
+    art.drawPicture (g, "fold_visualizer", getPosition(), background);
     if (! sidechainShown) return;
     // Beside the printed names, only while its trace shows.
     const auto& style = art.layout()["fold_outs"]["style"]["sidechain"];
@@ -597,7 +607,6 @@ SidechainEqPanel::SidechainEqPanel (PanelArt::Library& library, PluginProcessor&
     : art (library), processor (processorToUse)
 {
     setComponentID ("sidechainEqPanel");
-    setOpaque (true);
     const auto* picture = art.part ("fold_sidechainEq");
     const auto origin = picture->bounds.getPosition();
     setSize (picture->bounds.getWidth(), picture->bounds.getHeight());
@@ -831,7 +840,7 @@ void SidechainEqPanel::update()
 
 void SidechainEqPanel::paint (juce::Graphics& g)
 {
-    art.draw (g, "fold_sidechainEq", 0, placeOf (art, "fold_sidechainEq"));
+    art.drawPicture (g, "fold_sidechainEq", getPosition(), background);
     Op text;
     text.kind = Op::Kind::text;
     text.size = number (art.layout()["fold_outs"]["style"]["readout"]["size"]);

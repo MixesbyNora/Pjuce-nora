@@ -569,23 +569,35 @@ TEST_CASE ("Editor shows the front panel, with every parameter one click away", 
     std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
     auto* panel = findPanel (*editor);
     juce::GenericAudioProcessorEditor* all = nullptr;
+    juce::Component* view = nullptr; // What it is in.
     for (auto* child : editor->getChildren())
-        if (auto* found = dynamic_cast<juce::GenericAudioProcessorEditor*> (child))
-            all = found;
+        for (auto* inside : child->getChildren())
+            if (auto* found = dynamic_cast<juce::GenericAudioProcessorEditor*> (inside))
+            {
+                all = found;
+                view = child;
+            }
     auto* toggle = dynamic_cast<juce::Button*> (editor->findChildWithID ("allParametersToggle"));
     REQUIRE (panel != nullptr);
     REQUIRE (all != nullptr);
     REQUIRE (toggle != nullptr);
-    CHECK_FALSE (editor->isResizable());
+    CHECK (editor->isResizable());
     CHECK (editor->getWidth() == 1320);
     CHECK (editor->getHeight() == 672 + PluginEditor::devBarHeight);
     CHECK (panel->isVisible());
-    CHECK_FALSE (all->isVisible());
-    CHECK (all->getBounds() == panel->getBounds());
+    CHECK_FALSE (view->isVisible());
+    CHECK (view->getBounds() == panel->getBounds());
+    CHECK (all->getBounds() == view->getLocalBounds());
     CHECK_FALSE (toggle->getBounds().intersects (panel->getBounds()));
     click (*toggle);
     CHECK_FALSE (panel->isVisible());
+    CHECK (view->isVisible());
     CHECK (all->isVisible());
+    // JUCE keeps an editor's own transform to itself.
+    dynamic_cast<PluginEditor&> (*editor).setWindowScale (0.75);
+    CHECK (all->getTransform().isIdentity());
+    CHECK (editor->getLocalArea (all, all->getLocalBounds()).getWidth() == 990);
+    dynamic_cast<PluginEditor&> (*editor).setWindowScale (1.0); // Remembered for the next.
 }
 
 TEST_CASE ("The product editor is only the finished GUI", "[frontpanel]")
@@ -601,6 +613,7 @@ TEST_CASE ("The product editor is only the finished GUI", "[frontpanel]")
     for (auto* child : editor.getChildren())
     {
         CHECK (dynamic_cast<juce::GenericAudioProcessorEditor*> (child) == nullptr);
+        for (auto* inside : child->getChildren()) CHECK (dynamic_cast<juce::GenericAudioProcessorEditor*> (inside) == nullptr);
         if (auto* panel = dynamic_cast<FrontPanel*> (child); panel != nullptr && panel->isVisible())
             ++panels;
     }

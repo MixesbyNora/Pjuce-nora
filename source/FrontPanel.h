@@ -66,6 +66,7 @@ private:
 
     PluginProcessor& processor;
     juce::SharedResourcePointer<PanelArt::Library> art;
+    std::shared_ptr<const PanelArt::Library::Picture> background; // At this window's size.
     juce::OwnedArray<PanelKnob> knobs;
     juce::OwnedArray<DialAttachment> dials;
     juce::OwnedArray<PanelToggle> toggles;

@@ -10,6 +10,13 @@ void placeOverPart (juce::Component& c, const PanelArt::Library& art, const juce
     if (const auto* p = art.part (part))
         c.setBounds (p->bounds - origin);
 }
+
+// How far what holds the component is from its place on the canvas.
+juce::Point<int> movedBy (const juce::Component& c, juce::Point<int> origin)
+{
+    const auto* holder = c.getParentComponent();
+    return holder == nullptr || origin.isOrigin() ? juce::Point<int>() : holder->getPosition() - origin;
+}
 }
 
 //==============================================================================
@@ -54,7 +61,7 @@ bool PanelKnob::hitTest (int x, int y)
 
 void PanelKnob::paint (juce::Graphics& g)
 {
-    art.draw (g, part, currentFrame(), getPosition() + origin);
+    art.draw (g, part, currentFrame(), getPosition() + origin, 1.0f, movedBy (*this, origin));
 }
 
 //==============================================================================
@@ -326,7 +333,8 @@ void PanelButton::paintButton (juce::Graphics& g, bool highlighted, bool)
     const auto part = "key_" + getComponentID();
     const auto* p = art.part (part);
     if (p == nullptr) return;
-    art.draw (g, part, isEnabled() ? firstFrame + framesPerState * (lit ? 1 : highlighted ? 2 : 0) : p->frames.back().number, getPosition() + origin);
+    art.draw (g, part, isEnabled() ? firstFrame + framesPerState * (lit ? 1 : highlighted ? 2 : 0) : p->frames.back().number, getPosition() + origin,
+        1.0f, movedBy (*this, origin));
 }
 
 //==============================================================================
@@ -339,7 +347,7 @@ PanelPatch::PanelPatch (PanelArt::Library& library, const juce::String& part, ju
 
 void PanelPatch::paint (juce::Graphics& g)
 {
-    art.draw (g, getComponentID(), 0, getPosition() + origin);
+    art.draw (g, getComponentID(), 0, getPosition() + origin, 1.0f, movedBy (*this, origin));
 }
 
 //==============================================================================

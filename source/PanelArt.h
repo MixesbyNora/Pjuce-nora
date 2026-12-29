@@ -23,6 +23,7 @@ struct Part
     // Its soft edge, in logical pixels: a circle or the rectangle, fading over `feather`.
     float circle = 0.0f, feather = 0.0f, corner = 0.0f;
     const char* data = nullptr; // The embedded file.
+    bool fixed = false;         // Keeps its place on the unit; pop-ups and the needle don't.
 };
 
 // One drawing step of the layout's default scene, in canvas coordinates.
@@ -70,12 +71,30 @@ public:
     // the needle). Recent frames are kept, up to a fixed amount of memory.
     juce::Image image (const Part&, int frame, int density);
     // Draws the frame nearest to `frame` where it belongs on the canvas, for a component
-    // whose top left is at `origin` on the canvas.
-    void draw (juce::Graphics&, const juce::String& partId, int frame, juce::Point<int> origin, float opacity = 1.0f);
+    // whose top left is at `origin` on the canvas. A fold-out with none above it lies higher
+    // on the panel than on the canvas: `moved` is by how much.
+    void draw (juce::Graphics&, const juce::String& partId, int frame, juce::Point<int> origin, float opacity = 1.0f, juce::Point<int> moved = {});
+    // At a window size between the art's own, whatever has a fixed place on the panel is
+    // scaled once and then drawn pixel for pixel: the system redraws nearly the whole window
+    // whenever two meters move, and scaling it all each time takes ten times as long.
+
+    // One of the panels' own pictures, scaled for a window. Whoever shows it holds it, so a
+    // size goes when no window has it any more, and windows of the same size share one.
+    struct Picture
+    {
+        const Part* part;
+        float scale, offset; // The offset is where it starts within a pixel, downward.
+        juce::Image image;
+    };
+    // For a component that lies at `place` on the front panel.
+    void drawPicture (juce::Graphics&, const juce::String& partId, juce::Point<int> place, std::shared_ptr<const Picture>& held);
+    int picturesHeld() const;
     // The moving and lit art, beside the panels' own pictures. At 2x one paint of
-    // everything needs about 12 MB; the rest keeps a knob's positions while it turns.
+    // everything needs about 12 MB, at 3x (150 % on a high-density screen) 30; the rest is for
+    // a second window at another size, and a knob's positions while it turns.
     std::size_t cachedBytes() const noexcept { return cacheBytes; }
-    static constexpr std::size_t cacheLimitBytes = 32 * 1024 * 1024;
+    static constexpr std::size_t cacheLimitBytes = 64 * 1024 * 1024;
+    int framesDecoded() const noexcept { return decoded; }
     // A text op in its own colour, or in another (lit and dimmed captions).
     void drawText (juce::Graphics& g, const Op& op) const { drawText (g, op, op.colour); }
     void drawText (juce::Graphics&, const Op&, juce::Colour) const;
@@ -93,11 +112,21 @@ private:
     {
         const Part* part;
         int frame, density;
+        float scale; // Of one scaled for the window, else 0.
+        juce::Point<float> offset; // Then where it starts within its first pixel.
         juce::Image image;
         std::size_t bytes;
     };
 
+    const Part::Frame& nearest (const Part&, int number) const;
+    juce::Image decode (const Part&, const Part::Frame&, int density);
+    const juce::Image* recall (const Part&, int frame, int density, float scale = 0.0f, juce::Point<float> offset = {});
+    juce::Image remember (const Part&, int frame, int density, juce::Image, float scale = 0.0f, juce::Point<float> offset = {});
+    juce::Image scaledImage (const Part&, int number, float scale, juce::Point<float> offset);
+
     std::vector<Part> parts;
+    std::vector<std::weak_ptr<const Picture>> pictures;
+    int decoded = 0;
     std::vector<juce::Point<float>> needlePivots;
     std::list<Cached> cache; // Most recent first.
     std::size_t cacheBytes = 0;
@@ -108,6 +137,8 @@ private:
     juce::Typeface::Ptr typeface;
 };
 
-// 2 when the context draws to a high-density display, else 1.
+// 2 when the context draws more than one pixel per logical pixel, else 1.
 int densityFor (juce::Graphics&) noexcept;
+// Whether the art of that density lands on the screen pixel for pixel.
+bool isPixelForPixel (juce::Graphics&) noexcept;
 }

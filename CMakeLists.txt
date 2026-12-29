@@ -156,6 +156,7 @@ pamplejuce_shared_code_defaults()
 # Keep the plugin, editor, meter, and DSP sources explicit for Xcode.
 set(SourceFiles
     source/PeakAccumulator.h
+    source/WindowSize.h
     source/MeterBallistics.h
     source/StereoLevelMeter.h
     source/StereoLevelMeter.cpp

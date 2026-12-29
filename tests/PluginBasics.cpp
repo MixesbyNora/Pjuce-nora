@@ -21,12 +21,12 @@ TEST_CASE ("Plugin instance", "[instance]")
     }
 }
 
-TEST_CASE ("Editor is the fixed-size front panel, with the generic controls behind it", "[editor]")
+TEST_CASE ("Editor is the front panel, with the generic controls behind it", "[editor]")
 {
     PluginProcessor processor;
     std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
     REQUIRE (dynamic_cast<PluginEditor*> (editor.get()) != nullptr);
-    CHECK_FALSE (editor->isResizable());
+    CHECK (editor->isResizable()); // As a whole: WindowSizeTests.cpp.
     CHECK (editor->getWidth() == 1320);
     CHECK (editor->getHeight() == 672 + PluginEditor::devBarHeight);
 
@@ -34,14 +34,15 @@ TEST_CASE ("Editor is the fixed-size front panel, with the generic controls behi
     FrontPanel* panel = nullptr;
     for (auto* child : editor->getChildren())
     {
-        if (auto* generic = dynamic_cast<juce::GenericAudioProcessorEditor*> (child))
-            controls = generic;
+        for (auto* inside : child->getChildren())
+            if (auto* generic = dynamic_cast<juce::GenericAudioProcessorEditor*> (inside))
+                controls = generic;
         if (auto* found = dynamic_cast<FrontPanel*> (child))
             panel = found;
     }
     REQUIRE (controls != nullptr);
     REQUIRE (panel != nullptr);
-    CHECK_FALSE (controls->isVisible()); // Behind All parameters; the front panel shows first.
+    CHECK_FALSE (controls->getParentComponent()->isVisible()); // Behind All parameters; the front panel shows first.
     CHECK (panel->isVisible());
     CHECK (editor->getLocalBounds().contains (panel->getBounds()));
 
@@ -56,8 +57,11 @@ TEST_CASE ("Editor is the fixed-size front panel, with the generic controls behi
             REQUIRE (knob != nullptr);
             knob->setValue (turn.fromFirstOccurrenceOf ("=", false, false).getDoubleValue(), juce::sendNotificationSync);
         }
+        if (std::getenv ("LUMIERE_PREVIEW_FOLDS") != nullptr)
+            for (const auto fold : { FrontPanel::FoldOut::visualizer, FrontPanel::FoldOut::sidechainEq }) panel->setPanelVisible (fold, true);
+        if (const auto* size = std::getenv ("LUMIERE_PREVIEW_SCALE")) dynamic_cast<PluginEditor&> (*editor).setWindowScale (juce::String (size).getDoubleValue());
         panel->updateDisplays();
-        const auto image = editor->createComponentSnapshot (editor->getLocalBounds(), true, 2.0f);
+        const auto image = editor->createComponentSnapshot (editor->getLocalBounds(), true, std::getenv ("LUMIERE_PREVIEW_SCALE") != nullptr ? 1.0f : 2.0f);
         juce::FileOutputStream output { juce::File (juce::String::fromUTF8 (previewPath)) };
         REQUIRE (output.openedOk());
         REQUIRE (output.setPosition (0));
