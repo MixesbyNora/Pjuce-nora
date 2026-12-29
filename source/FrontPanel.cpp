@@ -530,6 +530,7 @@ void FrontPanel::updateDisplays()
     const auto bypassed = value (BaParameters::bypass.id) >= 0.5f;
     const auto headroom = value (BaParameters::headroom.id);
     const auto peaks = processor.readLevelPeaks();
+    const auto saturation = processor.readSaturation();
     const std::array<float, 4> levels { toDb (peaks.inL), toDb (peaks.inR), toDb (peaks.outL), toDb (peaks.outR) };
     for (std::size_t row = 0; row < 4; ++row)
         ledDb[row] = bypassed ? -100.0f : std::max (levels[row], ledDb[row] - ledFallDbPerSecond * static_cast<float> (dt));
@@ -547,11 +548,8 @@ void FrontPanel::updateDisplays()
         vuReading[i] += (target - vuReading[i]) * smoothing;
         vus[i]->setReading (bypassed ? -40.0f : vuReading[i]);
         vus[i]->setLit (! bypassed);
-        // Saturation LED: how hard the input drives the stages, relative to the
-        // 18 dB headroom they were calibrated at. Unlit below -24 dBFS, red from -6.
-        // A stand-in: it does not know Tube Drive or Xfrm Drive.
-        const auto drive = levels[i] + (static_cast<float> (BaParameters::calibratedHeadroomDb) - headroom);
-        heat[i] = bypassed ? 0.0f : std::max (juce::jlimit (0.0f, 3.0f, (drive + 24.0f) / 6.0f), heat[i] - heatFallPerSecond * static_cast<float> (dt));
+        // Saturation LED: how much this channel's tubes and transformers distort.
+        heat[i] = bypassed ? 0.0f : std::max (Saturation::heatFor (saturation[i]), heat[i] - heatFallPerSecond * static_cast<float> (dt));
         leds[i]->setHeat (heat[i]);
     }
 

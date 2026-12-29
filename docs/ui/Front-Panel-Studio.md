@@ -19,7 +19,7 @@ perspective are right for each control, and it lies over the picture without a s
 | Keys | off, lit, hovered; a dropdown for each choice, an EQ band also with its lamp on and out of use |
 | Lamps, lit captions, M/S, Stereo Link's legend | one lit picture each |
 | Tubes | 5 glow steps, crossfaded |
-| Saturation LEDs | green, orange, red, crossfaded |
+| Saturation LEDs | green, orange, red, crossfaded; the stages' real distortion ([SaturationLight.md](../SaturationLight.md)) |
 | Meter bars | one picture with all lit, uncovered up to the level |
 | VU meters | an unlit picture for bypass; the needle turns as its own piece |
 

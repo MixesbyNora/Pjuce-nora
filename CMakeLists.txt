@@ -180,6 +180,7 @@ set(SourceFiles
     source/UnitVoicing.h
     source/AirVoicing.h
     source/dsp/UnitTolerance.h
+    source/dsp/Saturation.h
     source/TransformerMeasurement.h
     source/TransformerMeasurement.cpp
     source/TransformerMeasurementView.h

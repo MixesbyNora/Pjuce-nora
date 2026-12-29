@@ -71,6 +71,13 @@ public:
         const auto ch = static_cast<std::size_t> (channel);
         return bank.config.mode == Mode::tube ? bank.tubeOnly[ch].diagnostics : bank.joint[ch].diagnostics;
     }
+    // The most a channel's output tube and iron distorted since this was last asked, in
+    // percent (Saturation.h).
+    struct Distortion
+    {
+        double tube = 0, iron = 0;
+    };
+    Distortion takeDistortion (int channel) noexcept;
     // Circuit values for a voicing; the default voicing returns the calibration exactly.
     static ModuleSpike::TransformerParameters parametersFor (ModuleSpike::TransformerParameters calibration, TransformerVoicing::Values) noexcept;
     // Follower design for a tube voicing (cathode at half the supply); currentScale
@@ -92,10 +99,20 @@ private:
         std::array<ModuleSpike::CathodeFollower<ModuleSpike::MagneticLoad>, 2> joint;
         std::array<ModuleSpike::CathodeFollower<ModuleSpike::ResistiveLoad>, 2> tubeOnly;
         Config config;
-        std::array<double, 2> unitVolts { 1.0, 1.0 }, tubeGain { 1.0, 1.0 };
+        std::array<double, 2> unitVolts { 1.0, 1.0 }, tubeGain { 1.0, 1.0 }, knee { 1.0, 1.0 }, slope { 1.0, 1.0 }, loss { 0.0, 0.0 };
     };
     void configureBank (Bank&, Config) noexcept;
     static double render (Bank&, std::size_t channel, double x, double drive, double tubeScale) noexcept;
+    // A channel's peaks since they were last read, and its level, held for a few cycles
+    // of bass: the iron's current peaks as its voltage crosses zero.
+    struct Working
+    {
+        double core = 0, swing = 0, current = 0, level = 0, swingLevel = 0;
+    };
+    void observe (const Bank&, std::size_t channel, double output, double drive, double tubeScale) noexcept;
+    std::array<Working, 2> working {};
+    double levelDecay = 1.0;
+    int lookEvery = 1, untilLook = 0;
     std::array<Bank, 2> banks;
     ModuleSpike::TransformerParameters base;
     ModuleSpike::InputSafety safety;

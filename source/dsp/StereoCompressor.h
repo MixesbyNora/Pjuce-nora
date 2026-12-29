@@ -7,6 +7,7 @@
 #include "AmpTube.h"
 #include "AnalogDetector.h"
 #include "UnitTolerance.h"
+#include "Saturation.h"
 
 class StereoCompressor
 {
@@ -63,6 +64,18 @@ public:
     // and as it would be without Input Level: on the same scale as the unit's input.
     float getBlockSidechainPeak (int channel) const noexcept { return sidechainPeaks[static_cast<std::size_t> (channel)]; }
 
+    // The most a channel's gain tubes and 5751 distorted since this was last asked, in
+    // percent: the gain tubes' share as Comp Mix lets it through.
+    struct Distortion
+    {
+        double gainTube = 0, amplifier = 0;
+    };
+    Distortion takeDistortion (int channel) noexcept
+    {
+        auto& w = working[static_cast<std::size_t> (channel)];
+        return { std::exchange (w.gainTube, 0.0), Saturation::amplifier (std::exchange (w.amplifier, 0.0)) };
+    }
+
 private:
     struct Element
     {
@@ -72,15 +85,22 @@ private:
         void configure (GainElement, double sampleRate) noexcept;
         // `clean` is the compressor's input before Input Level, which Comp Mix blends
         // in ahead of the 5751. The gain cell has no memory, so the two stay aligned.
-        double render (std::size_t channel, double x, double reductionDb, double digitalGain, double makeupGain, double headroomGain, double ampGain, double clean, double mix) noexcept
+        double render (std::size_t channel, double x, double reductionDb, double digitalGain, double makeupGain, double headroomGain, double ampGain, double clean, double mix, Distortion* work) noexcept
         {
             auto y = settings.tube ? cells[channel].process (x, reductionDb, headroomGain) * makeupGain : x * digitalGain;
+            if (settings.tube && work != nullptr) work->gainTube = std::max (work->gainTube,
+                Saturation::share (mix, std::abs (x) * digitalGain, std::abs (clean)) * cells[channel].distortion (x, reductionDb, headroomGain));
             if (mix < 1.0) y = clean + mix * (y - clean);
             const auto drive = headroomGain * ampGain * settings.channels[channel].ampDrive;
-            return settings.amp ? AmpTube::stage().outputForGrid (grids[channel].process (y, drive)) / drive : y;
+            if (! settings.amp) return y;
+            const auto grid = grids[channel].process (y, drive);
+            if (work != nullptr) work->amplifier = std::max (work->amplifier, std::abs (grid)); // Volts until it is read.
+            return AmpTube::stage().outputForGrid (grid) / drive;
         }
     };
     Element active, next;
+    std::array<Distortion, 2> working {};
+    int untilLook = 0;
     GainElement requested;
     juce::SmoothedValue<float> elementFade;
     bool fading = false;

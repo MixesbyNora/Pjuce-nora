@@ -1,5 +1,6 @@
 #include "VtbTransformerCore.h"
 #include "AmpTube.h"
+#include "Saturation.h"
 
 namespace
 {
@@ -66,6 +67,9 @@ void VtbTransformerCore::configureBank (Bank& bank, Config config) noexcept
         p.saturation *= parts[ch].flux;
         p.knee *= parts[ch].flux;
         p.loss *= parts[ch].loss;
+        bank.knee[ch] = p.knee;
+        bank.slope[ch] = p.saturation / p.knee;
+        bank.loss[ch] = p.loss;
         bank.circuits[ch].prepare (rate, ModuleSpike::Variant::play3Outer, ModuleSpike::Topology::shunt, p);
         if (config.mode == Mode::transformer)
             continue;
@@ -74,6 +78,8 @@ void VtbTransformerCore::configureBank (Bank& bank, Config config) noexcept
         // Midband load: the primary winding plus the referred load (C's branch open).
         bank.tubeGain[ch] = ModuleSpike::CathodeFollower<ModuleSpike::ResistiveLoad>::midbandGain (design,
             p.loss * ModuleSpike::TransformerCircuit::impedanceBase + p.loadOhms);
+        // The iron's current flows through the tube's resistance as well as the winding.
+        bank.loss[ch] += ModuleSpike::CathodeFollower<ModuleSpike::MagneticLoad>::idleOhms (design) / ModuleSpike::TransformerCircuit::impedanceBase;
         if (config.mode == Mode::tubeAndTransformer)
             bank.joint[ch].prepare (rate, design, p);
         else
@@ -95,8 +101,36 @@ double VtbTransformerCore::render (Bank& bank, std::size_t channel, double x, do
             return bank.circuits[channel].process (x) / drive;
     }
 }
+void VtbTransformerCore::observe (const Bank& bank, std::size_t channel, double output, double drive, double tubeScale) noexcept
+{
+    auto& w = working[channel];
+    const auto tube = [this, &w, tubeScale] (const auto& stage)
+    {
+        w.swing = std::max (w.swing, stage.swing (tubeScale));
+        w.swingLevel = std::max (w.swingLevel * levelDecay, stage.swing (tubeScale));
+        w.current = std::max (w.current, stage.currentSwing());
+    };
+    if (bank.config.mode == Mode::tube)
+    {
+        tube (bank.tubeOnly[channel]);
+        return;
+    }
+    const auto joint = bank.config.mode == Mode::tubeAndTransformer;
+    if (joint) tube (bank.joint[channel]);
+    w.core = std::max (w.core, joint ? bank.joint[channel].getLoad().coreDrive() : bank.circuits[channel].coreDrive());
+    w.level = std::max (w.level * levelDecay, std::abs (output) * drive * (joint ? bank.tubeGain[channel] : 1.0));
+}
+VtbTransformerCore::Distortion VtbTransformerCore::takeDistortion (int channel) noexcept
+{
+    const auto ch = static_cast<std::size_t> (channel);
+    const auto& bank = banks[currentBank];
+    auto& w = working[ch];
+    return { Saturation::follower (std::exchange (w.swing, 0.0), std::exchange (w.current, 0.0), w.swingLevel),
+        Saturation::iron (std::exchange (w.core, 0.0), w.level, bank.knee[ch], bank.slope[ch], bank.loss[ch]) };
+}
 void VtbTransformerCore::reset() noexcept
 {
+    working = {};
     for (auto& bank : banks)
     {
         for (auto& circuit : bank.circuits) circuit.reset();
@@ -131,6 +165,8 @@ void VtbTransformerCore::prepare (double internalRate, ModuleSpike::TransformerP
     reset();
     warmSamples = juce::roundToInt (rate * TransformerSettings::voicingWarmSeconds);
     restSamples = juce::roundToInt (rate * TransformerSettings::voicingRestSeconds);
+    lookEvery = Saturation::stride (rate);
+    levelDecay = Saturation::levelDecay (rate / lookEvery);
     matchRequested = levelMatch;
     powerCoefficient = std::exp (-1.0 / (rate * TransformerSettings::matchWindowSeconds));
     gainCoefficient = std::exp (-1.0 / (rate * TransformerSettings::matchGainSeconds));
@@ -203,12 +239,15 @@ void VtbTransformerCore::processFrame (std::array<double, 2>& frame, int channel
     }
     const auto blend = fading ? voicingFade.getNextValue() : 0.0f;
     double frameInputPower = 0.0, frameOutputPower = 0.0;
+    const auto looking = --untilLook <= 0;
+    if (looking) untilLook = lookEvery;
     for (int channel = 0; channel < channels; ++channel)
     {
         const auto ch = static_cast<std::size_t> (channel);
         const auto original = frame[ch];
         const auto x = safety.process (original) * drive;
         auto output = render (banks[currentBank], ch, x, drive, tubeScale);
+        if (looking) observe (banks[currentBank], ch, output, drive, tubeScale);
         if (isVoicingTransitioning())
         {
             const auto other = render (banks[1 - currentBank], ch, x, drive, tubeScale);

@@ -1,4 +1,5 @@
 #include "AirStage.h"
+#include "Saturation.h"
 #include <juce_dsp/juce_dsp.h>
 
 namespace
@@ -36,6 +37,7 @@ void AirStage::prepare (double sampleRate) noexcept
     gmRest = pentode (restBiasVolts).d;
     gmFull = pentode (fullBiasVolts).d - gmRest;
     presenceCoefficient = std::exp (-2.0 * juce::MathConstants<double>::pi * presenceHz / sampleRate);
+    levelDecay = Saturation::levelDecay (sampleRate);
     mix.reset (sampleRate, 0.02);
     configure ({});
     reset();
@@ -128,6 +130,10 @@ void AirStage::process (juce::AudioBuffer<float>& block, int channels) noexcept
             const auto added = airShare * DoubleBiquad::processSample (u, airFilter, c.air)
                 + lowShare * DoubleBiquad::processSample (u, lowFilter, c.low)
                 - midShare * DoubleBiquad::processSample (u, midFilter, c.mid);
+            // What its curvature alone adds, nearly all of it through the air network.
+            const auto bent = (current - (warm.d - rest.d) * grid) / (gmFull * gridVoltsPerUnit);
+            c.harmonicPeak = std::max (c.harmonicPeak, std::abs (amount * airShare * DoubleBiquad::processSample (bent, airFilter, c.harmonics)));
+            c.level = std::max (c.level * levelDecay, std::abs (x));
             audio[ch][n] = static_cast<float> (x + amount * added);
         }
     }

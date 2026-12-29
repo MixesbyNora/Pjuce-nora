@@ -134,7 +134,7 @@ public:
         dt = 1 / rate; unit = transformerUnitVolts (p); parameters = p;
         winding = p.loss * TransformerCircuit::impedanceBase; load = p.loadOhms; reset();
     }
-    void reset() noexcept { element.reset(); flux = voltage = 0; }
+    void reset() noexcept { element.reset(); flux = voltage = magnetizing = 0; }
     LoadTrial evaluate (double current) noexcept
     {
         const auto trial = element.evaluate (current * TransformerCircuit::impedanceBase / unit, parameters);
@@ -150,11 +150,14 @@ public:
     {
         element.commit (current * TransformerCircuit::impedanceBase / unit, parameters);
         flux = trialFlux; voltage = t.output;
+        magnetizing = current;
     }
+    // As TransformerCircuit::coreDrive.
+    double coreDrive() const noexcept { return std::abs (magnetizing) * TransformerCircuit::impedanceBase / (unit * parameters.knee); }
 private:
     OuterPlayElement element;
     TransformerParameters parameters;
-    double dt = 0, unit = 1, winding = 0, load = 1, flux = 0, voltage = 0, trialFlux = 0, trialSlope = 0;
+    double dt = 0, unit = 1, winding = 0, load = 1, flux = 0, voltage = 0, magnetizing = 0, trialFlux = 0, trialSlope = 0;
 };
 // The same primary with a linear magnetizing inductance (the tube's view in candidates a and b).
 class InductiveLoad
@@ -204,6 +207,7 @@ public:
     void prepare (double rate, const StageDesign& d, const TransformerParameters& p) noexcept
     {
         design = d; dt = 1 / rate; load.prepare (rate, p); quiescent = quiescentCathode (design);
+        idleAmps = design.pushPull ? (design.supply - design.quiescentPlate) / design.plateOhms : quiescent / design.cathodeOhms;
         // Grid network constants: the capacitor's trapezoidal step in series with the
         // source, and the midband divider into the leak undone (unity small-signal gain).
         const auto dc = design.gridDcCoupled;
@@ -218,7 +222,7 @@ public:
         load.reset();
         cathode = quiescent;
         upperPlate = design.quiescentPlate; upperSlope = 0; upperAt = quiescent;
-        capacitor = cathode; primaryCurrent = unknown = previousUnknown = olderUnknown = lastOutput = 0; diagnostics = {};
+        capacitor = cathode; primaryCurrent = unknown = previousUnknown = olderUnknown = lastOutput = 0; tubeAmps = idleAmps; diagnostics = {};
         gridCapacitor = gridPrevious = 0;
     }
     // The signal's unit changed by `ratio` (the drive of the iron behind the tube): the
@@ -428,6 +432,7 @@ public:
         diagnostics.maximumGridMa = std::max (diagnostics.maximumGridMa, lastGrid.ig * 1000);
         upperPlate = plate; upperSlope = plateSlope; upperAt = plateAt;
         olderUnknown = previousUnknown; previousUnknown = unknown; unknown = x; capacitor = vc; cathode = vk; primaryCurrent = t.ip; lastOutput = t.output;
+        tubeAmps = plateAmps;
         diagnostics.minimumPlateMa = std::min (diagnostics.minimumPlateMa, plateAmps * 1000);
         diagnostics.maximumPlateMa = std::max (diagnostics.maximumPlateMa, plateAmps * 1000);
         return t.output;
@@ -458,6 +463,26 @@ public:
     }
     double primaryVolts() const noexcept { return cathode - capacitor; }
     double primaryAmps() const noexcept { return primaryCurrent; }
+    // How far the last sample, at its `drive`, swung the tube's cathode from rest, against
+    // the way down to cut-off (1 is all of it).
+    double swing (double drive) const noexcept { return std::abs (drive * (cathode - quiescent)) / quiescent; }
+    // How far the last sample moved the tube's current from idle, against idle.
+    double currentSwing() const noexcept { return std::abs (tubeAmps / idleAmps - 1); }
+    // Small-signal resistance at rest, which the load's current drops its voltage across.
+    static double idleOhms (const StageDesign& d) noexcept
+    {
+        const auto vk = quiescentCathode (d);
+        if (! d.pushPull)
+        {
+            const auto tube = triodeCurrent (d.tube, d.supply - vk, d.bias - vk);
+            return 1 / (d.sections * (tube.dVa + tube.dVg) + 1 / d.cathodeOhms);
+        }
+        const auto upper = triodeCurrent (d.tube, d.quiescentPlate - vk, d.bias - vk);
+        const auto lower = triodeCurrent (d.tube, vk - d.lowerCathode, -d.lowerCathode);
+        const auto follow = (upper.dVa + upper.dVg) / (1 / d.plateOhms + upper.dVa); // The upper plate against the cathode.
+        return 1 / (upper.dVa * (1 - follow) + upper.dVg + lower.dVa + lower.dVg * follow);
+    }
+    const Load& getLoad() const noexcept { return load; }
     StageDiagnostics diagnostics;
 private:
     StageDesign design;
@@ -622,7 +647,7 @@ private:
         }
         return { vp, c, std::min (i + 1, 60) };
     }
-    double dt = 0, quiescent = 0, cathode = 0, capacitor = 0, primaryCurrent = 0, unknown = 0, previousUnknown = 0, olderUnknown = 0, lastOutput = 0, upperPlate = 0, upperSlope = 0, upperAt = 0;
+    double dt = 0, quiescent = 0, cathode = 0, capacitor = 0, primaryCurrent = 0, unknown = 0, previousUnknown = 0, olderUnknown = 0, lastOutput = 0, tubeAmps = 0, idleAmps = 1, upperPlate = 0, upperSlope = 0, upperAt = 0;
 };
 
 }

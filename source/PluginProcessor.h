@@ -107,6 +107,9 @@ public:
         return currentGainReductionDb.load (std::memory_order_relaxed);
     }
 
+    // How much each channel's tubes and transformers have distorted at most since the
+    // last read, in percent (Left/Right, or Mid/Side in the M/S modes). Single UI consumer.
+    std::array<float, 2> readSaturation() noexcept { return levelPeaks.readSaturation(); }
     // Single UI consumer: each channel resets atomically after returning its peak.
     LevelMeterPeaks::Readings readLevelPeaks() noexcept
     {

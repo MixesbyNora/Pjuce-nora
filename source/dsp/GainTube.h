@@ -22,6 +22,11 @@ public:
     double currentAt (double grid) const noexcept;
     double gmAt (double grid) const noexcept;
     double biasFor (double reductionDb) const noexcept;
+    // The third harmonic there, in percent per squared volt of grid swing.
+    double bendFor (double reductionDb) const noexcept;
+    // The second harmonic of one section alone there, in percent per volt of swing: what
+    // an unbalanced pair leaves uncancelled.
+    double tiltFor (double reductionDb) const noexcept;
     // Gain reduction for a control voltage that takes the grids below their
     // quiescent bias (the analog detector, docs/Detector.md): gm(quiescent - v)
     // against gm(quiescent), up to maximumReductionDb.
@@ -40,7 +45,8 @@ public:
 private:
     static constexpr double step = 0.005, top = 20.0, reductionStep = 0.05;
     double plate, quiescent, bottom, gmQuiescent;
-    std::vector<double> current, slope, bias;
+    std::vector<double> current, slope, bias, bend, tilt;
+    double atReduction (const std::vector<double>&, double reductionDb) const noexcept;
 };
 // The class A1 operating points from each sheet: 5670 at 150 V and -1.97 V
 // (Rk 240 ohm, 8.2 mA), 6386 at 100 V and -1.92 V (Rk 200 ohm, 9.6 mA).
@@ -66,6 +72,8 @@ public:
     // gridGain scales the grid swing and divides the output back (Headroom's
     // level-compensated drive, smoothed per sample).
     double process (double x, double reductionDb, double gridGain = 1.0) const noexcept;
+    // About how much the pair distorts at this sample's swing and bias, in percent.
+    double distortion (double x, double reductionDb, double gridGain) const noexcept;
 
 private:
     const Curve* tube = &curve (Tube::ge5670);

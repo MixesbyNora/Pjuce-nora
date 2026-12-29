@@ -103,8 +103,11 @@ def glowing(name, colour, strength, roughness):
 
 
 COLOURS = {"unlit": (.026, .034, .03), "off": (.042, .026, .012), "green": (.016, .74, .055), "yellow": (1, .52, .04),
-           "red": (1, .045, .008), "orange": (1, .235, .016), "on": (1, .355, .02)}
-lamp_materials = {k: glowing("Lamp " + k, c, 0 if k in ("off", "unlit") else 2.5, .21) for k, c in COLOURS.items()}
+           "red": (1, .045, .008), "on": (1, .355, .02),
+           "saturation green": (.016, .74, .055), "saturation orange": (1, .23, 0), "saturation red": (1, .012, .002)}
+# Bright lamps wash out in the studio's exposure: at 2.5 these three came out mint, peach and pink.
+STRENGTHS = {"off": 0, "unlit": 0, "saturation green": .4, "saturation orange": .5, "saturation red": .5}
+lamp_materials = {k: glowing("Lamp " + k, c, STRENGTHS.get(k, 2.5), .21) for k, c in COLOURS.items()}
 segment_materials = {k: glowing("Bar " + k, COLOURS[k], 0 if k == "unlit" else .74, .33) for k in ("unlit", "green", "yellow", "red")}
 steel = bpy.data.materials["08 • Pressed steel"]
 brass = bpy.data.materials["07 • Burnished brass"]
@@ -280,7 +283,7 @@ if wanted_group("tube"):
     set_tubes(0)
 
 if wanted_group("led"):
-    for frame, tone in enumerate(("green", "orange", "red")):
+    for frame, tone in enumerate(("saturation green", "saturation orange", "saturation red")):
         for n in "12":
             set_lamp("saturationLed" + n, tone, 4.25)
             render("led" + n, frame, around(*images("saturationLed" + n)[0]["centre"], 12))

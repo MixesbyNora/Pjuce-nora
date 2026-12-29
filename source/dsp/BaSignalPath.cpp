@@ -39,6 +39,8 @@ void BaSignalPath::prepare (double sampleRate, int maximumBlockSize,
     inputActive.setCurrentAndTargetValue (values.inputTransformerOut ? 0.0f : 1.0f);
     inputWasProcessing = false;
     dryDelay.prepare (latency);
+    levelDecay = Saturation::levelDecay (sampleRate);
+    wetLevel = dryLevel = {};
     lfm.prepare (sampleRate, values.lfmHz);
     inputGain.reset (sampleRate, BaParameters::gainRampSeconds);
     outputGain.reset (sampleRate, BaParameters::gainRampSeconds);
@@ -258,6 +260,25 @@ std::array<float, 2> BaSignalPath::channelLevels (const std::array<float*, 2>& a
     return peaks;
 }
 
+void BaSignalPath::publishSaturation (LevelMeterPeaks* meters, int channels, bool bypassed) noexcept
+{
+    for (int ch = 0; ch < channels; ++ch)
+    {
+        const auto input = inputTransformer.takeDistortion (ch), output = outputTransformer.takeDistortion (ch);
+        const auto tubes = compressor.takeDistortion (ch);
+        const auto airTube = air.takeDistortion (ch);
+        if (meters == nullptr || bypassed) continue;
+        // The two irons make the same harmonics, which add up; the other stages' differ.
+        // As much of it as Mix lets through.
+        auto sum = 0.0;
+        for (const auto percent : { input.iron + output.iron, tubes.gainTube, tubes.amplifier, airTube, output.tube }) sum += percent * percent;
+        const auto i = static_cast<std::size_t> (ch);
+        const auto percent = static_cast<float> (std::sqrt (sum) * Saturation::share (static_cast<double> (mix.getCurrentValue()), wetLevel[i], dryLevel[i]));
+        PeakAccumulator::publish (meters->saturation[static_cast<std::size_t> (ch)], percent);
+        if (channels < 2) PeakAccumulator::publish (meters->saturation[1], percent);
+    }
+}
+
 float BaSignalPath::process (juce::AudioBuffer<float>& buffer, int channels,
     const CompressorParameters::Values& compressorValues, const BaParameters::Values& values,
     LevelMeterPeaks* meters, LevelHistory* history) noexcept
@@ -288,6 +309,10 @@ float BaSignalPath::process (juce::AudioBuffer<float>& buffer, int channels,
 
     auto peakDb = 0.0f;
     channelPeaks = sidechainPeaks = {};
+    // Held across a few cycles of bass: a block can be shorter than one.
+    const auto fall = std::pow (levelDecay, buffer.getNumSamples());
+    for (auto* levels : { &wetLevel, &dryLevel })
+        for (auto& level : *levels) level *= fall;
     std::array<float, 2> inputPeaks {}, outputPeaks {};
     LevelHistory::Moment moment;
     const auto asMidSide = CompressorParameters::isMidSide (compressorValues.channelMode);
@@ -333,6 +358,19 @@ float BaSignalPath::process (juce::AudioBuffer<float>& buffer, int channels,
             const auto dryLeft = dryValues[0];
             const auto dryRight = dryValues[1];
             const auto wetAmount = mix.getNextValue();
+            if (wetAmount < 1.0f)
+            {
+                // Both paths' levels, as the channels the stages work on, for the lights.
+                // Bounded, so one infinite sample from the host cannot stay in them.
+                const auto hold = [] (std::array<double, 2>& level, float l, float r, bool ms)
+                {
+                    constexpr auto most = 1000.0f;
+                    level[0] = std::max (level[0], static_cast<double> (std::min (most, std::abs (ms ? (l + r) * 0.5f : l))));
+                    level[1] = std::max (level[1], static_cast<double> (std::min (most, std::abs (ms ? (r - l) * 0.5f : r))));
+                };
+                hold (wetLevel, left, right, asMidSide && channels > 1);
+                hold (dryLevel, dryLeft, dryRight, asMidSide && channels > 1);
+            }
             const auto bypassAmount = bypass.getNextValue();
             left = crossfade (crossfade (dryLeft, left, wetAmount), dryLeft, bypassAmount);
             right = crossfade (crossfade (dryRight, right, wetAmount), dryRight, bypassAmount);
@@ -367,6 +405,7 @@ float BaSignalPath::process (juce::AudioBuffer<float>& buffer, int channels,
         PeakAccumulator::publish (meters->outL, outputPeaks[0]);
         PeakAccumulator::publish (meters->outR, outputPeaks[channels > 1 ? 1u : 0u]);
     }
+    publishSaturation (meters, channels, values.bypassed);
     if (values.bypassed) channelPeaks = {};
     if (history != nullptr)
     {

@@ -55,16 +55,25 @@ public:
     // This channel's warmed transconductance above rest, relative to full bloom
     // (0 at rest, 1 at full bloom).
     double getBloom (int channel) const noexcept { return bloom[static_cast<std::size_t> (channel)]; }
+    // The most this channel's tube distorted since this was last asked, in percent of
+    // the signal, as far as AIR lets it through.
+    double takeDistortion (int channel) noexcept
+    {
+        auto& c = channelStates[static_cast<std::size_t> (channel)];
+        const auto peak = std::exchange (c.harmonicPeak, 0.0);
+        return c.level > 1.0e-6 ? 100.0 * peak / c.level : 0.0;
+    }
     static constexpr double restBiasVolts = -8.0, fullBiasVolts = -1.0, gridVoltsPerUnit = 0.5;
     static constexpr double attackMs = 2.0, releaseMs = 150.0, fullBloomOverDb = 12.0, presenceHz = 1000.0;
 
 private:
     struct Channel
     {
-        DoubleBiquad::State air, low, mid;
+        DoubleBiquad::State air, low, mid, harmonics;
         double presenceState = 0, presenceInput = 0;
+        double harmonicPeak = 0, level = 0; // The level held as the irons' is.
     };
-    double rate = 192000.0, gmFull = 1.0, gmRest = 0.0, airShare = 0, lowShare = 0, midShare = 0, presenceCoefficient = 0;
+    double rate = 192000.0, gmFull = 1.0, gmRest = 0.0, airShare = 0, lowShare = 0, midShare = 0, presenceCoefficient = 0, levelDecay = 1;
     DoubleBiquad::Coefficients airFilter, lowFilter, midFilter;
     AnalogDetector detector;
     std::array<Channel, 2> channelStates;

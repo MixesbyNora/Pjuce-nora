@@ -1,4 +1,5 @@
 #include "GainTube.h"
+#include "Saturation.h"
 
 namespace GainTube
 {
@@ -37,6 +38,17 @@ Curve::Curve (Tube tubeType, double plateVolts, double quiescentGrid, double min
             (evaluate (tubeType, plate, mid).dVg < target ? lo : hi) = mid;
         }
         bias[i] = 0.5 * (lo + hi);
+    }
+    // The second harmonic is gm' / (4 gm) of the swing, which a balanced pair cancels;
+    // the third is gm'' / (24 gm) of the squared swing.
+    bend.resize (bias.size());
+    tilt.resize (bias.size());
+    for (std::size_t i = 0; i < bend.size(); ++i)
+    {
+        constexpr auto h = 0.1;
+        const auto gm = [&] (double grid) { return evaluate (tubeType, plate, grid).dVg; };
+        bend[i] = 100.0 * std::abs (gm (bias[i] + h) - 2.0 * gm (bias[i]) + gm (bias[i] - h)) / (h * h * 24.0 * gm (bias[i]));
+        tilt[i] = 100.0 * std::abs (gm (bias[i] + h) - gm (bias[i] - h)) / (2.0 * h * 4.0 * gm (bias[i]));
     }
 }
 
@@ -109,13 +121,16 @@ double Curve::gmAt (double grid) const noexcept
     return slope[i] + t * (slope[i + 1] - slope[i]);
 }
 
-double Curve::biasFor (double reductionDb) const noexcept
+double Curve::atReduction (const std::vector<double>& table, double reductionDb) const noexcept
 {
-    const auto position = std::clamp (reductionDb / reductionStep, 0.0, static_cast<double> (bias.size() - 1));
-    const auto i = std::min (static_cast<std::size_t> (position), bias.size() - 2);
+    const auto position = std::clamp (reductionDb / reductionStep, 0.0, static_cast<double> (table.size() - 1));
+    const auto i = std::min (static_cast<std::size_t> (position), table.size() - 2);
     const auto t = position - static_cast<double> (i);
-    return bias[i] + t * (bias[i + 1] - bias[i]);
+    return table[i] + t * (table[i + 1] - table[i]);
 }
+double Curve::biasFor (double reductionDb) const noexcept { return atReduction (bias, reductionDb); }
+double Curve::bendFor (double reductionDb) const noexcept { return atReduction (bend, reductionDb); }
+double Curve::tiltFor (double reductionDb) const noexcept { return atReduction (tilt, reductionDb); }
 
 double Curve::gainFor (double controlVolts) const noexcept
 {
@@ -162,5 +177,11 @@ double Cell::process (double x, double reductionDb, double gridGain) const noexc
     // Each grid is driven through the source; driven positive, it draws current
     // and its peaks round off (the bias is grid-to-cathode, so the cathode is 0 V here).
     return (current * (tube->currentAt (Curve::gridFor (bias + swing)) - second * tube->currentAt (Curve::gridFor (bias - swing))) - idleOffset) * scale / gridGain;
+}
+
+double Cell::distortion (double x, double reductionDb, double gridGain) const noexcept
+{
+    return Saturation::gainTube (std::abs (gridVolts * gridGain * x), tube->biasFor (reductionDb) + offset, tube->bendFor (reductionDb),
+        tube->tiltFor (reductionDb) * std::abs (second - 1.0) / (second + 1.0));
 }
 }

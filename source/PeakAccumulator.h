@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cmath>
 
@@ -36,12 +37,15 @@ struct LevelMeterPeaks
 {
     struct Readings { float inL, inR, outL, outR; };
     std::atomic<float> inL { 0.0f }, inR { 0.0f }, outL { 0.0f }, outR { 0.0f };
+    // Each channel's distortion from its tubes and transformers, in percent.
+    std::array<std::atomic<float>, 2> saturation {};
 
     Readings read() noexcept
     {
         return { PeakAccumulator::read (inL), PeakAccumulator::read (inR),
             PeakAccumulator::read (outL), PeakAccumulator::read (outR) };
     }
+    std::array<float, 2> readSaturation() noexcept { return { PeakAccumulator::read (saturation[0]), PeakAccumulator::read (saturation[1]) }; }
 
     void reset() noexcept
     {
@@ -49,5 +53,6 @@ struct LevelMeterPeaks
         inR.store (0.0f, std::memory_order_relaxed);
         outL.store (0.0f, std::memory_order_relaxed);
         outR.store (0.0f, std::memory_order_relaxed);
+        for (auto& s : saturation) s.store (0.0f, std::memory_order_relaxed);
     }
 };

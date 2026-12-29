@@ -59,6 +59,8 @@ private:
     // follower (Output Tube, Tube Amount) and VTB1148 (Output XFRM, Xfrm Amount),
     // solved jointly. Then LF Mono and Digital OUT at the base rate.
     float processAnalog (juce::AudioBuffer<float>& wet, int channels) noexcept;
+    // How hard each channel's tubes and irons worked over the block, for the lights.
+    void publishSaturation (LevelMeterPeaks*, int channels, bool bypassed) noexcept;
     StereoCompressor compressor;
     AirStage air;
     VtbTransformerCore inputTransformer, outputTransformer;
@@ -66,6 +68,9 @@ private:
     juce::AudioBuffer<double> scratch;
     juce::AudioBuffer<float> compressorBlock;
     juce::SmoothedValue<float> outputActive, inputActive;
+    // The levels Mix blends while it is below 100 %, for the lights' share of it.
+    std::array<double, 2> wetLevel {}, dryLevel {};
+    double levelDecay = 1.0;
     // The M/S matrix around the analog region (docs/ChannelMode.md): 0 is L/R, 1 is
     // M/S; in between a rotation, so a mode change crossfades and stays invertible.
     std::array<float, 2> channelPeaks {}, sidechainPeaks {};

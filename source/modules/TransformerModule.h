@@ -225,6 +225,9 @@ public:
         previousVoltage = (u - b * i) / a;
         return topology == Topology::shunt ? previousVoltage : rl * i;
     }
+    // How far the last sample pushed the core: its magnetizing current against the
+    // knee of the saturation curve (1 is well into the bend).
+    double coreDrive() const noexcept { return std::abs (current) / parameters.knee; }
     SolverDiagnostics diagnostics;
 private:
     SmoothElement smooth;

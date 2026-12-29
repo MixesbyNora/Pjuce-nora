@@ -266,15 +266,18 @@ float StereoCompressor::process (juce::AudioBuffer<float>& buffer, int numInputC
             continue;
         }
         const auto headroomGain = std::pow (10.0, headroom / 20.0), ampGain = std::pow (10.0, ampDrive / 20.0);
+        const auto looking = --untilLook <= 0;
+        if (looking) untilLook = Saturation::stride (rate);
         const auto fade = fading ? static_cast<double> (elementFade.getNextValue()) : 0.0;
         for (int channel = 0; channel < numChannels; ++channel)
         {
             const auto ch = static_cast<std::size_t> (channel);
+            auto* work = looking ? &working[ch] : nullptr;
             const auto x = static_cast<double> (channels[channel][sample]);
             const auto makeupGain = static_cast<double> (juce::Decibels::decibelsToGain (makeup[ch]));
-            auto y = active.render (ch, x, reductionDb[ch], outputGain[ch], makeupGain, headroomGain, ampGain, clean[ch], mix);
+            auto y = active.render (ch, x, reductionDb[ch], outputGain[ch], makeupGain, headroomGain, ampGain, clean[ch], mix, work);
             if (fading)
-                y += fade * (next.render (ch, x, reductionDb[ch], outputGain[ch], makeupGain, headroomGain, ampGain, clean[ch], mix) - y);
+                y += fade * (next.render (ch, x, reductionDb[ch], outputGain[ch], makeupGain, headroomGain, ampGain, clean[ch], mix, work) - y);
             channels[channel][sample] = static_cast<float> (y);
         }
         if (fading && ! elementFade.isSmoothing())
