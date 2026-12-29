@@ -141,6 +141,8 @@ FrontPanel::FrontPanel (PluginProcessor& processorToUse) : processor (processorT
         addKnob ("fbff" + s, "fbff" + s);
         addKnob ("makeup" + s, "makeup" + s);
         addKnob ("calibration" + s, "calibration" + s);
+        addKnob ("dcThreshold" + s, "dcThreshold" + s);
+        findKnob ("dcThreshold" + s)->setTitle ("DC THRESHOLD"); // Printed DC.
     }
     addKnob ("channelMode", CompressorParameters::channelModeId);
     addKnob ("stereoLink", CompressorParameters::stereoLink.id);
@@ -149,7 +151,6 @@ FrontPanel::FrontPanel (PluginProcessor& processorToUse) : processor (processorT
     addKnob ("compMix", CompressorParameters::compMix.id);
     addKnob ("tubeDrive", BaParameters::tubeDrive.id);
     addKnob ("xfrmDrive", BaParameters::xfrmDrive.id);
-    addSettingKnob ("dcThreshold", 0.0);
 
     addParameterToggle ("xfrmOut", BaParameters::xfrmOut.id);
     addParameterToggle ("outputTubeOut", BaParameters::outputTubeOut.id);
@@ -170,6 +171,9 @@ FrontPanel::FrontPanel (PluginProcessor& processorToUse) : processor (processorT
 
     addTopBar();
 
+    valueTag = std::make_unique<ValueTag> (*art);
+    addChildComponent (*valueTag);
+    for (const auto* id : { "dcThreshold", "dcThreshold2" }) addValueTag (id, id);
     popover = std::make_unique<ValuePopover> (*art);
     addChildComponent (*popover);
     const auto& folds = art->layout()["fold_outs"];
@@ -306,16 +310,14 @@ void FrontPanel::addKnob (const juce::String& id, const juce::String& parameterI
     dials.add (DialAttachment::forScale (parameter (parameterId), *knob, *spec, std::move (display)).release());
 }
 
-void FrontPanel::addSettingKnob (const juce::String& id, double defaultDial)
+void FrontPanel::addValueTag (const juce::String& id, const juce::String& parameterId)
 {
-    const auto* spec = art->control (id);
-    jassert (spec != nullptr);
-    auto* knob = knobs.add (new PanelKnob (*art, id, id));
-    knob->setTitle (spec->label);
-    knob->setDoubleClickReturnValue (true, defaultDial);
-    knob->setValue (static_cast<double> (processor.getPanelSetting (juce::Identifier (id), defaultDial)), juce::dontSendNotification);
-    knob->onValueChange = [this, knob, id] { processor.setPanelSetting (juce::Identifier (id), knob->getValue()); };
-    addAndMakeVisible (knob);
+    auto* knob = findKnob (id);
+    jassert (knob != nullptr);
+    // Only the user's own moves call these; automation and the control link don't.
+    const auto show = [this, knob, &p = parameter (parameterId)] { valueTag->show (*knob, p); };
+    knob->onDragStart = show;
+    knob->onValueChange = show;
 }
 
 void FrontPanel::addParameterToggle (const juce::String& id, const juce::String& parameterId)
@@ -513,6 +515,7 @@ void FrontPanel::updateDisplays()
     const auto now = juce::Time::getMillisecondCounterHiRes();
     const auto dt = lastUpdateMs > 0.0 ? juce::jlimit (0.0, 0.25, (now - lastUpdateMs) * 0.001) : 1.0;
     lastUpdateMs = now;
+    valueTag->update (now);
     const auto value = [this] (const juce::String& id) { auto& p = parameter (id); return p.convertFrom0to1 (p.getValue()); };
 
     const auto mode = juce::roundToInt (value (CompressorParameters::channelModeId));

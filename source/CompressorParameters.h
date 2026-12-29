@@ -3,6 +3,7 @@
 #include "SidechainEq.h"
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <utility>
 
 namespace CompressorParameters
@@ -57,11 +58,17 @@ inline constexpr const char* scFilter2Id = "scFilter2";
 // Calibration became per channel (owner decision 2026-11-07, the panel's silver
 // trim beside each Input Level); channel 2's is appended with version hint 14.
 inline constexpr Specification calibration2 { "calibration2", "Calibration 2", "dB", -24.0f, 24.0f, 0.0f, 0.1f };
+// DC Threshold (owner decisions 2026-12-29, docs/DcThreshold.md): the sidechain's bias, as on
+// the UnFairchild, one trim per channel above Calibration. 5 is the sound without it. Turned
+// down, the knee is softer, the ratio lower and Threshold more sensitive; turned up, the
+// opposite. Appended with version hint 18.
+inline constexpr Specification dcThreshold { "dcThreshold", "DC Threshold", "", 0.0f, 10.0f, 5.0f, 0.1f };
+inline constexpr Specification dcThreshold2 { "dcThreshold2", "DC Threshold 2", "", 0.0f, 10.0f, 5.0f, 0.1f };
 // Channel 1's control and channel 2's, pair by pair (the control link moves them together).
-inline constexpr std::array<std::pair<const char*, const char*>, 9> channelPairs { {
+inline constexpr std::array<std::pair<const char*, const char*>, 10> channelPairs { {
     { "input", "input2" }, { "threshold", "threshold2" }, { "attack", "attack2" }, { "release", "release2" },
     { "makeup", "makeup2" }, { "scFilter", "scFilter2" }, { "fbff", "fbff2" }, { "calibration", "calibration2" },
-    { SidechainEq::userIds[0], SidechainEq::userIds[1] } } };
+    { SidechainEq::userIds[0], SidechainEq::userIds[1] }, { "dcThreshold", "dcThreshold2" } } };
 inline constexpr const char* channelModeId = "channelMode";
 inline constexpr std::array channelModes { "L/R Linked", "L/R Unlinked", "L/R Variable", "M/S Linked", "M/S Unlinked", "M/S Variable" };
 inline constexpr Specification stereoLink { "stereoLink", "Stereo Link", "%", 0.0f, 100.0f, 100.0f, 0.1f };
@@ -86,6 +93,24 @@ inline double linkAmount (int mode, float stereoLinkPercent) noexcept
     }
 }
 
+// What a DC Threshold setting does to the detector: nothing at all at 5.
+struct SidechainBias
+{
+    double thresholdShiftDb = 0.0, gainDb = 0.0; // 12AL5: on Threshold's level and the sidechain amplifier.
+    float ratio = 4.0f, kneeDb = 6.0f;           // Digital law.
+};
+inline SidechainBias sidechainBias (float dial) noexcept
+{
+    // The delay bias in volts sets the 12AL5's knee and ratio; the gain in front of it keeps
+    // Threshold from moving as far as the bias does. It must still move enough that turning
+    // down always compresses more: at 6 dB the softer ratio undid that below 2.5. Ranges
+    // picked by measurement, for the owner to tune by ear.
+    constexpr auto biasRangeDb = 12.0, thresholdRangeDb = 9.0;
+    const auto turn = std::clamp ((static_cast<double> (dial) - 5.0) / 5.0, -1.0, 1.0);
+    return { thresholdRangeDb * turn, (biasRangeDb - thresholdRangeDb) * turn,
+        static_cast<float> (4.0 * std::pow (2.0, turn)), static_cast<float> (6.0 * std::pow (0.4, turn)) };
+}
+
 constexpr std::size_t stepCount (const Specification& spec) noexcept
 {
     return static_cast<std::size_t> ((spec.maximum - spec.minimum) / spec.step + 0.5f) + 1;
@@ -102,6 +127,7 @@ struct Values
     float fbffPercent = fbff.defaultValue;
     float calibrationDb = calibration.defaultValue;
     float releaseModPercent = releaseMod.defaultValue;
+    float dcThreshold = CompressorParameters::dcThreshold.defaultValue;
     // One channel's own controls. The fields above are channel 1's; channel 2 follows
     // them unless secondIndependent (so code that sets only those gets two
     // identical channels).
@@ -112,6 +138,7 @@ struct Values
         int scFilterMode = 0;
         float fbffPercent = fbff.defaultValue;
         float calibrationDb = calibration.defaultValue;
+        float dcThreshold = CompressorParameters::dcThreshold.defaultValue;
     };
     bool secondIndependent = false;
     ChannelControls second {};
@@ -123,7 +150,7 @@ struct Values
     ChannelControls controls (int channel) const noexcept
     {
         if (channel > 0 && secondIndependent) return second;
-        return { inputDb, thresholdDb, attackMs, releaseMs, makeupDb, scFilterMode, fbffPercent, calibrationDb };
+        return { inputDb, thresholdDb, attackMs, releaseMs, makeupDb, scFilterMode, fbffPercent, calibrationDb, dcThreshold };
     }
 };
 }

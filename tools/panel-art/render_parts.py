@@ -84,6 +84,27 @@ def turning(control):
     return next(o for o in objects if o.name.startswith(name) and "CONTROL" in o.name)
 
 
+def moved_controls():
+    """The scene has DC Threshold as a knob in the shared strip. We have one trim per channel
+    above CAL instead (owner, 2026-12-29), and the strip's other knobs spread over its room."""
+    for o in [objects["dcThreshold"], *objects["dcThreshold"].children_recursive]:
+        bpy.data.objects.remove(o)
+    for channel in ("", "2"):
+        source, copies = objects["calibration" + channel], {}
+        for o in [source, *source.children_recursive]:
+            copies[o] = o.copy()
+            copies[o].name = o.name.replace("calibration" + channel, "dcThreshold" + channel, 1)
+            for c in o.users_collection:
+                c.objects.link(copies[o])
+        for o, made in copies.items():
+            if o.parent in copies:
+                made.parent, made.matrix_parent_inverse = copies[o.parent], o.matrix_parent_inverse.copy()
+    for control in ("dcThreshold", "dcThreshold2", "releaseMod", "air", "compMix", "tubeDrive", "xfrmDrive"):
+        x, y = images(control)[0]["centre"]
+        objects[RENAMED.get(control, control)].location[:2] = x - 660, 336 - y
+    bpy.context.view_layer.update()
+
+
 def set_dial(control, frame):
     turning(control).rotation_euler[2] = math.radians(135 - frame * 270 / 128)
 
@@ -225,6 +246,7 @@ def dial(name, control, half, frames=range(129)):
     turning(control).rotation_euler[2] = start
 
 
+moved_controls()
 use_gpu()
 scene.render.use_persistent_data = True
 scene.render.image_settings.file_format = "PNG"
@@ -262,9 +284,10 @@ for channel in ("", "2"):
     dial("scFilter" + channel, "scFilter" + channel, 45, [round(128 * i / 7) for i in range(8)])
     for c in ("attack", "release"):
         dial(c + channel, c + channel, SMALL)
-    dial("calibration" + channel, "calibration" + channel, 14)
+    for c in ("calibration", "dcThreshold"):
+        dial(c + channel, c + channel, 14)
 dial("channelMode", "channelMode", POINTER, [0, 26, 51, 77, 102, 128])
-for c in ("stereoLink", "dcThreshold", "releaseMod", "air", "compMix", "tubeDrive", "xfrmDrive"):
+for c in ("stereoLink", "releaseMod", "air", "compMix", "tubeDrive", "xfrmDrive"):
     dial(c, c, POINTER)
 
 for c in [f"meter{s}{n}" for n in "12" for s in ("Gr", "In", "Out", "Off")] + ["xfrmOut", "outputTubeOut"]:
@@ -609,6 +632,11 @@ if wanted_group("plate"):
     menu = (round(menu[0]), round(menu[1]), round(menu[2]), round(menu[3]))
     made = plate(menu)
     render("plate_menu", 0, menu)
+    for o in made:
+        o.hide_render = True
+    tag = tuple(layout["value_tag"]["bounds"])
+    made = plate(tag)
+    render("plate_valueTag", 0, tag)
     for o in made:
         o.hide_render = True
     popover = tuple(layout["popover"]["bounds_logical"])

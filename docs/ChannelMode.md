@@ -8,9 +8,9 @@
   M/S Unlinked, M/S Variable. Default **L/R Linked** (the previous behaviour).
 - **Stereo Link** (0–100%, default 100%) works in the Variable modes only.
 - **Per-channel compressor controls,** the analog mockup's set: Input,
-  Threshold, Attack, Release, SC Filter, FB/FF and Makeup. Channel 2 is Right,
-  or Side in M/S.
-  - Global: Calibration, Release Mod, Headroom, the Amounts, IN/OUT, Mix and
+  Threshold, Attack, Release, SC Filter, FB/FF and Makeup; later also Calibration and
+  [DC Threshold](DcThreshold.md). Channel 2 is Right, or Side in M/S.
+  - Global: Release Mod, Headroom, the Amounts, IN/OUT, Mix and
     LFM.
 - **Control Link** (default on): moving one channel's control moves the other by
   the same amount, so an offset is kept.

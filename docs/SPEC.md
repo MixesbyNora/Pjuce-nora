@@ -231,8 +231,8 @@ without allocating, locking, or logging in the audio callback. The temporary
 generic editor is enlarged to fit all controls beside the gain-reduction meter.
 
 HR (headroom) and the oversampling menu came later (docs/Overdrive.md,
-docs/Oversampling.md). Stereo CH MODE, DC Threshold,
-Release Mod controls, and tube saturation remain out of scope. Input/output meters
+docs/Oversampling.md), as did CH MODE (docs/ChannelMode.md), Release Mod
+(docs/Detector.md), DC Threshold (docs/DcThreshold.md) and the tubes. Input/output meters
 are implemented below.
 
 ## Bottom bar meters

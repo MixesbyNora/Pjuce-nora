@@ -96,7 +96,7 @@ constexpr std::array stages { Stage { "tubeDrive", "ampTubeOut", 1000.0 }, Stage
 TEST_CASE ("Tube Drive and Xfrm Drive are appended last, at 0 %", "[stage-drive][parameters]")
 {
     PluginProcessor processor;
-    int index = processor.getParameters().size() - 77;
+    int index = processor.getParameters().size() - 79;
     for (const auto& spec : { BaParameters::tubeDrive, BaParameters::xfrmDrive })
     {
         auto* drive = parameter (processor, spec.id);

@@ -91,8 +91,8 @@ public:
     // The rate the detector's filters run at.
     double getDetectorRate() const noexcept;
 
-    // Front panel positions that have no parameter yet (DC Threshold,
-    // the meter views), saved with the session. Message thread only.
+    // What the front panel shows that is no parameter (the meter views, which
+    // panels are open), saved with the session. Message thread only.
     juce::var getPanelSetting (const juce::Identifier& name, const juce::var& fallback) const;
     void setPanelSetting (const juce::Identifier& name, const juce::var& value);
 
@@ -160,6 +160,8 @@ private:
     const std::atomic<float>* scFilter2 = nullptr;
     const std::atomic<float>* fbff2 = nullptr;
     const std::atomic<float>* calibration2 = nullptr;
+    const std::atomic<float>* dcThreshold = nullptr;
+    const std::atomic<float>* dcThreshold2 = nullptr;
     const std::atomic<float>* channelMode = nullptr;
     const std::atomic<float>* stereoLink = nullptr;
     const std::atomic<float>* controlLinked = nullptr;

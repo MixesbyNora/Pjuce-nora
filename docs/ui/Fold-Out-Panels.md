@@ -16,8 +16,8 @@
   L/M or R/S. In the M/S modes the channels are Mid and Side.
 - Input is after the IN gain; output is where the output meters read.
 - The dashed **threshold line** (owner, 2026-12-27) follows the Threshold knobs. It stands where
-  compression starts on the input's scale: Threshold less Input Level and Calibration, which come
-  before the detector. BOTH shows two named lines when the channels differ. It is faint while the
+  compression starts on the input's scale: Threshold as DC Threshold shifts it, less Input Level
+  and Calibration, which come before the detector. BOTH shows two named lines when the channels differ. It is faint while the
   channel isn't compressing (OFF or bypass), and waits at the edge when it is beyond the scale.
 - **SIDECHAIN** (owner, 2026-12-27) is what the detector hears, after the filter or USER EQ and on
   the input's scale: compression starts where it crosses the threshold line, which the input no

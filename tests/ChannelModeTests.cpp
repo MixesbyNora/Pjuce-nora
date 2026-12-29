@@ -94,8 +94,8 @@ TEST_CASE ("Channel mode, Stereo Link, Control Link and channel 2's controls are
         auto* b = parameter (processor, second);
         REQUIRE (a != nullptr);
         REQUIRE (b != nullptr);
-        // Calibration became per channel later, and USER came with the sidechain EQ.
-        CHECK (b->getVersionHint() == (juce::String (second) == "calibration2" ? 14 : juce::String (second) == "scUser2" ? 17 : 12));
+        // Calibration became per channel later, USER came with the sidechain EQ, then DC Threshold.
+        CHECK (b->getVersionHint() == (juce::String (second) == "calibration2" ? 14 : juce::String (second) == "scUser2" ? 17 : juce::String (second) == "dcThreshold2" ? 18 : 12));
         CHECK (b->getName (32) == a->getName (32) + " 2");
         CHECK (b->getNormalisableRange().start == Catch::Approx (a->getNormalisableRange().start));
         CHECK (b->getNormalisableRange().end == Catch::Approx (a->getNormalisableRange().end));
@@ -313,7 +313,7 @@ TEST_CASE ("Calibration is per channel, appended after AIR", "[channel-mode][con
     PluginProcessor processor;
     auto* second = parameter (processor, "calibration2");
     REQUIRE (second != nullptr);
-    CHECK (processor.getParameters().indexOf (second) == processor.getParameters().size() - 81);
+    CHECK (processor.getParameters().indexOf (second) == processor.getParameters().size() - 83);
     CHECK (second->getCurrentValueAsText() == "0.0");
 
     // L/R Unlinked, identical signals: more Calibration on channel 2 compresses it more.
@@ -457,13 +457,13 @@ TEST_CASE ("The compression switches and Comp Mix are appended after Calibration
         CHECK (static_cast<juce::AudioProcessorParameter*> (off)->getText (0.0f, 16) == "On");
         CHECK (static_cast<juce::AudioProcessorParameter*> (off)->getValueForText ("Off") == 1.0f);
         CHECK (static_cast<juce::AudioProcessorParameter*> (off)->getValueForText ("On") == 0.0f);
-        CHECK (processor.getParameters().indexOf (off) == count - 80 + ch);
+        CHECK (processor.getParameters().indexOf (off) == count - 82 + ch);
     }
     auto* mix = parameter (processor, "compMix");
     REQUIRE (mix != nullptr);
     CHECK (mix->getVersionHint() == 15);
     CHECK (mix->convertFrom0to1 (mix->getDefaultValue()) == Catch::Approx (100.0f));
-    CHECK (processor.getParameters().indexOf (mix) == count - 78);
+    CHECK (processor.getParameters().indexOf (mix) == count - 80);
 }
 
 TEST_CASE ("OFF removes one channel's compression and leaves the other's", "[comp-off]")

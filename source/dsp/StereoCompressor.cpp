@@ -55,7 +55,11 @@ void StereoCompressor::setParameters (const CompressorParameters::Values& values
         calibrationDb[i].setTargetValue (c.calibrationDb);
         makeupDb[i].setTargetValue (c.makeupDb);
         feedbackAmount[i].setTargetValue ((100.0f - c.fbffPercent) * 0.01f);
-        gainComputers[i].setThresholdDb (c.thresholdDb);
+        const auto bias = CompressorParameters::sidechainBias (c.dcThreshold);
+        const auto thresholdDb = static_cast<double> (c.thresholdDb) + bias.thresholdShiftDb;
+        biasGainDb[i] = bias.gainDb;
+        gainComputers[i].setThresholdDb (static_cast<float> (thresholdDb));
+        gainComputers[i].setShape (bias.ratio, bias.kneeDb);
         envelopes[i].setTimes (c.attackMs, c.releaseMs);
         envelopes[i].setReleaseMod (values.releaseModPercent * 0.01f);
         const auto user = c.scFilterMode == SidechainEq::userMode;
@@ -63,7 +67,7 @@ void StereoCompressor::setParameters (const CompressorParameters::Values& values
         userEq[i] = user;
         if (user) sidechainEqs[i].set (values.eq[i]);
         sidechainFilters[i].setMode (user ? SidechainFilterSettings::defaultMode : c.scFilterMode);
-        analogSettings[i] = { c.thresholdDb, c.attackMs, c.releaseMs, values.releaseModPercent * 0.01, sidechainGainDb };
+        analogSettings[i] = { thresholdDb, c.attackMs, c.releaseMs, values.releaseModPercent * 0.01, sidechainGainDb + biasGainDb[i] };
         detector.configure (ch, analogSettings[i]);
     }
 }
@@ -92,8 +96,9 @@ void StereoCompressor::setDetector (Detector d) noexcept
         sidechainGainDb = d.sidechainGainDb;
         for (int ch = 0; ch < 2; ++ch)
         {
-            analogSettings[static_cast<std::size_t> (ch)].sidechainGainDb = sidechainGainDb;
-            detector.configure (ch, analogSettings[static_cast<std::size_t> (ch)]);
+            const auto i = static_cast<std::size_t> (ch);
+            analogSettings[i].sidechainGainDb = sidechainGainDb + biasGainDb[i];
+            detector.configure (ch, analogSettings[i]);
         }
     }
 }

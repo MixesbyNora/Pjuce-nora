@@ -26,7 +26,8 @@ perspective are right for each control, and it lies over the picture without a s
 - **Words are printed in the render,** from `panel-layout.json`, so they catch the light.
   The plugin draws only the
   pop-ups' text and the Sidechain EQ's readouts.
-- **Our changes to Codex's scene:** TUBE DRIVE and XFRM DRIVE (it had the older MIX
+- **Our changes to Codex's scene:** DC Threshold as a trim per channel above CAL instead of a
+  knob in the shared strip, whose other knobs spread out (owner, 2026-12-29); TUBE DRIVE and XFRM DRIVE (it had the older MIX
   names), and a brighter top end for the tubes: idle and working looked the same, so the
   compression could not be seen in them. Idle is Codex's.
 - **Not modelled:** light a tube, lamp or needle casts on its neighbours, beyond its own

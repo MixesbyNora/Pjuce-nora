@@ -48,6 +48,13 @@ TEST_CASE ("Editor is the fixed-size front panel, with the generic controls behi
     // Optional local snapshot for inspecting the panel without opening an audio device.
     if (const auto* previewPath = std::getenv ("LUMIERE_EDITOR_PREVIEW"))
     {
+        // With LUMIERE_PREVIEW_TURN=<knob>, as it is being turned: DC Threshold shows its value.
+        if (const auto* turned = std::getenv ("LUMIERE_PREVIEW_TURN"))
+        {
+            auto* knob = panel->findKnob (juce::String::fromUTF8 (turned));
+            REQUIRE (knob != nullptr);
+            knob->setValue (0.73, juce::sendNotificationSync);
+        }
         panel->updateDisplays();
         const auto image = editor->createComponentSnapshot (editor->getLocalBounds(), true, 2.0f);
         juce::FileOutputStream output { juce::File (juce::String::fromUTF8 (previewPath)) };

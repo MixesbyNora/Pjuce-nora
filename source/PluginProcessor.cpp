@@ -43,6 +43,8 @@ PluginProcessor::PluginProcessor()
        scFilter2 (parameters.getRawParameterValue (CompressorParameters::scFilter2Id)),
        fbff2 (parameters.getRawParameterValue (CompressorParameters::fbff2.id)),
        calibration2 (parameters.getRawParameterValue (CompressorParameters::calibration2.id)),
+       dcThreshold (parameters.getRawParameterValue (CompressorParameters::dcThreshold.id)),
+       dcThreshold2 (parameters.getRawParameterValue (CompressorParameters::dcThreshold2.id)),
        channelMode (parameters.getRawParameterValue (CompressorParameters::channelModeId)),
        stereoLink (parameters.getRawParameterValue (CompressorParameters::stereoLink.id)),
        controlLinked (parameters.getRawParameterValue (CompressorParameters::controlLinkId)),
@@ -285,6 +287,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout PluginProcessor::createParam
                 logRange (SidechainEq::minimumQ, SidechainEq::maximumQ), initial.q,
                 juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float value, int) { return juce::String (value, 2); })));
         }
+    // Each channel's DC Threshold, appended with version hint 18.
+    for (const auto& spec : { CompressorParameters::dcThreshold, CompressorParameters::dcThreshold2 })
+        addAmount ({ spec.id, spec.name, spec.unit, spec.minimum, spec.maximum, spec.step, spec.defaultValue }, 18);
     return layout;
 }
 
@@ -325,7 +330,8 @@ CompressorParameters::Values PluginProcessor::readParameters() const noexcept
         getSidechainFilter (0),
         fbff->load (std::memory_order_relaxed),
         calibration->load (std::memory_order_relaxed),
-        releaseMod->load (std::memory_order_relaxed) };
+        releaseMod->load (std::memory_order_relaxed),
+        dcThreshold->load (std::memory_order_relaxed) };
     values.secondIndependent = true;
     if (controlLinked->load (std::memory_order_relaxed) >= 0.5f)
     {
@@ -337,13 +343,15 @@ CompressorParameters::Values PluginProcessor::readParameters() const noexcept
         values.second = { follow (values.inputDb, 0, CompressorParameters::input2), follow (values.thresholdDb, 1, CompressorParameters::threshold2),
             follow (values.attackMs, 2, CompressorParameters::attack2), follow (values.releaseMs, 3, CompressorParameters::release2),
             follow (values.makeupDb, 4, CompressorParameters::makeup2), values.scFilterMode, follow (values.fbffPercent, 6, CompressorParameters::fbff2),
-            follow (values.calibrationDb, 7, CompressorParameters::calibration2) };
+            follow (values.calibrationDb, 7, CompressorParameters::calibration2),
+            follow (values.dcThreshold, 9, CompressorParameters::dcThreshold2) };
     }
     else
         values.second = { input2->load (std::memory_order_relaxed), threshold2->load (std::memory_order_relaxed),
             attack2->load (std::memory_order_relaxed), release2->load (std::memory_order_relaxed),
             makeup2->load (std::memory_order_relaxed), getSidechainFilter (1),
-            fbff2->load (std::memory_order_relaxed), calibration2->load (std::memory_order_relaxed) };
+            fbff2->load (std::memory_order_relaxed), calibration2->load (std::memory_order_relaxed),
+            dcThreshold2->load (std::memory_order_relaxed) };
     values.channelMode = juce::roundToInt (channelMode->load (std::memory_order_relaxed));
     values.stereoLinkPercent = stereoLink->load (std::memory_order_relaxed);
     for (std::size_t ch = 0; ch < 2; ++ch) values.off[ch] = compOff[ch]->load (std::memory_order_relaxed) >= 0.5f;
@@ -372,7 +380,7 @@ SidechainEq::Settings PluginProcessor::readSidechainEq (std::size_t channel) con
 float PluginProcessor::getThresholdAtInput (int channel) const noexcept
 {
     const auto c = readParameters().controls (channel);
-    return c.thresholdDb - c.inputDb - c.calibrationDb;
+    return c.thresholdDb + static_cast<float> (CompressorParameters::sidechainBias (c.dcThreshold).thresholdShiftDb) - c.inputDb - c.calibrationDb;
 }
 
 int PluginProcessor::getSidechainFilter (int channel) const noexcept

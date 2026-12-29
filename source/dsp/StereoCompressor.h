@@ -113,6 +113,7 @@ private:
     AnalogDetector detector;
     std::array<AnalogDetector::Settings, 2> analogSettings;
     double sidechainGainDb = 0.0, link = 1.0;
+    std::array<double, 2> biasGainDb {}; // DC Threshold's share of the sidechain gain.
     bool analog = false;
     // `reduction` is what each detector asks for, `applied` what reaches the audio:
     // the same unless that channel's compression is off (engaged 0) or fading.

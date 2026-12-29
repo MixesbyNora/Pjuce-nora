@@ -1,6 +1,7 @@
 #pragma once
 
-// Stateless curve evaluation apart from the threshold setting. Positive return
+// Stateless curve evaluation apart from its settings: 4:1 with a 6 dB knee unless DC Threshold
+// says otherwise (docs/DcThreshold.md). Positive return
 // values represent attenuation in dB. This class has no envelope or audio I/O.
 class SoftKneeGainComputer
 {
@@ -12,11 +13,16 @@ public:
         thresholdDb = newThresholdDb;
     }
 
+    void setShape (float newRatio, float newKneeDb) noexcept
+    {
+        slope = 1.0f - 1.0f / newRatio;
+        kneeDb = newKneeDb;
+    }
+
     float getGainReductionDb (float inputLevelDb) const noexcept
     {
         const auto overDb = inputLevelDb - thresholdDb;
-        constexpr auto halfKneeDb = kneeDb * 0.5f;
-        constexpr auto slope = 1.0f - 1.0f / ratio;
+        const auto halfKneeDb = kneeDb * 0.5f;
 
         if (overDb <= -halfKneeDb)
             return 0.0f;
@@ -29,6 +35,5 @@ public:
     }
 
 private:
-    static constexpr float kneeDb = 6.0f;
-    float thresholdDb = 0.0f;
+    float thresholdDb = 0.0f, slope = 1.0f - 1.0f / ratio, kneeDb = 6.0f;
 };

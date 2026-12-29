@@ -28,6 +28,9 @@ You need Blender 5.2. Nothing else has to be installed.
    blender -b --factory-startup --python-exit-code 1 -P tools/panel-art/pack_parts.py -- <render folder> assets/ui/panel/parts
    ```
 
+`render_parts.py` also moves what we place differently from the scene (`moved_controls`: DC
+Threshold's trims and the shared strip), from the layout's centres.
+
 If a legend changes, every part whose crop contains it must be rendered again, and `base`.
 
 When Codex changes only some of the scene, render `base` first and compare it with the old one:

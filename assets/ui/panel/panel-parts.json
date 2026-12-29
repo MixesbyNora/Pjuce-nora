@@ -8,7 +8,7 @@
   "air": {
    "file": "air.frames",
    "rect": [
-    606,
+    521,
     478,
     124,
     124
@@ -92,7 +92,7 @@
   "compMix": {
    "file": "compMix.frames",
    "rect": [
-    748,
+    691,
     478,
     124,
     124
@@ -103,13 +103,24 @@
   "dcThreshold": {
    "file": "dcThreshold.frames",
    "rect": [
-    322,
-    478,
-    124,
-    124
+    164,
+    104,
+    28,
+    28
    ],
-   "circle": 62.0,
-   "feather": 4
+   "circle": 14.0,
+   "feather": 2
+  },
+  "dcThreshold2": {
+   "file": "dcThreshold2.frames",
+   "rect": [
+    164,
+    308,
+    28,
+    28
+   ],
+   "circle": 14.0,
+   "feather": 2
   },
   "dim_eqFreq": {
    "file": "dim_eqFreq.frames",
@@ -852,6 +863,16 @@
    ],
    "corner": 6
   },
+  "plate_valueTag": {
+   "file": "plate_valueTag.frames",
+   "rect": [
+    160,
+    63,
+    36,
+    20
+   ],
+   "corner": 6
+  },
   "release": {
    "file": "release.frames",
    "rect": [
@@ -877,7 +898,7 @@
   "releaseMod": {
    "file": "releaseMod.frames",
    "rect": [
-    464,
+    350,
     478,
     124,
     124
@@ -974,7 +995,7 @@
   "tubeDrive": {
    "file": "tubeDrive.frames",
    "rect": [
-    890,
+    862,
     478,
     124,
     124

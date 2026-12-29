@@ -58,6 +58,57 @@ void PanelKnob::paint (juce::Graphics& g)
 }
 
 //==============================================================================
+ValueTag::ValueTag (PanelArt::Library& library) : art (library)
+{
+    const auto& spec = art.layout()["value_tag"];
+    plate = spec["plate"].toString();
+    textSize = static_cast<float> (static_cast<double> (spec["text_size"]));
+    centreAbove = static_cast<float> (static_cast<double> (spec["centre_above"]));
+    if (const auto* p = art.part (plate)) setSize (p->bounds.getWidth(), p->bounds.getHeight());
+    setInterceptsMouseClicks (false, false);
+}
+
+void ValueTag::show (PanelKnob& knobToShow, juce::RangedAudioParameter& itsParameter)
+{
+    knob = &knobToShow;
+    parameter = &itsParameter;
+    const auto centre = knob->getBounds().toFloat().getCentre().translated (0.0f, -centreAbove);
+    setBounds (getLocalBounds().toFloat().withCentre (centre).toNearestInt());
+    movedMs = juce::Time::getMillisecondCounterHiRes();
+    setVisible (true);
+    update (movedMs);
+}
+
+void ValueTag::update (double nowMs)
+{
+    if (! isVisible() || knob == nullptr) return;
+    if (knob->isMouseButtonDown()) movedMs = nowMs;
+    if (nowMs - movedMs > lingerMs)
+    {
+        setVisible (false);
+        return;
+    }
+    if (const auto now = parameter->getCurrentValueAsText(); now != text)
+    {
+        text = now;
+        repaint();
+    }
+}
+
+void ValueTag::paint (juce::Graphics& g)
+{
+    const auto* p = art.part (plate);
+    if (p == nullptr) return;
+    art.draw (g, plate, 0, p->bounds.getPosition());
+    PanelArt::Op op;
+    op.kind = PanelArt::Op::Kind::text;
+    op.text = text;
+    op.size = textSize;
+    op.position = getLocalBounds().toFloat().getCentre();
+    art.drawText (g, op, PanelArt::amber);
+}
+
+//==============================================================================
 DialAttachment::DialAttachment (juce::RangedAudioParameter& parameter, PanelKnob& knobToUse, Mapping mapping, Inverse inverse)
     : knob (knobToUse), toValue (std::move (mapping)), toDial (std::move (inverse)),
       attachment (parameter, [this] (float value) { setDial (value); })

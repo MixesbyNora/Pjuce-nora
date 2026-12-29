@@ -34,6 +34,30 @@ private:
     std::vector<int> detentFrames;
 };
 
+// A small plate above a control that has no printed scale, with its value while it is moved.
+class ValueTag : public juce::Component
+{
+public:
+    explicit ValueTag (PanelArt::Library&);
+    // Over that knob, from now until a moment after it is let go.
+    void show (PanelKnob&, juce::RangedAudioParameter&);
+    // Follows the value and hides when it is time; the panel's timer calls it.
+    void update (double nowMs);
+    const PanelKnob* shownFor() const noexcept { return isVisible() ? knob : nullptr; }
+    const juce::String& getText() const noexcept { return text; }
+    void paint (juce::Graphics&) override;
+
+    static constexpr double lingerMs = 1000.0;
+
+private:
+    PanelArt::Library& art;
+    PanelKnob* knob = nullptr;
+    juce::RangedAudioParameter* parameter = nullptr;
+    juce::String plate, text;
+    float textSize = 12.0f, centreAbove = 45.0f;
+    double movedMs = 0.0;
+};
+
 // Turns a PanelKnob's dial position into a parameter value along a printed scale.
 class DialAttachment : private juce::Slider::Listener
 {

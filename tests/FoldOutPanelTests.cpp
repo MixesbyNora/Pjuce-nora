@@ -357,6 +357,11 @@ TEST_CASE ("The threshold line follows the Threshold knobs", "[foldout][visualiz
     only (-36.0f);
     unit.set ("calibration", -4.0f);
     only (-32.0f);
+    // So does DC Threshold: up, it takes more level.
+    unit.set ("dcThreshold", 10.0f);
+    only (-23.0f);
+    unit.set ("dcThreshold", 5.0f);
+    only (-32.0f);
 
     // Two that differ, each with its name; then one at a time.
     unit.set (CompressorParameters::controlLinkId, 0.0f);

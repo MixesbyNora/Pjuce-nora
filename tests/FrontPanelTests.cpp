@@ -90,10 +90,10 @@ TEST_CASE ("The panel art loads, with every position of every control", "[frontp
     for (const auto* id : { "Low", "Peak", "High" }) check (juce::String ("key_eqShape") + id, 4);
     check ("key_eqMode", 24);
     whole = art->canvas();
-    for (const auto* id : { "input", "threshold", "fbff", "makeup", "attack", "release", "calibration" })
+    for (const auto* id : { "input", "threshold", "fbff", "makeup", "attack", "release", "calibration", "dcThreshold" })
         for (const auto* channel : { "", "2" })
             check (juce::String (id) + channel, 129);
-    for (const auto* id : { "stereoLink", "stereoLinkLit", "dcThreshold", "releaseMod", "air", "compMix", "tubeDrive", "xfrmDrive", "plate_knob" })
+    for (const auto* id : { "stereoLink", "stereoLinkLit", "releaseMod", "air", "compMix", "tubeDrive", "xfrmDrive", "plate_knob" })
         check (id, 129);
     check ("scFilter", 8);
     check ("scFilter2", 8);
@@ -112,7 +112,7 @@ TEST_CASE ("The panel art loads, with every position of every control", "[frontp
         for (const auto* source : { "Gr", "In", "Out" })
             check (juce::String ("lit_meter") + source + channel, 1);
     }
-    for (const auto* id : { "bars", "lit_stereoLink", "plate_menu", "plate_popover" })
+    for (const auto* id : { "bars", "lit_stereoLink", "plate_menu", "plate_popover", "plate_valueTag" })
         check (id, 1);
     REQUIRE (art->part ("needle") != nullptr);
     CHECK (art->part ("needle")->frames.size() == 1);
@@ -140,7 +140,7 @@ TEST_CASE ("The panel keeps recent art between paints, within its memory limit",
     std::vector<Shown> all;
     for (const auto density : { 1, 2 })
         for (const auto* id : { "base", "fold_visualizer", "fold_sidechainEq", "input", "input2", "threshold", "threshold2", "attack", "attack2", "release",
-                 "release2", "scFilter", "scFilter2", "fbff", "fbff2", "makeup", "makeup2", "channelMode", "stereoLink", "dcThreshold", "releaseMod", "air",
+                 "release2", "scFilter", "scFilter2", "fbff", "fbff2", "makeup", "makeup2", "channelMode", "stereoLink", "dcThreshold", "dcThreshold2", "calibration", "calibration2", "plate_valueTag", "releaseMod", "air",
                  "compMix", "tubeDrive", "xfrmDrive", "tube1", "tube2", "vu1Dark", "vu2Dark", "bars", "eqFreq", "eqGain", "eqQ", "key_oversampling", "key_panels" })
             all.push_back ({ art->part (id), density, art->image (*art->part (id), 0, density) });
     for (const auto& one : all)
@@ -155,8 +155,8 @@ TEST_CASE ("Each control lies over its own place in the panel picture without a 
     // its default, except for Threshold and the two drives: -18 dB and 50 % when the panel
     // was rendered.
     const auto base = art->image (*art->part ("base"), 0, 2).convertedToFormat (juce::Image::ARGB);
-    const std::vector<std::pair<const char*, int>> defaults { { "input", 64 }, { "threshold2", 58 }, { "attack", 85 }, { "makeup", 0 }, { "calibration", 64 },
-        { "channelMode", 0 }, { "compMix", 128 }, { "tubeDrive", 64 }, { "xfrmDrive", 64 }, { "key_monitor1", 0 }, { "key_bypass", 0 },
+    const std::vector<std::pair<const char*, int>> defaults { { "input", 64 }, { "threshold2", 58 }, { "attack", 85 }, { "makeup", 0 }, { "calibration", 64 }, { "dcThreshold", 64 }, { "dcThreshold2", 64 },
+        { "channelMode", 0 }, { "stereoLink", 128 }, { "releaseMod", 64 }, { "air", 0 }, { "compMix", 128 }, { "tubeDrive", 64 }, { "xfrmDrive", 64 }, { "key_monitor1", 0 }, { "key_bypass", 0 },
         { "tube1", 0 }, { "tube2", 0 }, { "meterGr1", 8 }, { "meterIn1", 8 }, { "meterOut1", 8 }, { "meterOff1", 8 }, { "meterGr2", 8 }, { "meterIn2", 8 },
         { "meterOut2", 8 }, { "meterOff2", 8 }, { "xfrmOut", 8 }, { "outputTubeOut", 8 } };
     for (const auto& [id, frame] : defaults)
@@ -229,7 +229,7 @@ TEST_CASE ("At the plugin's defaults every control shows its approved default fr
             else
                 CHECK (panel.findToggle (id) != nullptr);
         }
-    CHECK (checked == 24);
+    CHECK (checked == 25);
     // Stage switches are down in circuit, GR is the meter's first view.
     CHECK (panel.findToggle ("xfrmOut")->currentFrame() == 8);
     CHECK (panel.findToggle ("meterGr1")->currentFrame() == 0);
@@ -303,19 +303,54 @@ TEST_CASE ("Knobs read the printed scales and drive their parameters", "[frontpa
         CHECK (get (processor, "calibration") == Catch::Approx (0.0f).margin (1.0e-4));
     }
 
-    SECTION ("Controls without processing yet keep their position in the session")
+    SECTION ("Each channel's DC Threshold has its own trim, straight up at 5")
     {
-        auto* dc = panel.findKnob ("dcThreshold");
-        REQUIRE (dc != nullptr);
-        CHECK (dc->getValue() == Catch::Approx (0.0));
-        dc->setValue (0.25, juce::sendNotificationSync);
-        juce::MemoryBlock block;
-        processor.getStateInformation (block);
-        PluginProcessor restored;
-        restored.setStateInformation (block.getData(), static_cast<int> (block.getSize()));
-        FrontPanel restoredPanel (restored);
-        CHECK (restoredPanel.findKnob ("dcThreshold")->getValue() == Catch::Approx (0.25));
+        set (processor, CompressorParameters::controlLinkId, 0.0f);
+        auto* trim = panel.findKnob ("dcThreshold2");
+        REQUIRE (trim != nullptr);
+        CHECK (trim->currentFrame() == 64);
+        trim->setValue (1.0, juce::sendNotificationSync);
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (100);
+        CHECK (get (processor, "dcThreshold2") == Catch::Approx (10.0f));
+        CHECK (get (processor, "dcThreshold") == Catch::Approx (5.0f));
+        set (processor, "dcThreshold", 2.5f);
+        CHECK (panel.findKnob ("dcThreshold")->getValue() == Catch::Approx (0.25));
     }
+}
+
+TEST_CASE ("DC Threshold shows its value above the trim while it is moved", "[frontpanel]")
+{
+    juce::ScopedJuceInitialiser_GUI gui;
+    PluginProcessor processor;
+    FrontPanel panel (processor);
+    auto& tag = panel.getValueTag();
+    CHECK (tag.shownFor() == nullptr);
+    for (const auto* id : { "dcThreshold", "dcThreshold2" })
+    {
+        auto* trim = panel.findKnob (id);
+        REQUIRE (trim != nullptr);
+        trim->setValue (0.73, juce::sendNotificationSync);
+        CHECK (tag.shownFor() == trim);
+        CHECK (tag.getText() == "7.3");
+        // Right above it, clear of the trim, its caption and the knobs beside it, and no
+        // obstacle to the mouse.
+        CHECK (tag.getBounds().getCentreX() == trim->getBounds().getCentreX());
+        CHECK (tag.getBottom() < trim->getY());
+        CHECK_FALSE (tag.getBounds().intersects (panel.findKnob (juce::String (id).replace ("dcThreshold", "input"))->getBounds()));
+        CHECK_FALSE (tag.getBounds().intersects (panel.findKnob (juce::String (id).replace ("dcThreshold", "threshold"))->getBounds()));
+        CHECK_FALSE (tag.hitTest (tag.getWidth() / 2, tag.getHeight() / 2));
+    }
+    // It stays a moment, following the value, then goes.
+    const auto now = juce::Time::getMillisecondCounterHiRes();
+    set (processor, "dcThreshold2", 4.0f);
+    tag.update (now + 0.5 * ValueTag::lingerMs);
+    CHECK (tag.getText() == "4.0");
+    tag.update (now + 2.0 * ValueTag::lingerMs);
+    CHECK (tag.shownFor() == nullptr);
+    // Automation alone doesn't bring it up, nor do the other controls.
+    set (processor, "dcThreshold", 9.0f);
+    panel.findKnob ("threshold")->setValue (0.5, juce::sendNotificationSync);
+    CHECK (tag.shownFor() == nullptr);
 }
 
 TEST_CASE ("Switches and the top bar drive the plugin", "[frontpanel]")

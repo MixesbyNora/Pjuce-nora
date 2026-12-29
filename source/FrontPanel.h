@@ -6,9 +6,8 @@
 
 // The analog skin's front panel: the picture of the whole unit, with every control and
 // display laid over its own place in it (PanelArt.h).
-// Controls with no parameter yet (DC Threshold, the meter switches'
-// views) keep their position in the session's panel settings until
-// their processing exists.
+// The meter switches' views and which panels are open are no parameters: they are kept in the
+// session's panel settings.
 class FrontPanel : public juce::Component, private juce::Timer
 {
 public:
@@ -34,6 +33,8 @@ public:
     bool stereoLinkActive() const noexcept { return stereoActive; }
     int meterSource (int channel) const;
     juce::Component* openPopover() const;
+    // The value over a trim while it is moved.
+    ValueTag& getValueTag() const { return *valueTag; }
 
     // The panels that fold out below; the PANELS menu's rows, in its order. Hidden, they
     // are gone and the front panel is shorter.
@@ -53,7 +54,7 @@ private:
     void arrangePanels();
     void toggleMenu (PanelMenu&);
     void closeMenus();
-    void addSettingKnob (const juce::String& id, double defaultDial);
+    void addValueTag (const juce::String& id, const juce::String& parameterId);
     void addParameterToggle (const juce::String& id, const juce::String& parameterId);
     void addMeterSwitches (int channel);
     PanelButton& addButton (const juce::String& id);
@@ -76,6 +77,7 @@ private:
     std::unique_ptr<LedBay> bay;
     juce::OwnedArray<PanelPatch> patches;
     std::unique_ptr<ValuePopover> popover;
+    std::unique_ptr<ValueTag> valueTag;
     std::unique_ptr<PanelMenu> menu, panelsMenu, eqMenu;
     std::unique_ptr<VisualizerPanel> visualizer;
     std::unique_ptr<SidechainEqPanel> sidechainEq;
