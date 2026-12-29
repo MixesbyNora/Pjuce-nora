@@ -51,6 +51,54 @@ juce::AudioBuffer<float> sine (int channels, int samples, double sampleRate)
 }
 }
 
+TEST_CASE ("The VU needle reaches short gain reduction and returns smoothly", "[meters]")
+{
+    constexpr auto frame = 1.0 / 30.0;
+    // One look at 10 dB, then none: the needle still gets to the 10.
+    VuNeedle needle;
+    needle.update (0.0f, true, 1.0);
+    auto deepest = 0.0f, before = 0.0f;
+    needle.update (-10.0f, true, frame);
+    for (int i = 0; i < 30; ++i)
+    {
+        const auto shown = needle.update (0.0f, true, frame);
+        if (i > 4) CHECK (shown >= before - 0.001f); // Straight back, without wavering.
+        deepest = std::min (deepest, shown);
+        before = shown;
+    }
+    CHECK (deepest == Catch::Approx (-10.0f).margin (0.1f));
+    CHECK (before == Catch::Approx (0.0f).margin (0.01f));
+
+    // The screen stalls right after a hit: it still arrives before it turns back.
+    needle.update (-14.0f, true, 0.001);
+    CHECK (needle.update (0.0f, true, 0.2) == Catch::Approx (-14.0f).margin (0.1f));
+
+    // Large buffers show some blocks twice: it keeps returning, without stops.
+    VuNeedle returning;
+    returning.update (-14.0f, true, 1.0);
+    auto reduction = 14.0f, last = -14.0f;
+    for (int i = 0; i < 20; ++i)
+    {
+        if (i % 4 != 3) reduction *= 0.9f;
+        const auto now = returning.update (-reduction, true, frame);
+        CAPTURE (i, now, last);
+        if (i > 3) CHECK (now > last + 0.02f * reduction); // The hold is over by then.
+        last = now;
+    }
+
+    // Levels move it like a VU meter's: 99% in 300 ms, both ways.
+    VuNeedle level;
+    level.update (-20.0f, false, 1.0);
+    auto shown = level.update (0.0f, false, frame);
+    CHECK (shown < -10.0f);
+    for (int i = 1; i < 9; ++i) shown = level.update (0.0f, false, frame);
+    CHECK (shown == Catch::Approx (-0.2f).margin (0.05f));
+
+    // Silence leaves it on its stop, not far below, so it moves off at once.
+    level.update (-100.0f, false, 10.0);
+    CHECK (level.update (0.0f, false, 0.065) == Catch::Approx (-20.0f * std::exp (-1.0f)).margin (0.1f));
+}
+
 TEST_CASE ("Peak accumulator captures a mid-block spike and resets on read", "[meters][peaks]")
 {
     std::array<float, 4096> samples {};

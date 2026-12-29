@@ -693,10 +693,10 @@
   "lit_stereoLink": {
    "file": "lit_stereoLink.frames",
    "rect": [
-    190,
-    462,
-    104,
-    126
+    232,
+    477,
+    20,
+    12
    ],
    "feather": 3
   },
@@ -1303,6 +1303,43 @@
     124,
     350,
     221
+   ]
+  },
+  "key_meterBay": {
+   "file": "key_meterBay.frames",
+   "rect": [
+    52,
+    633,
+    22,
+    22
+   ]
+  },
+  "lit_tallMidSide": {
+   "file": "lit_tallMidSide.frames",
+   "rect": [
+    104,
+    708,
+    42,
+    30
+   ],
+   "feather": 1
+  },
+  "tallBars": {
+   "file": "tallBars.frames",
+   "rect": [
+    152,
+    628,
+    1024,
+    110
+   ]
+  },
+  "tallMeters": {
+   "file": "tallMeters.frames",
+   "rect": [
+    0,
+    602,
+    1320,
+    150
    ]
   }
  }

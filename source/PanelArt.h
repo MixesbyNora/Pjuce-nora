@@ -9,7 +9,7 @@
 // 1320 x 672 canvas. The fold-out panels' pictures lie below it, both open.
 namespace PanelArt
 {
-inline const juce::Colour ivory { 0xffe8dcc0 }, amber { 0xffe5a652 }, dim { 0xff7a6d59 };
+inline const juce::Colour ivory { 0xffe8dcc0 }, amber { 0xffe5a652 }, dim { 0xff7a6d59 }, red { 0xffff5a3c };
 
 // Something the panel shows in more than one state: a dial in its positions, a lamp lit.
 struct Part
@@ -39,6 +39,8 @@ struct Op
     bool rightAligned = false, leftAligned = false;
     std::vector<juce::Point<float>> points;
 };
+
+Op opFrom (const juce::var&); // As the layout has it.
 
 // A printed scale position: the value written there and the dial angle that points at it.
 struct ScalePoint

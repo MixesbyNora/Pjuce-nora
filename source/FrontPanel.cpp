@@ -7,8 +7,11 @@ namespace
 using PanelArt::Op;
 
 constexpr auto grForFullGlowDb = 12.0f;
-constexpr auto vuTimeConstantSeconds = 0.065; // 99% in 300 ms.
 constexpr auto ledFallDbPerSecond = 24.0f;
+// Longer than bypass takes to fade (10 ms), with room for the DAW's buffers.
+constexpr auto bypassSettlesMs = 150.0;
+// Longer than any usual block.
+constexpr auto audioStoppedMs = 300.0;
 constexpr auto heatFallPerSecond = 3.0f;
 constexpr auto insideRow = 3; // In the PANELS menu, under its own heading.
 const std::array<const char*, 3> meterSourceNames { "Gr", "In", "Out" };
@@ -171,6 +174,8 @@ FrontPanel::FrontPanel (PluginProcessor& processorToUse) : processor (processorT
     }
     bay = std::make_unique<LedBay> (*art);
     addAndMakeVisible (*bay);
+    tallMeters = std::make_unique<TallMeters> (*art);
+    addChildComponent (*tallMeters);
 
     addTopBar();
     inside = std::make_unique<InsidePanel> (*art);
@@ -213,6 +218,9 @@ FrontPanel::FrontPanel (PluginProcessor& processorToUse) : processor (processorT
 
     // Clicks anywhere else close an open popover or menu.
     addMouseListener (this, true);
+    // What was played while the window was closed is no peak of now.
+    processor.readLevelPeaks();
+    processor.readGainReductionDb();
     updateDisplays();
     startTimerHz (30);
 }
@@ -257,7 +265,7 @@ void FrontPanel::addFilterKnob (int channel)
 namespace
 {
 const std::array<const char*, 2> panelSettings { "visualizerShown", "sidechainEqShown" };
-constexpr auto insideSetting = "insideShown";
+constexpr auto insideSetting = "insideShown", tallMetersSetting = "metersTall";
 }
 
 bool FrontPanel::isPanelVisible (FoldOut panel) const
@@ -279,6 +287,17 @@ bool FrontPanel::isInsideVisible() const
 void FrontPanel::setInsideVisible (bool shouldShow)
 {
     processor.setPanelSetting (insideSetting, shouldShow);
+    updateDisplays();
+}
+
+bool FrontPanel::areMetersTall() const
+{
+    return static_cast<bool> (processor.getPanelSetting (tallMetersSetting, false));
+}
+
+void FrontPanel::setMetersTall (bool shouldBeTall)
+{
+    processor.setPanelSetting (tallMetersSetting, shouldBeTall);
     updateDisplays();
 }
 
@@ -307,7 +326,11 @@ void FrontPanel::arrangePanels()
     if (! showEq) eqMenu->setVisible (false);
     visualizer->setVisible (showVisualizer);
     sidechainEq->setVisible (showEq);
-    auto bottom = art->canvas().y;
+    const auto tall = areMetersTall();
+    tallMeters->setVisible (tall);
+    bay->setVisible (! tall);
+    findButton ("meterBay")->setLit (tall);
+    auto bottom = art->canvas().y + (tall ? tallMeters->extraHeight() : 0);
     for (auto* panel : { static_cast<juce::Component*> (visualizer.get()), static_cast<juce::Component*> (sidechainEq.get()) })
         if (panel->isVisible())
         {
@@ -473,6 +496,9 @@ void FrontPanel::addTopBar()
     addButton ("ioLink").onClick = [flip] { flip (BaParameters::ioLink.id); };
     addButton ("bypass").onClick = [flip] { flip (BaParameters::bypass.id); };
     addButton ("controlLink").onClick = [flip] { flip (CompressorParameters::controlLinkId); };
+    auto& more = addButton ("meterBay");
+    more.setTitle ("More meters");
+    more.onClick = [this] { setMetersTall (! areMetersTall()); };
 }
 
 void FrontPanel::togglePopover (PanelButton& button, const juce::String& parameterId, const juce::String& title)
@@ -557,7 +583,7 @@ void FrontPanel::updateDisplays()
     }
     const auto now = juce::Time::getMillisecondCounterHiRes();
     const auto dt = lastUpdateMs > 0.0 ? juce::jlimit (0.0, 0.25, (now - lastUpdateMs) * 0.001) : 1.0;
-    lastUpdateMs = now;
+    const auto previousMs = std::exchange (lastUpdateMs, now);
     valueTag->update (now);
     const auto value = [this] (const juce::String& id) { auto& p = parameter (id); return p.convertFrom0to1 (p.getValue()); };
 
@@ -577,22 +603,37 @@ void FrontPanel::updateDisplays()
     const auto headroom = value (BaParameters::headroom.id);
     const auto peaks = processor.readLevelPeaks();
     const auto saturation = processor.readSaturation();
-    const std::array<float, 4> levels { toDb (peaks.inL), toDb (peaks.inR), toDb (peaks.outL), toDb (peaks.outR) };
+    const std::array<float, 4> peaksDb { toDb (peaks.inL), toDb (peaks.inR), toDb (peaks.outL), toDb (peaks.outR) };
+    // With large buffers, a look may come between two blocks: no news is not silence, unless
+    // the audio has stopped.
+    if (const auto blocks = processor.getMeteredBlocks(); blocks != blocksSeen || now - lastBlockMs > audioStoppedMs)
+    {
+        blocksSeen = blocks;
+        lastBlockMs = now;
+        levelsDb = peaksDb;
+    }
     for (std::size_t row = 0; row < 4; ++row)
-        ledDb[row] = bypassed ? -100.0f : std::max (levels[row], ledDb[row] - ledFallDbPerSecond * static_cast<float> (dt));
+        ledDb[row] = bypassed ? -100.0f : std::max (levelsDb[row], ledDb[row] - ledFallDbPerSecond * static_cast<float> (dt));
     bay->setLevels (ledDb);
+    // The peak numbers stay, so nothing bypassed may reach them: a reading counts only if all of
+    // it is from after bypass was switched off and has faded out.
+    if (bypassed || wasBypassed) peaksCountFromMs = now + bypassSettlesMs;
+    wasBypassed = bypassed;
+    const std::array<float, 4> unmetered { -100.0f, -100.0f, -100.0f, -100.0f };
+    const auto deepest = processor.readGainReductionDb();
+    const auto reduction = bypassed ? std::array<float, 2> {} : deepest;
+    tallMeters->update (ledDb, previousMs < peaksCountFromMs ? unmetered : peaksDb, reduction, midSide, now);
 
-    const auto smoothing = static_cast<float> (1.0 - std::exp (-dt / vuTimeConstantSeconds));
     for (int ch = 0; ch < 2; ++ch)
     {
         const auto i = static_cast<std::size_t> (ch);
-        const auto gr = bypassed ? 0.0f : processor.getGainReductionDb (ch);
+        const auto gr = reduction[i];
         tubes[i]->setGlow (gr / grForFullGlowDb);
         // VU: GR reads down from 0; IN and OUT read +4 dBu as 0 VU, with Headroom
         // setting where 0 dBu sits (0 dBu = -Headroom dBFS).
-        const auto target = sources[i] == 0 ? -gr : levels[i + (sources[i] == 1 ? 0 : 2)] + headroom - 4.0f;
-        vuReading[i] += (target - vuReading[i]) * smoothing;
-        vus[i]->setReading (bypassed ? -40.0f : vuReading[i]);
+        const auto target = sources[i] == 0 ? -gr : levelsDb[i + (sources[i] == 1 ? 0 : 2)] + headroom - 4.0f;
+        const auto reading = needles[i].update (target, sources[i] == 0, dt);
+        vus[i]->setReading (bypassed ? VuNeedle::lowest : reading);
         vus[i]->setLit (! bypassed);
         // Saturation LED: how much this channel's tubes and transformers distort.
         heat[i] = bypassed ? 0.0f : std::max (Saturation::heatFor (saturation[i]), heat[i] - heatFallPerSecond * static_cast<float> (dt));
@@ -627,6 +668,7 @@ void FrontPanel::paint (juce::Graphics& g)
     // The fold-outs can end between two pixels; this is what shows through there.
     g.fillAll (juce::Colour (0xff141312));
     // The inside view's picture covers most of this one, and its tubes redraw often.
-    if (inside->isVisible()) g.excludeClipRegion (inside->getBounds().reduced (2));
+    for (const auto* cover : std::initializer_list<const juce::Component*> { inside.get(), tallMeters.get() })
+        if (cover->isVisible()) g.excludeClipRegion (cover->getBounds().reduced (2));
     art->drawPicture (g, "base", {}, background);
 }

@@ -197,6 +197,8 @@ set(SourceFiles
     source/PanelControls.cpp
     source/InsidePanel.h
     source/InsidePanel.cpp
+    source/TallMeters.h
+    source/TallMeters.cpp
     source/FrontPanel.h
     source/FrontPanel.cpp
     source/GainReductionMeter.h

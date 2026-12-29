@@ -117,6 +117,30 @@ bool isPixelForPixel (juce::Graphics& g) noexcept
     return std::abs (g.getInternalContext().getPhysicalPixelScaleFactor() - static_cast<float> (densityFor (g))) < 0.0005f;
 }
 
+Op opFrom (const juce::var& o)
+{
+    Op op;
+    const auto kind = o["op"].toString();
+    op.kind = kind == "text" ? Op::Kind::text : kind == "circle" ? Op::Kind::circle : kind == "polyline" ? Op::Kind::polyline
+            : kind == "lamp"   ? Op::Kind::lamp : kind == "vu" ? Op::Kind::vu : Op::Kind::image;
+    op.control = o["control"].toString();
+    op.resource = o["resource"].toString();
+    op.text = o["text"].toString();
+    op.frame = static_cast<int> (o["frame"]);
+    op.position = point (o.hasProperty ("anchor") ? o["anchor"] : o["centre"]);
+    op.size = number (o["size"]);
+    op.radius = number (o["radius"]);
+    op.width = number (o["width"], 1.0f);
+    op.rotation = number (o["rotation"]);
+    op.rightAligned = o["alignment"].toString() == "rm";
+    if (o.hasProperty ("color")) op.colour = colour (o["color"]);
+    if (o.hasProperty ("tint_rgb")) op.colour = colour (o["tint_rgb"]);
+    if (const auto* points = o["points"].getArray())
+        for (const auto& p : *points)
+            op.points.push_back (point (p));
+    return op;
+}
+
 int Library::frameForDegrees (float degrees) noexcept
 {
     return juce::jlimit (0, 128, juce::roundToInt ((degrees + 135.0f) * 128.0f / 270.0f));
@@ -162,29 +186,7 @@ Library::Library()
         }
 
     if (const auto* list = layoutJson["scenes"]["default"].getArray())
-        for (const auto& o : *list)
-        {
-            Op op;
-            const auto kind = o["op"].toString();
-            op.kind = kind == "text" ? Op::Kind::text : kind == "circle" ? Op::Kind::circle : kind == "polyline" ? Op::Kind::polyline
-                    : kind == "lamp"   ? Op::Kind::lamp : kind == "vu" ? Op::Kind::vu : Op::Kind::image;
-            op.control = o["control"].toString();
-            op.resource = o["resource"].toString();
-            op.text = o["text"].toString();
-            op.frame = static_cast<int> (o["frame"]);
-            op.position = point (o.hasProperty ("anchor") ? o["anchor"] : o["centre"]);
-            op.size = number (o["size"]);
-            op.radius = number (o["radius"]);
-            op.width = number (o["width"], 1.0f);
-            op.rotation = number (o["rotation"]);
-            op.rightAligned = o["alignment"].toString() == "rm";
-            if (o.hasProperty ("color")) op.colour = colour (o["color"]);
-            if (o.hasProperty ("tint_rgb")) op.colour = colour (o["tint_rgb"]);
-            if (const auto* points = o["points"].getArray())
-                for (const auto& p : *points)
-                    op.points.push_back (point (p));
-            ops.push_back (std::move (op));
-        }
+        for (const auto& o : *list) ops.push_back (opFrom (o));
 
     const auto [font, fontSize] = embedded ("BarlowCondensed-Medium.ttf");
     typeface = juce::Typeface::createSystemTypefaceFor (font, static_cast<std::size_t> (fontSize));
@@ -255,7 +257,7 @@ juce::Image Library::remember (const Part& p, int frame, int density, juce::Imag
     cache.push_front ({ &p, frame, density, scale, offset, image, bytes });
     // The panels' own pictures are needed by every paint: they stay, and don't take room
     // from the moving ones.
-    const auto stays = [] (const Part& kept) { return kept.id == "base" || kept.id == "inside" || kept.id.startsWith ("fold_"); };
+    const auto stays = [] (const Part& kept) { return kept.id == "base" || kept.id == "inside" || kept.id == "tallMeters" || kept.id.startsWith ("fold_"); };
     if (stays (p)) return image;
     cacheBytes += bytes;
     for (auto old = std::prev (cache.end()); cacheBytes > cacheLimitBytes && old != cache.begin();)

@@ -107,9 +107,19 @@ public:
         return currentGainReductionDb.load (std::memory_order_relaxed);
     }
 
+    // Each channel's deepest reduction since the last read; between two blocks, the latest
+    // block's. Single UI consumer.
+    std::array<float, 2> readGainReductionDb() noexcept
+    {
+        const auto deepest = levelPeaks.readReductionDb();
+        return { std::max (deepest[0], getGainReductionDb (0)), std::max (deepest[1], getGainReductionDb (1)) };
+    }
+
     // How much each channel's tubes and transformers have distorted at most since the
     // last read, in percent (Left/Right, or Mid/Side in the M/S modes). Single UI consumer.
     std::array<float, 2> readSaturation() noexcept { return levelPeaks.readSaturation(); }
+    // Changes with every block, once its levels are there to read.
+    std::uint32_t getMeteredBlocks() const noexcept { return levelPeaks.blocks.load (std::memory_order_acquire); }
     // Single UI consumer: each channel resets atomically after returning its peak.
     LevelMeterPeaks::Readings readLevelPeaks() noexcept
     {

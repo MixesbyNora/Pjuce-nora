@@ -25,7 +25,7 @@ scene = bpy.context.scene
 objects = scene.objects
 W, H, MARGIN, SAMPLES = 2640, 1344, 8, 128  # Crops get a margin the denoiser can use.
 TOP_SPEC = {"pill": (46, 26, 13), "pill_wide": (58, 26, 13), "segment": (47, 26, 2), "link": (34, 26, 5),
-            "power": (34, 34, 17), "dropdown": (90, 26, 5), "ctrl_link": (29, 21, 2)}
+            "power": (34, 34, 17), "dropdown": (90, 26, 5), "ctrl_link": (29, 21, 2), "bay": (22, 22, 2)}
 VISUALIZER_TOP, EQ_TOP, STACK = 672, 836, 1056  # The fold-out panels below the unit, both shown.
 RENAMED = {"tubeDrive": "tubeMix", "xfrmDrive": "xfrmMix"}  # The scene's names for them.
 
@@ -102,6 +102,15 @@ def moved_controls():
     for control in ("dcThreshold", "dcThreshold2", "releaseMod", "air", "compMix", "tubeDrive", "xfrmDrive"):
         x, y = images(control)[0]["centre"]
         objects[RENAMED.get(control, control)].location[:2] = x - 660, 336 - y
+    # The meter strip's + key is ours too (owner, 2026-12-29): CTRL LINK's, but square.
+    for part in ("Recess", "Key"):
+        o = objects[part + " • controlLink"].copy()
+        o.name, o.data = part + " • meterBay", o.data.copy()
+        for v in o.data.vertices:
+            v.co.x -= math.copysign(3.5, v.co.x)
+        x, y = images("meterBay")[0]["centre"]
+        o.location[:2] = x - 660, 336 - y
+        objects[part + " • controlLink"].users_collection[0].objects.link(o)
     bpy.context.view_layer.update()
 
 
@@ -193,6 +202,66 @@ def set_segments(lit):
             db = -60 + (o.location.x + 660 - spec["x_start"]) / ((zero - spec["x_start"]) / 60)
             colour = "green" if db < spec["colours"]["green_below_db"] else "yellow" if db < spec["colours"]["yellow_below_db"] else "red"
             o.data.materials[0] = segment_materials[colour if lit else "unlit"]
+
+
+def tall_meters():
+    """The meter strip as its + key opens it: taller, with bigger segments, two rows of gain
+    reduction and room for the numbers, which the plugin writes."""
+    spec, before = layout["tall_meters"], {}
+    extra, segments = spec["extra"], spec["segments"]
+
+    def own(o):
+        before[o] = (o.data, o.location.copy())
+        o.data = o.data.copy()
+        return o.data
+
+    for name in ("Seam bed", "Rack ear", "Rack ear.001", "Meter tray", "Smoked meter bed"):
+        for v in own(objects[name]).vertices:
+            v.co.y -= extra if v.co.y < 0 else 0
+    # Its words are a stencil of their own, moved up to fit the panel's.
+    bed = bpy.data.materials["03 • Black nickel"].copy()
+    bed.node_tree.nodes["Vector Math.002"].inputs[1].default_value[1] = .5 + extra / 672
+    objects["Smoked meter bed"].data.materials[0] = bed
+
+    def words(name):
+        next(n for n in bed.node_tree.nodes if n.type == "TEX_IMAGE").image = bpy.data.images.load(str(INK / f"ink-tall-{name}.png"))
+
+    old = [o for o in objects if o.name.startswith("Phosphor")]
+    first, rows = old[0], spec["level_rows"] + spec["reduction_rows"]
+    added = [first.copy() for _ in range(segments["count"] * len(rows) - len(old))]
+    for o in added:
+        first.users_collection[0].objects.link(o)
+    w, h = (size / 2 - f for size, f in zip(segments["size"], first.dimensions.xy / 2))
+    amber = glowing("Bar reduction", (1, .27, .015), .74, .33)
+    lit = {}
+    for i, o in enumerate(old + added):
+        row, column = divmod(i, segments["count"])
+        for v in own(o).vertices:
+            v.co.x += math.copysign(w, v.co.x)
+            v.co.y += math.copysign(h, v.co.y)
+        o.data.materials[0] = segment_materials["unlit"]
+        x = segments["x_start"] + segments["pitch"] * (column + .5)
+        o.location[:2] = x - 660, 336 - rows[row]
+        db = spec["level_from_db"] * (1 - (column + .5) / segments["count"])
+        colours = layout["led_segments"]["colours"]
+        lit[o] = amber if row >= len(spec["level_rows"]) else segment_materials[
+            "green" if db < colours["green_below_db"] else "yellow" if db < colours["yellow_below_db"] else "red"]
+    use_height(672 + extra)
+    words("lr")
+    render("tallMeters", 0, spec["bounds"])
+    words("ms")
+    render("lit_tallMidSide", 0, spec["mid_side_bounds"])
+    words("lr")
+    for o, material in lit.items():
+        o.data.materials[0] = material
+    top, bottom = rows[0] - 7, rows[-1] + 7
+    render("tallBars", 0, (segments["x_start"] - 8, top, segments["pitch"] * segments["count"] + 16, bottom - top + (bottom - top) % 2))
+    for o in added:
+        before.pop(o)
+        bpy.data.objects.remove(o)
+    for o, (data, place) in before.items():
+        o.data, o.location = data, place
+    use_height(672)
 
 
 def set_needle(index, visible, degrees=0.0):
@@ -317,6 +386,9 @@ if wanted("bars"):
     render("bars", 0, (152, 618, 1096, 44))
     set_segments(False)
 
+if wanted_group("tall") or wanted("lit_tallMidSide"):
+    tall_meters()
+
 if wanted_group("vu"):
     for i, n in ((1, "vu1"), (2, "vu2")):
         x, y = images(n)[0]["centre"]
@@ -336,7 +408,7 @@ if wanted_group("lit"):
         render("lit_" + c, 0, (1213, y - 14, 36, 28))
     render("lit_channelName1", 0, (20, 139, 18, 20))
     render("lit_channelName2", 0, (20, 343, 18, 20))
-    render("lit_stereoLink", 0, (190, 462, 104, 126))
+    render("lit_stereoLink", 0, (232, 477, 20, 12))  # Only the lamp: the print is the same.
 dial("stereoLinkLit", "stereoLink", POINTER)
 
 

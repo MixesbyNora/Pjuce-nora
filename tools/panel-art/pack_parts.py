@@ -3,7 +3,8 @@
   blender -b --factory-startup --python-exit-code 1 -P pack_parts.py -- <render folder> <assets/ui/panel/parts>
 
 A .frames file is "LPF1", a count, then (frame number, offset, size) per frame, all
-little-endian 32-bit, then the frames as ordinary JPEG or PNG files.
+little-endian 32-bit, then the frames as ordinary JPEG or PNG files. Parts that aren't in the
+render folder stay as they are, so it may hold only what changed.
 """
 import json
 import struct
@@ -62,7 +63,8 @@ def reach(folder, frames):
 
 
 LEDS, KEYS = ("led1", "led2"), "key_"
-parts = {}
+MANIFEST = OUT.parent / "panel-parts.json"
+parts = json.loads(MANIFEST.read_text())["parts"] if MANIFEST.exists() else {}
 for folder in sorted(p for p in RAW.iterdir() if (p / "crop.json").exists() and not p.name.startswith("needle")):
     name, info = folder.name, json.loads((folder / "crop.json").read_text())
     frames = sorted(int(p.stem) for p in folder.glob("[0-9][0-9][0-9].png"))
@@ -79,8 +81,8 @@ for folder in sorted(p for p in RAW.iterdir() if (p / "crop.json").exists() and 
         part["circle"], part["feather"] = 12, 5
     elif name.startswith("plate_"):
         part["corner"] = 6
-    elif not name.startswith((KEYS, "base", "bars", "fold_")):
-        part["feather"] = 5 if name.startswith(("tube", "vu")) else 1 if name.startswith("lit_channel") else 3
+    elif not name.startswith((KEYS, "base", "bars", "fold_", "tall")):
+        part["feather"] = 5 if name.startswith(("tube", "vu")) else 1 if name.startswith(("lit_channel", "lit_tall")) else 3
     jpeg = is_dial or name.startswith(("tube", "vu"))
     blobs = [encode(crop(folder, f), jpeg) for f in frames]
     offset, table = 8 + 12 * len(frames), b""
@@ -91,22 +93,23 @@ for folder in sorted(p for p in RAW.iterdir() if (p / "crop.json").exists() and 
     parts[name] = part
 
 # The needle: its outline from the picture of it alone, its colour as seen through the cover.
-seen, shape = crop(RAW / "needleSeen", 0), crop(RAW / "needleShape", 0)
-info = json.loads((RAW / "needleSeen" / "crop.json").read_text())
-needle = np.zeros_like(shape)
-needle[..., 3] = shape[..., 3]
-colour = None
-for y in range(len(shape)):
-    solid = shape[y, :, 3] > .95
-    if solid.sum() >= 2:
-        colour = np.median(seen[y][solid][:, :3], axis=0)
-    needle[y, :, :3] = colour if colour is not None else 0
-first = next(y for y in range(len(shape)) if needle[y, :, :3].any())
-needle[:first, :, :3] = needle[first, 0, :3]
-blob = encode(needle, False)
-(OUT / "needle.frames").write_bytes(b"LPF1" + struct.pack("<iiii", 1, 0, 20, len(blob)) + blob)
-parts["needle"] = {"file": "needle.frames", "rect": info["rect"], "pixels_per_unit": 4,
-                   "pivots": json.loads((RAW / "needleSeen" / "pivot.json").read_text())}
+if (RAW / "needleSeen").exists():
+    seen, shape = crop(RAW / "needleSeen", 0), crop(RAW / "needleShape", 0)
+    info = json.loads((RAW / "needleSeen" / "crop.json").read_text())
+    needle = np.zeros_like(shape)
+    needle[..., 3] = shape[..., 3]
+    colour = None
+    for y in range(len(shape)):
+        solid = shape[y, :, 3] > .95
+        if solid.sum() >= 2:
+            colour = np.median(seen[y][solid][:, :3], axis=0)
+        needle[y, :, :3] = colour if colour is not None else 0
+    first = next(y for y in range(len(shape)) if needle[y, :, :3].any())
+    needle[:first, :, :3] = needle[first, 0, :3]
+    blob = encode(needle, False)
+    (OUT / "needle.frames").write_bytes(b"LPF1" + struct.pack("<iiii", 1, 0, 20, len(blob)) + blob)
+    parts["needle"] = {"file": "needle.frames", "rect": info["rect"], "pixels_per_unit": 4,
+                       "pivots": json.loads((RAW / "needleSeen" / "pivot.json").read_text())}
 TEMP.unlink(missing_ok=True)
-(OUT.parent / "panel-parts.json").write_text(json.dumps({"canvas": [1320, 672], "pixels_per_unit": 2, "parts": parts}, indent=1) + "\n")
+MANIFEST.write_text(json.dumps({"canvas": [1320, 672], "pixels_per_unit": 2, "parts": parts}, indent=1) + "\n")
 print("PACKED", len(parts), "parts,", round(sum(p.stat().st_size for p in OUT.iterdir()) / 1e6, 1), "MB")

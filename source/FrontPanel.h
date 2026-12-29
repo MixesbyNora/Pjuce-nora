@@ -3,7 +3,9 @@
 #include "FoldOutPanels.h"
 #include "InsidePanel.h"
 #include "PanelControls.h"
+#include "MeterBallistics.h"
 #include "PluginProcessor.h"
+#include "TallMeters.h"
 
 // The analog skin's front panel: the picture of the whole unit, with every control and
 // display laid over its own place in it (PanelArt.h).
@@ -30,6 +32,10 @@ public:
     TubeDisplay& tube (int channel) const { return *tubes[static_cast<std::size_t> (channel)]; }
     SaturationLed& saturationLed (int channel) const { return *leds[static_cast<std::size_t> (channel)]; }
     LedBay& ledBay() const { return *bay; }
+    // The meter strip's + key opens it taller, with numbers and gain reduction.
+    bool areMetersTall() const;
+    void setMetersTall (bool);
+    TallMeters& getTallMeters() const { return *tallMeters; }
     juce::String channelName (int channel) const;
     bool stereoLinkActive() const noexcept { return stereoActive; }
     int meterSource (int channel) const;
@@ -83,6 +89,7 @@ private:
     std::array<std::unique_ptr<TubeDisplay>, 2> tubes;
     std::array<std::unique_ptr<SaturationLed>, 2> leds;
     std::unique_ptr<LedBay> bay;
+    std::unique_ptr<TallMeters> tallMeters;
     juce::OwnedArray<PanelPatch> patches;
     std::unique_ptr<ValuePopover> popover;
     std::unique_ptr<ValueTag> valueTag;
@@ -94,9 +101,13 @@ private:
     std::array<PanelKnob*, 2> filterKnobs {};
 
     // Meter ballistics, per channel or LED row.
-    std::array<float, 2> vuReading { -20.0f, -20.0f }, heat {};
+    std::array<VuNeedle, 2> needles;
+    std::array<float, 2> heat {};
     std::array<float, 4> ledDb { -100.0f, -100.0f, -100.0f, -100.0f };
-    double lastUpdateMs = 0.0;
+    std::array<float, 4> levelsDb = ledDb; // The latest block's, at least.
+    std::uint32_t blocksSeen = 0;
+    double lastUpdateMs = 0.0, lastBlockMs = 0.0, peaksCountFromMs = 0.0;
+    bool wasBypassed = false;
     bool midSide = false, stereoActive = false;
     std::array<int, 2> sources {};
 

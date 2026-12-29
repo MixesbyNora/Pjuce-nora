@@ -13,7 +13,6 @@ constexpr int inkScale = 4;
 juce::Colour inkFor (const Op& op, bool on)
 {
     const auto& c = op.control;
-    if (c == "stereoLink") return on ? PanelArt::ivory : PanelArt::dim;
     const auto highlights = c.startsWith ("meterGr") || c.startsWith ("meterIn") || c.startsWith ("meterOut") || c == "lfm" || c == "headroom"
         || c == "inGain" || c == "outGain" || c == "mix" || c == "monitor" || c == "oversampling";
     return highlights ? (on && op.kind == Op::Kind::text ? PanelArt::amber : PanelArt::ivory) : op.colour;
@@ -32,6 +31,9 @@ void drawIcons (juce::Graphics& g, bool on)
             g.drawRoundedRectangle (juce::Rectangle<float> (9, 7).withPosition (centre + offset).reduced (0.5f), 2.5f, 1.0f);
         g.fillRect (centre.x - 3, centre.y - 0.5f, 6.0f, 1.0f);
     }
+    // The meter strip's key: + opens it, - closes it.
+    g.fillRect (juce::Rectangle<float> (9.0f, 1.6f).withCentre ({ 63, 644 }));
+    if (! on) g.fillRect (juce::Rectangle<float> (1.6f, 9.0f).withCentre ({ 63, 644 }));
 }
 
 void drawBrand (juce::Graphics& g, PanelArt::Library& art)
@@ -56,6 +58,14 @@ void drawBrand (juce::Graphics& g, PanelArt::Library& art)
     g.setColour (juce::Colour (117, 108, 86));
     for (const auto x : { 453.0f, 815.0f }) g.fillRect (x - 0.375f, 11.0f, 0.75f, 25.0f);
 }
+}
+
+static void save (const juce::Image& image, const juce::File& file)
+{
+    REQUIRE (file.deleteFile());
+    juce::FileOutputStream out (file);
+    REQUIRE (out.openedOk());
+    REQUIRE (juce::PNGImageFormat().writeImageToStream (image, out));
 }
 
 TEST_CASE ("Panel legends as print stencils", "[.panel-ink]")
@@ -85,10 +95,24 @@ TEST_CASE ("Panel legends as print stencils", "[.panel-ink]")
                     art->drawShape (g, op);
                 }
             }
-            const auto file = folder.getChildFile (juce::String ("ink-") + rate + (on ? "-on.png" : "-off.png"));
-            REQUIRE (file.deleteFile());
-            juce::FileOutputStream out (file);
-            REQUIRE (out.openedOk());
-            REQUIRE (juce::PNGImageFormat().writeImageToStream (image, out));
+            save (image, folder.getChildFile (juce::String ("ink-") + rate + (on ? "-on.png" : "-off.png")));
         }
+
+    // The taller meter strip's, moved up by as much as it is taller: it reaches below the canvas.
+    const auto& tall = art->layout()["tall_meters"];
+    for (const bool midSide : { false, true })
+    {
+        juce::Image image (juce::Image::ARGB, art->canvas().x * inkScale, art->canvas().y * inkScale, true, juce::SoftwareImageType());
+        {
+            juce::Graphics g (image);
+            g.addTransform (juce::AffineTransform::translation (0.0f, -static_cast<float> (tall["extra"])).scaled (static_cast<float> (inkScale)));
+            for (const auto& words : *tall["texts"].getArray())
+            {
+                auto op = PanelArt::opFrom (words);
+                if (midSide) op.text = tall["mid_side"].getProperty (juce::Identifier (op.text), op.text).toString();
+                art->drawShape (g, op);
+            }
+        }
+        save (image, folder.getChildFile (midSide ? "ink-tall-ms.png" : "ink-tall-lr.png"));
+    }
 }

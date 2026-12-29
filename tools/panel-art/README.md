@@ -28,8 +28,12 @@ You need Blender 5.2. Nothing else has to be installed.
    blender -b --factory-startup --python-exit-code 1 -P tools/panel-art/pack_parts.py -- <render folder> assets/ui/panel/parts
    ```
 
+`pack_parts.py` leaves parts alone that aren't in the render folder, so for a small change use a
+new render folder and render only what changed.
+
 `render_parts.py` also moves what we place differently from the scene (`moved_controls`: DC
-Threshold's trims and the shared strip), from the layout's centres.
+Threshold's trims and the shared strip), from the layout's centres, and makes the meter strip's
+**+** key and the taller strip it opens (`tall_meters`).
 
 If a legend changes, every part whose crop contains it must be rendered again, and `base`.
 
@@ -50,5 +54,4 @@ blender -b --factory-startup --disable-autoexec Lumiere-inside.blend -P tools/pa
 blender -b --factory-startup --python-exit-code 1 -P tools/panel-art/pack_inside.py -- <render folder> assets/ui/panel/parts
 ```
 
-Use a render folder of its own. `pack_parts.py` writes the whole parts list anew, so pack the
-inside again after it. It renders on the processor, about a quarter of an hour.
+Use a render folder of its own. It renders on the processor, about a quarter of an hour.

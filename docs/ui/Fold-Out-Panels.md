@@ -6,7 +6,7 @@
 
 - **PANELS,** left of the oversampling menu, is the only way to show or hide them. Its rows are
   switches with lamps, and it stays open. A hidden panel is gone and the window is shorter: 672 px
-  alone, 164 more for the Visualizer, 220 for the EQ. The session remembers which are shown.
+  alone, 164 more for the Visualizer, 220 for the EQ, 80 for the [taller meter strip](Meters.md). The session remembers which are shown.
   Below them, its INSIDE section opens the [parts picker](Inside-View.md) in place of the front
   panel's controls. The menu's own pictures are rendered with that view (`tools/panel-art/README.md`).
 - **Pictures:** plates, scales, keys and knobs. **Drawn live:** traces, curve, dots, readouts and

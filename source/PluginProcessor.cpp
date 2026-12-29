@@ -601,7 +601,12 @@ void PluginProcessor::processAudio (juce::AudioBuffer<float>& buffer, juce::Midi
     const auto blockPeakDb = signalPath.process (buffer, totalNumInputChannels, readParameters(), baValues, &levelPeaks, &levelHistory);
     currentGainReductionDb.store (blockPeakDb, std::memory_order_relaxed);
     for (int ch = 0; ch < 2; ++ch)
-        channelGainReductionDb[static_cast<std::size_t> (ch)].store (signalPath.getChannelReductionDb (ch), std::memory_order_relaxed);
+    {
+        const auto i = static_cast<std::size_t> (ch);
+        channelGainReductionDb[i].store (signalPath.getChannelReductionDb (ch), std::memory_order_relaxed);
+        PeakAccumulator::publish (levelPeaks.reductionDb[i], signalPath.getChannelReductionDb (ch));
+    }
+    levelPeaks.blocks.fetch_add (1, std::memory_order_release);
 }
 
 //==============================================================================

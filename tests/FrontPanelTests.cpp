@@ -100,7 +100,7 @@ TEST_CASE ("The panel art loads, with every position of every control", "[frontp
     check ("channelMode", 6);
     for (const auto* id : { "meterGr1", "meterIn1", "meterOut1", "meterOff1", "meterGr2", "meterIn2", "meterOut2", "meterOff2", "xfrmOut", "outputTubeOut" })
         check (id, 9);
-    for (const auto* id : { "lfm", "headroom", "inGain", "outGain", "mix", "ioLink", "bypass", "controlLink", "monitor0", "monitor1", "monitor2", "monitor3" })
+    for (const auto* id : { "lfm", "headroom", "inGain", "outGain", "mix", "ioLink", "bypass", "controlLink", "meterBay", "monitor0", "monitor1", "monitor2", "monitor3" })
         check (juce::String ("key_") + id, 3);
     check ("key_oversampling", 18);
     for (const auto* channel : { "1", "2" })
@@ -112,6 +112,9 @@ TEST_CASE ("The panel art loads, with every position of every control", "[frontp
         for (const auto* source : { "Gr", "In", "Out" })
             check (juce::String ("lit_meter") + source + channel, 1);
     }
+    whole.y = 752; // With the meter strip opened.
+    for (const auto* id : { "tallMeters", "tallBars", "lit_tallMidSide" }) check (id, 1);
+    whole = art->canvas();
     for (const auto* id : { "bars", "lit_stereoLink", "plate_menu", "plate_popover", "plate_valueTag", "plate_valueTagNarrow" })
         check (id, 1);
     REQUIRE (art->part ("needle") != nullptr);
@@ -203,6 +206,33 @@ TEST_CASE ("Lit legends show only while they apply", "[frontpanel]")
     CHECK (shown ("lit_channelName1"));
     CHECK (shown ("lit_channelName2"));
     CHECK (shown ("lit_stereoLink"));
+}
+
+TEST_CASE ("STEREO LINK's print is as bright whether it applies or not; its lamp tells", "[frontpanel]")
+{
+    juce::ScopedJuceInitialiser_GUI gui;
+    PluginProcessor processor;
+    FrontPanel panel (processor);
+    const auto brightest = [&] (float mode, juce::Rectangle<int> area)
+    {
+        set (processor, "channelMode", mode);
+        panel.updateDisplays();
+        const auto picture = panel.createComponentSnapshot (panel.getLocalBounds(), true, 1.0f);
+        auto most = 0.0f;
+        for (int y = area.getY(); y < area.getBottom(); ++y)
+            for (int x = area.getX(); x < area.getRight(); ++x) most = std::max (most, picture.getPixelAt (x, y).getPerceivedBrightness());
+        return most;
+    };
+    // The name, its 0 and its 100.
+    for (const juce::Rectangle<int> print : { juce::Rectangle<int> (210, 466, 64, 12), { 200, 571, 10, 12 }, { 270, 571, 18, 12 } })
+    {
+        CAPTURE (print.toString());
+        const auto off = brightest (0.0f, print), on = brightest (2.0f, print);
+        CHECK (off > 0.6f);
+        CHECK (std::abs (on - off) < 0.08f);
+    }
+    const juce::Rectangle<int> lamp (240, 481, 4, 4);
+    CHECK (brightest (2.0f, lamp) > brightest (0.0f, lamp) + 0.3f);
 }
 
 TEST_CASE ("At the plugin's defaults every control shows its approved default frame", "[frontpanel]")
