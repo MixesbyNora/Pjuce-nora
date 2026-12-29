@@ -1,6 +1,6 @@
 # DC Threshold
 
-**Status:** live (2026-12-29); the ranges are a first version for the owner to tune by ear.
+**Status:** live (2026-12-29); the owner has heard the ranges and approved them.
 
 ## Owner decisions (2026-12-29)
 
@@ -12,7 +12,9 @@
 - **One per channel,** moved together by Ctrl Link like the other compressor controls.
 - **On the panel:** a screwdriver trim above CAL, so the channel rows give up no room. Its value
   pops up above it while it is moved. The big knob it had in the shared strip is gone, and
-  Release Mod to Xfrm Drive spread out over the space.
+  Release Mod to Xfrm Drive spread out over the space. Calibration has the same pop-up, a little
+  narrower to clear the numbers beside it (owner, 2026-12-29); both are placed by the layout's
+  `value_tag`.
 
 ## How it works
 

@@ -112,7 +112,7 @@ TEST_CASE ("The panel art loads, with every position of every control", "[frontp
         for (const auto* source : { "Gr", "In", "Out" })
             check (juce::String ("lit_meter") + source + channel, 1);
     }
-    for (const auto* id : { "bars", "lit_stereoLink", "plate_menu", "plate_popover", "plate_valueTag" })
+    for (const auto* id : { "bars", "lit_stereoLink", "plate_menu", "plate_popover", "plate_valueTag", "plate_valueTagNarrow" })
         check (id, 1);
     REQUIRE (art->part ("needle") != nullptr);
     CHECK (art->part ("needle")->frames.size() == 1);
@@ -140,7 +140,7 @@ TEST_CASE ("The panel keeps recent art between paints, within its memory limit",
     std::vector<Shown> all;
     for (const auto density : { 1, 2 })
         for (const auto* id : { "base", "fold_visualizer", "fold_sidechainEq", "input", "input2", "threshold", "threshold2", "attack", "attack2", "release",
-                 "release2", "scFilter", "scFilter2", "fbff", "fbff2", "makeup", "makeup2", "channelMode", "stereoLink", "dcThreshold", "dcThreshold2", "calibration", "calibration2", "plate_valueTag", "releaseMod", "air",
+                 "release2", "scFilter", "scFilter2", "fbff", "fbff2", "makeup", "makeup2", "channelMode", "stereoLink", "dcThreshold", "dcThreshold2", "calibration", "calibration2", "plate_valueTag", "plate_valueTagNarrow", "releaseMod", "air",
                  "compMix", "tubeDrive", "xfrmDrive", "tube1", "tube2", "vu1Dark", "vu2Dark", "bars", "eqFreq", "eqGain", "eqQ", "key_oversampling", "key_panels" })
             all.push_back ({ art->part (id), density, art->image (*art->part (id), 0, density) });
     for (const auto& one : all)
@@ -318,26 +318,41 @@ TEST_CASE ("Knobs read the printed scales and drive their parameters", "[frontpa
     }
 }
 
-TEST_CASE ("DC Threshold shows its value above the trim while it is moved", "[frontpanel]")
+TEST_CASE ("DC Threshold and Calibration show their value above the trim while it is moved", "[frontpanel]")
 {
     juce::ScopedJuceInitialiser_GUI gui;
     PluginProcessor processor;
     FrontPanel panel (processor);
     auto& tag = panel.getValueTag();
     CHECK (tag.shownFor() == nullptr);
-    for (const auto* id : { "dcThreshold", "dcThreshold2" })
+    juce::SharedResourcePointer<PanelArt::Library> art;
+    for (const juce::String id : { "calibration", "calibration2", "dcThreshold", "dcThreshold2" })
     {
+        const auto dc = id.startsWith ("dc");
+        const juce::String channel (id.endsWith ("2") ? "2" : "");
         auto* trim = panel.findKnob (id);
         REQUIRE (trim != nullptr);
+        CAPTURE (id);
         trim->setValue (0.73, juce::sendNotificationSync);
         CHECK (tag.shownFor() == trim);
-        CHECK (tag.getText() == "7.3");
+        CHECK (tag.getText() == (dc ? "7.3" : "+11.0"));
         // Right above it, clear of the trim, its caption and the knobs beside it, and no
         // obstacle to the mouse.
         CHECK (tag.getBounds().getCentreX() == trim->getBounds().getCentreX());
         CHECK (tag.getBottom() < trim->getY());
-        CHECK_FALSE (tag.getBounds().intersects (panel.findKnob (juce::String (id).replace ("dcThreshold", "input"))->getBounds()));
-        CHECK_FALSE (tag.getBounds().intersects (panel.findKnob (juce::String (id).replace ("dcThreshold", "threshold"))->getBounds()));
+        for (const auto* neighbour : { "input", "threshold" })
+            CHECK_FALSE (tag.getBounds().intersects (panel.findKnob (neighbour + channel)->getBounds()));
+        CHECK_FALSE (tag.getBounds().intersects (panel.findKnob ((dc ? "calibration" : "dcThreshold") + channel)->getBounds()));
+        // Nor over anything printed: a digit is about 4 by 9, a caption's letters 5 by 9.
+        for (const auto& op : *art->layout()["scenes"]["default"].getArray())
+            if (op["op"].toString() == "text")
+            {
+                const auto words = op["text"].toString();
+                const auto printed = juce::Rectangle<float> (4.0f * static_cast<float> (words.length()), 9.0f)
+                                         .withCentre ({ static_cast<float> (static_cast<double> (op["anchor"][0])), static_cast<float> (static_cast<double> (op["anchor"][1])) });
+                CAPTURE (words);
+                CHECK_FALSE (tag.getBounds().toFloat().intersects (printed));
+            }
         CHECK_FALSE (tag.hitTest (tag.getWidth() / 2, tag.getHeight() / 2));
     }
     // It stays a moment, following the value, then goes.

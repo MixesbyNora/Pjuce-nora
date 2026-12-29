@@ -873,6 +873,16 @@
    ],
    "corner": 6
   },
+  "plate_valueTagNarrow": {
+   "file": "plate_valueTagNarrow.frames",
+   "rect": [
+    164,
+    156,
+    28,
+    20
+   ],
+   "corner": 6
+  },
   "release": {
    "file": "release.frames",
    "rect": [

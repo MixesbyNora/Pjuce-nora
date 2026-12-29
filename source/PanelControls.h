@@ -39,8 +39,9 @@ class ValueTag : public juce::Component
 {
 public:
     explicit ValueTag (PanelArt::Library&);
-    // Over that knob, from now until a moment after it is let go.
-    void show (PanelKnob&, juce::RangedAudioParameter&);
+    // Over that knob, from now until a moment after it is let go. The spec is the layout's,
+    // for that knob: its plate, how far above and the size of the number.
+    void show (PanelKnob&, juce::RangedAudioParameter&, const juce::var& spec);
     // Follows the value and hides when it is time; the panel's timer calls it.
     void update (double nowMs);
     const PanelKnob* shownFor() const noexcept { return isVisible() ? knob : nullptr; }
@@ -54,7 +55,7 @@ private:
     PanelKnob* knob = nullptr;
     juce::RangedAudioParameter* parameter = nullptr;
     juce::String plate, text;
-    float textSize = 12.0f, centreAbove = 45.0f;
+    float textSize = 12.0f;
     double movedMs = 0.0;
 };
 

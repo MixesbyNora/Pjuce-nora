@@ -173,7 +173,7 @@ FrontPanel::FrontPanel (PluginProcessor& processorToUse) : processor (processorT
 
     valueTag = std::make_unique<ValueTag> (*art);
     addChildComponent (*valueTag);
-    for (const auto* id : { "dcThreshold", "dcThreshold2" }) addValueTag (id, id);
+    for (const auto* id : { "dcThreshold", "dcThreshold2", "calibration", "calibration2" }) addValueTag (id, id);
     popover = std::make_unique<ValuePopover> (*art);
     addChildComponent (*popover);
     const auto& folds = art->layout()["fold_outs"];
@@ -315,7 +315,9 @@ void FrontPanel::addValueTag (const juce::String& id, const juce::String& parame
     auto* knob = findKnob (id);
     jassert (knob != nullptr);
     // Only the user's own moves call these; automation and the control link don't.
-    const auto show = [this, knob, &p = parameter (parameterId)] { valueTag->show (*knob, p); };
+    const auto spec = art->layout()["value_tag"]["on"][juce::Identifier (id.trimCharactersAtEnd ("2"))];
+    jassert (spec.isObject());
+    const auto show = [this, knob, spec, &p = parameter (parameterId)] { valueTag->show (*knob, p, spec); };
     knob->onDragStart = show;
     knob->onValueChange = show;
 }

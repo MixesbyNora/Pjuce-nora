@@ -60,20 +60,21 @@ void PanelKnob::paint (juce::Graphics& g)
 //==============================================================================
 ValueTag::ValueTag (PanelArt::Library& library) : art (library)
 {
-    const auto& spec = art.layout()["value_tag"];
-    plate = spec["plate"].toString();
-    textSize = static_cast<float> (static_cast<double> (spec["text_size"]));
-    centreAbove = static_cast<float> (static_cast<double> (spec["centre_above"]));
-    if (const auto* p = art.part (plate)) setSize (p->bounds.getWidth(), p->bounds.getHeight());
     setInterceptsMouseClicks (false, false);
 }
 
-void ValueTag::show (PanelKnob& knobToShow, juce::RangedAudioParameter& itsParameter)
+void ValueTag::show (PanelKnob& knobToShow, juce::RangedAudioParameter& itsParameter, const juce::var& spec)
 {
     knob = &knobToShow;
     parameter = &itsParameter;
-    const auto centre = knob->getBounds().toFloat().getCentre().translated (0.0f, -centreAbove);
-    setBounds (getLocalBounds().toFloat().withCentre (centre).toNearestInt());
+    if (const auto now = spec["plate"].toString(); now != plate)
+    {
+        plate = now;
+        textSize = static_cast<float> (static_cast<double> (spec["text_size"]));
+        repaint();
+    }
+    const auto centre = knob->getBounds().toFloat().getCentre().translated (0.0f, -static_cast<float> (static_cast<double> (spec["centre_above"])));
+    if (const auto* p = art.part (plate)) setBounds (p->bounds.toFloat().withCentre (centre).toNearestInt());
     movedMs = juce::Time::getMillisecondCounterHiRes();
     setVisible (true);
     update (movedMs);

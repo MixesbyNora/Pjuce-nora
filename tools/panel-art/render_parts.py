@@ -634,11 +634,11 @@ if wanted_group("plate"):
     render("plate_menu", 0, menu)
     for o in made:
         o.hide_render = True
-    tag = tuple(layout["value_tag"]["bounds"])
-    made = plate(tag)
-    render("plate_valueTag", 0, tag)
-    for o in made:
-        o.hide_render = True
+    for tag in layout["value_tag"]["on"].values():
+        made = plate(tuple(tag["bounds"]))
+        render(tag["plate"], 0, tuple(tag["bounds"]))
+        for o in made:
+            o.hide_render = True
     popover = tuple(layout["popover"]["bounds_logical"])
     plate(popover)
     render("plate_popover", 0, popover)
